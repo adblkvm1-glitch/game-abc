@@ -417,7 +417,8 @@
       letterIdx: startIdx,
       encounterType: "monster",
       step: "game",
-      subStep: isReview ? "catch" : "build"
+      subStep: isReview && heroId !== "draco" ? "catch" : "build",
+      maxUnlockedStepIdx: 0
     };
 
     switchScreen("screen-play");
@@ -473,7 +474,8 @@
 
     session.encounterType = encType;
     session.step = "game";
-    session.subStep = session.isReview ? "catch" : "build";
+    session.subStep = session.isReview && session.heroId !== "draco" ? "catch" : "build";
+    session.maxUnlockedStepIdx = 0;
 
     const bossDlg = window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id] ? window.BOSS_DIALOGUES[letter.id] : null;
     const monsterIdx =
@@ -483,22 +485,67 @@
         ? globalIdx
         : session.letterIdx;
 
+    // Tạo danh sách 2 chữ cái nhiễu dễ nhầm cho bảng Khiên Chữ Cái 5 giây khi Quái Vật tung chưởng bạo kích!
+    const critDistractors = [];
+    const confPool = [...(letter.confusables || [])].sort(() => Math.random() - 0.5);
+    for (const cid of confPool) {
+      if (critDistractors.length < 2 && cid !== letter.id && DATA.LETTER_MAP[cid]) {
+        critDistractors.push(DATA.LETTER_MAP[cid].lower);
+      }
+    }
+    while (critDistractors.length < 2) {
+      const r = DATA.LETTERS[Math.floor(Math.random() * DATA.LETTERS.length)];
+      if (r.id !== letter.id && !critDistractors.includes(r.lower)) critDistractors.push(r.lower);
+    }
+
     RUNNER.startRunToEncounter({
       heroId: session.heroId,
       tier,
       equippedCount: hp.completed.length,
       encounterType: encType,
       variantIdx: monsterIdx,
+      letterId: letter.id,
       letterChar: letter.lower,
       letterUpper: letter.upper,
+      critDistractors,
       bossName: bossDlg ? bossDlg.monsterName : RENDERER.VILLAIN_NAMES[monsterIdx % RENDERER.VILLAIN_NAMES.length],
       bossIntroText: bossDlg ? bossDlg.introText : "",
       bossReadyText: bossDlg ? bossDlg.readyText : "",
+      bossCritSkillName: bossDlg && bossDlg.critSkillName ? bossDlg.critSkillName : "Siêu Chưởng Hủy Diệt",
+      bossCritText: bossDlg && bossDlg.critText ? bossDlg.critText : "Hãy tiếp chiêu Siêu Chưởng Hủy Diệt của ta đây!",
+      bossCritColor: bossDlg && bossDlg.critColor ? bossDlg.critColor : "#EF4444",
+      bossCritStyle: bossDlg && bossDlg.critStyle ? bossDlg.critStyle : "plasma",
       onBossIntroStart: bossDlg
         ? (doneCb) => {
             AUDIO.playBossClip(bossDlg.introClip, doneCb);
           }
         : null,
+      onBossCritStart: bossDlg && bossDlg.critClip
+        ? (doneCb) => {
+            AUDIO.playBossClip(bossDlg.critClip, doneCb);
+          }
+        : null,
+      onDefendPrompt: () => {
+        if (AUDIO.playDefendPrompt) AUDIO.playDefendPrompt(letter.id);
+      },
+      onDefendBlockSuccess: () => {
+        AUDIO.playClip("defend_block_ok", null, false);
+      },
+      onCombatDefeat: () => {
+        // Bé chọn sai chữ khi đỡ chưởng (hoặc hết 5s) -> Nhân vật bị hạ, nhắc bé và quay lại học chữ cái của màn này từ đầu!
+        AUDIO.playClip(
+          "defend_fail",
+          () => {
+            if (!document.getElementById("screen-play").classList.contains("active")) return;
+            if (RUNNER.resetToFrozenLesson) RUNNER.resetToFrozenLesson();
+            session.step = "game";
+            session.subStep = "build";
+            session.maxUnlockedStepIdx = 0;
+            openTimeFreezeLessonWindow();
+          },
+          false
+        );
+      },
       onGrabBonusStar: () => {
         state.stars += 1;
         saveState();
@@ -614,12 +661,14 @@
     clearAutoTimer();
     if (session.step === "game") {
       session.step = "trace";
+      session.maxUnlockedStepIdx = Math.max(session.maxUnlockedStepIdx || 0, 1);
       renderLessonStep();
     } else if (session.step === "trace") {
       session.step = "speak";
+      session.maxUnlockedStepIdx = Math.max(session.maxUnlockedStepIdx || 0, 2);
       renderLessonStep();
     } else {
-      // BÉ VỪA HỌC XONG CHỮ CÁI NÀY -> PHÁ BĂNG THỜI GIAN & TUNG TUYỆT CHIÊU NGAY!
+      // BÉ VỪA HỌC XONG CHỮ CÁI NÀY -> PHÁ BĂNG THỜI GIAN & RA GIAO CHIẾN VỚI QUÁI VẬT!
       completeCurrentLetterAndUnfreeze();
     }
   }
@@ -632,31 +681,8 @@
     const letter = currentLetter();
     const hp = getHeroProg(session.heroId);
     const oldTier = RENDERER.getTierFromCount(hp.completed.length);
-
-    if (!hp.completed.includes(letter.id)) {
-      hp.completed.push(letter.id);
-    }
-    if (state.progress[letter.id]) {
-      state.progress[letter.id].mastered = true;
-    }
-    state.stars += 3;
-    saveState();
-    updatePlayHeaderUI();
-
-    const newTier = RENDERER.getTierFromCount(hp.completed.length);
     const globalIdx = Math.max(0, DATA.PEDAGOGICAL_29_ORDER.indexOf(letter.id));
     const quoteText = buildBattleQuoteText(session.heroId, letter, session.encounterType, globalIdx);
-
-    let finisherClip = `cry_${session.heroId}_${letter.id}`;
-    if (session.heroId === "draco") {
-      // Phát đúng tên món trang bị vừa lắp lên người theo số món thực tế (1..29) -> 100% không bao giờ lệch!
-      const gearStep = Math.max(1, Math.min(29, hp.completed.length));
-      finisherClip = `gear_drop_${gearStep}`;
-    } else if (session.encounterType === "equip" || newTier > oldTier) {
-      finisherClip = `equip_${letter.id}`;
-    } else if (session.encounterType === "obstacle") {
-      finisherClip = `vault_${letter.id}`;
-    }
 
     const goNextStage = () => {
       if (!document.getElementById("screen-play").classList.contains("active")) return;
@@ -673,16 +699,38 @@
     };
 
     if (session.encounterType === "monster") {
-      // QUÁI VẬT CÔNG NHẬN & KHIÊU CHIẾN (boss_ready) -> NÓI XONG MỚI MỞ KHÓA ĐIỀU KHIỂN ĐÁNH 4-6 ĐÒN!
+      // CHỈ cộng tiến độ & rơi trang bị KHI ĐÁNH HẠ XONG QUÁI VẬT (để nếu trúng bạo kích thua trận thì bé học lại màn này chuẩn xác!)
+      const previewCountAfterWin = hp.completed.includes(letter.id) ? hp.completed.length : hp.completed.length + 1;
+      const previewTierAfterWin = RENDERER.getTierFromCount(previewCountAfterWin);
       const bossDlg = window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id] ? window.BOSS_DIALOGUES[letter.id] : null;
+
       RUNNER.resolveEncounter(
-        newTier,
+        previewTierAfterWin,
         quoteText,
         () => {
           goNextStage();
         },
-        hp.completed.length,
+        previewCountAfterWin,
         () => {
+          // Khoảnh khắc Quái Vật gục ngã (0 HP) -> Chính thức mở khóa chữ cái, cộng sao & phát âm thanh rơi trang bị!
+          if (!hp.completed.includes(letter.id)) {
+            hp.completed.push(letter.id);
+          }
+          if (state.progress[letter.id]) {
+            state.progress[letter.id].mastered = true;
+          }
+          state.stars += 3;
+          saveState();
+          updatePlayHeaderUI();
+
+          let finisherClip = `cry_${session.heroId}_${letter.id}`;
+          if (session.heroId === "draco") {
+            const gearStep = Math.max(1, Math.min(29, hp.completed.length));
+            finisherClip = `gear_drop_${gearStep}`;
+          } else if (previewTierAfterWin > oldTier) {
+            finisherClip = `equip_${letter.id}`;
+          }
+
           burstConfetti(85);
           AUDIO.playClip(finisherClip, null, false);
         },
@@ -696,7 +744,24 @@
       return;
     }
 
-    // Với Chướng ngại vật / Rương ở các siêu nhân khác
+    // Với Chướng ngại vật / Rương ở các siêu nhân khác (không phải đánh Boss)
+    if (!hp.completed.includes(letter.id)) {
+      hp.completed.push(letter.id);
+    }
+    if (state.progress[letter.id]) {
+      state.progress[letter.id].mastered = true;
+    }
+    state.stars += 3;
+    saveState();
+    updatePlayHeaderUI();
+
+    const newTier = RENDERER.getTierFromCount(hp.completed.length);
+    let finisherClip = `cry_${session.heroId}_${letter.id}`;
+    if (session.encounterType === "equip" || newTier > oldTier) {
+      finisherClip = `equip_${letter.id}`;
+    } else if (session.encounterType === "obstacle") {
+      finisherClip = `vault_${letter.id}`;
+    }
     burstConfetti(newTier > oldTier ? 85 : 45);
     let animFinished = false;
     let voiceFinished = false;
@@ -926,35 +991,410 @@
           recordResult(target.id, firstTry, null);
           AUDIO.sfxWin();
           AUDIO.playRandomPraise(() => advanceLessonStep());
-        } else {
-          locked = true;
-          firstTry = false;
-          const wrongL = DATA.LETTER_MAP[oid];
-          recordResult(target.id, false, oid);
-          AUDIO.sfxGentleNudge();
-          btn.classList.add("wrong-wiggle");
-          document.getElementById(`sub-${oid}`).textContent = wrongL.emoji;
+          } else {
+            locked = true;
+            firstTry = false;
+            const wrongL = DATA.LETTER_MAP[oid];
+            recordResult(target.id, false, oid);
+            AUDIO.sfxGentleNudge();
+            btn.classList.add("wrong-wiggle");
+            document.getElementById(`sub-${oid}`).textContent = wrongL.emoji;
 
-          const rightBtn = board.querySelector(`[data-oid="${target.id}"]`);
-          if (rightBtn) {
-            rightBtn.classList.add("hint-target");
-            if (!rightBtn.querySelector(".finger-guide")) {
-              rightBtn.insertAdjacentHTML("beforeend", `<span class="finger-guide">👆</span>`);
+            // Riêng Chiến Binh Rồng Sấm (draco): Chọn sai giữa 3 chữ cái -> Nhắc bé & bắt làm lại từ đầu phần nhận diện chữ cái đó (build), KHÔNG quay lại chỗ đi gặp Quái Vật!
+            if (session.heroId === "draco") {
+              AUDIO.playClip(
+                "catch_retry",
+                () => {
+                  if (session.heroId === "draco" && session.step === "game") {
+                    session.subStep = "build";
+                    renderLessonStep(false);
+                  }
+                },
+                false
+              );
+              return;
             }
+
+            const rightBtn = board.querySelector(`[data-oid="${target.id}"]`);
+            if (rightBtn) {
+              rightBtn.classList.add("hint-target");
+              if (!rightBtn.querySelector(".finger-guide")) {
+                rightBtn.insertAdjacentHTML("beforeend", `<span class="finger-guide">👆</span>`);
+              }
+            }
+            AUDIO.playLetterWrong(oid);
+            setTimeout(() => {
+              locked = false;
+            }, 750);
           }
-          AUDIO.playLetterWrong(oid);
-          setTimeout(() => {
-            locked = false;
-          }, 750);
-        }
       });
     });
 
     if (!skipInitialAudio) AUDIO.playLetterFind(target.id);
   }
 
+  // ================= BƯỚC 2 RIÊNG CHO CHIẾN BINH RỒNG SẤM: TẬP VIẾT NÉT CHỮ THẬT (CHỆCH > 20% BẮT VIẾT LẠI!) =================
+  function renderRealStrokeWritingGame() {
+    const letter = currentLetter();
+    const board = document.getElementById("game-board");
+    const autoVB = computeAutoViewBox(letter, 34);
+
+    // Tách tất cả các nét đơn liên tục (M ...) theo đúng thứ tự viết chuẩn sách giáo khoa!
+    const rawStrokes = [];
+    letter.parts.forEach((p) => {
+      const subPaths = String(p.d || "")
+        .split(/(?=M\s)/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      subPaths.forEach((sd) => rawStrokes.push(sd));
+    });
+
+    const CORRIDOR_RADIUS = 17.5; // Bán kính hành lang nét chữ (khớp 100% độ rộng vạch mẫu 35px!)
+    let activeIdx = 0;
+    let finishedAll = false;
+    let isDrawing = false;
+    let lockedFeedback = false;
+    let userPts = [];
+    let strokeTemplates = []; // [{ d, samples: [{x,y}], totalLen, isDot }]
+
+    board.innerHTML = `
+      <div class="giant-shape-stage">
+        <div class="giant-canvas-frame">
+          <svg viewBox="${autoVB}" class="giant-interactive-svg" id="real-write-svg" style="touch-action:none;cursor:crosshair;">
+            <defs>
+              <path id="hidden-measure-path" d=""/>
+            </defs>
+            <g id="write-bg-strokes"></g>
+            <g id="write-done-strokes"></g>
+            <g id="write-active-guide"></g>
+            <polyline id="live-user-ink" fill="none" stroke="#38BDF8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" points=""/>
+            <g id="write-start-cue"></g>
+          </svg>
+        </div>
+
+        <div class="minimal-side-card">
+          <div class="minimal-word-box" id="trace-audio-box">
+            <div class="minimal-emoji">${letter.emoji}</div>
+            <div class="minimal-letters">${letter.lower}<span class="upper">${letter.upper}</span></div>
+            <div class="minimal-word">${letter.wordHtml}</div>
+          </div>
+
+          <div id="write-status-pill" class="write-status-pill">
+            ✍️ Giữ chuột/ngón tay kéo từ chấm <b>🟢 1</b> theo nét chữ!
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;">
+            <div id="trace-progress-dots" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;"></div>
+            <button id="btn-clear-stroke" class="sub-pill" type="button" title="Xóa viết lại nét này">↺ Viết lại</button>
+          </div>
+          <div id="trace-next-wrap"></div>
+        </div>
+      </div>
+    `;
+
+    const svgEl = document.getElementById("real-write-svg");
+    const measurePath = document.getElementById("hidden-measure-path");
+    const bgGroup = document.getElementById("write-bg-strokes");
+    const doneGroup = document.getElementById("write-done-strokes");
+    const activeGroup = document.getElementById("write-active-guide");
+    const inkEl = document.getElementById("live-user-ink");
+    const cueGroup = document.getElementById("write-start-cue");
+    const statusPill = document.getElementById("write-status-pill");
+    const progressDotsEl = document.getElementById("trace-progress-dots");
+    const nextWrapEl = document.getElementById("trace-next-wrap");
+
+    // Lấy mẫu dày đặc dọc từng nét SVG để đo chính xác % phần chiều dài bị vẽ chệch ra ngoài!
+    strokeTemplates = rawStrokes.map((dStr) => {
+      measurePath.setAttribute("d", dStr);
+      const totalLen = Math.max(1, measurePath.getTotalLength());
+      const count = Math.max(28, Math.ceil(totalLen / 3));
+      const samples = [];
+      let minX = 999, maxX = -999, minY = 999, maxY = -999;
+      for (let i = 0; i <= count; i++) {
+        const pt = measurePath.getPointAtLength((totalLen * i) / count);
+        samples.push({ x: pt.x, y: pt.y });
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+      }
+      const isDot = maxX - minX <= 26 && maxY - minY <= 26;
+      return { d: dStr, samples, totalLen, isDot, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+    });
+
+    bgGroup.innerHTML = strokeTemplates
+      .map((st) => `<path d="${st.d}" fill="none" stroke="#334155" stroke-width="35" stroke-linecap="round" stroke-linejoin="round"/>`)
+      .join("");
+
+    function renderStrokeScene() {
+      doneGroup.innerHTML = strokeTemplates
+        .slice(0, activeIdx)
+        .map((st) => `<path d="${st.d}" fill="none" stroke="#22C55E" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>`)
+        .join("");
+
+      progressDotsEl.innerHTML = strokeTemplates
+        .map((_, i) => `<span style="font-size:1.35rem;">${i < activeIdx ? "✅" : i === activeIdx ? "✍️" : "⚪"}</span>`)
+        .join("");
+
+      inkEl.setAttribute("points", "");
+      inkEl.setAttribute("stroke", "#38BDF8");
+
+      if (finishedAll || activeIdx >= strokeTemplates.length) {
+        activeGroup.innerHTML = "";
+        cueGroup.innerHTML = "";
+        statusPill.className = "write-status-pill pass";
+        statusPill.innerHTML = `🌟 Tuyệt vời! Dũng viết chữ <b>${letter.lower}</b> chuẩn đẹp quá!`;
+        if (!document.getElementById("btn-after-trace")) {
+          nextWrapEl.innerHTML = `<button id="btn-after-trace" class="giant-next-arrow">➡️<span class="finger-guide">👆</span></button>`;
+          document.getElementById("btn-after-trace").addEventListener("click", () => {
+            AUDIO.sfxPop();
+            advanceLessonStep();
+          });
+        }
+        return;
+      }
+
+      const cur = strokeTemplates[activeIdx];
+      activeGroup.innerHTML = `
+        <path d="${cur.d}" fill="none" stroke="rgba(56, 189, 248, 0.30)" stroke-width="${CORRIDOR_RADIUS * 2}" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${cur.d}" fill="none" stroke="#FACC15" stroke-width="4" stroke-dasharray="9 9" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+
+      const s0 = cur.samples[0];
+      const sEnd = cur.samples[cur.samples.length - 1];
+      const midIdx = Math.min(cur.samples.length - 2, Math.max(1, Math.floor(cur.samples.length * 0.28)));
+      const pA = cur.samples[midIdx - 1];
+      const pB = cur.samples[midIdx + 1] || cur.samples[midIdx];
+      const angDeg = (Math.atan2(pB.y - pA.y, pB.x - pA.x) * 180) / Math.PI;
+
+      if (cur.isDot) {
+        cueGroup.innerHTML = `
+          <circle cx="${cur.cx}" cy="${cur.cy}" r="16" fill="rgba(34,197,94,0.32)" stroke="#22C55E" stroke-width="3"/>
+          <text x="${cur.cx}" y="${cur.cy + 34}" text-anchor="middle" font-size="26" class="svg-finger-pointer">👆</text>
+        `;
+        statusPill.className = "write-status-pill";
+        statusPill.innerHTML = `✍️ Nét ${activeIdx + 1}/${strokeTemplates.length}: Chấm gọn dấu chấm tròn!`;
+      } else {
+        const endDist = Math.hypot(sEnd.x - s0.x, sEnd.y - s0.y);
+        cueGroup.innerHTML = `
+          <g transform="translate(${pB.x},${pB.y}) rotate(${angDeg})" style="pointer-events:none;">
+            <polygon points="-8,-7 9,0 -8,7" fill="#FACC15"/>
+          </g>
+          ${endDist > 20 ? `<circle cx="${sEnd.x}" cy="${sEnd.y}" r="10" fill="#F59E0B" stroke="#FFF" stroke-width="2.5" style="pointer-events:none;"/>` : ""}
+          <circle cx="${s0.x}" cy="${s0.y}" r="14" fill="#22C55E" stroke="#FFFFFF" stroke-width="3" style="pointer-events:none;"/>
+          <text x="${s0.x}" y="${s0.y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF" style="pointer-events:none;">${activeIdx + 1}</text>
+        `;
+        statusPill.className = "write-status-pill";
+        statusPill.innerHTML = `✍️ Nét ${activeIdx + 1}/${strokeTemplates.length}: Đặt bút tại <b>🟢 ${activeIdx + 1}</b>, kéo từ từ trong vạch xanh!`;
+      }
+    }
+
+    function clientToSvg(clientX, clientY) {
+      const ctm = svgEl.getScreenCTM();
+      if (!ctm) return null;
+      const pt = svgEl.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const res = pt.matrixTransform(ctm.inverse());
+      return { x: res.x, y: res.y };
+    }
+
+    function resampleUniform(pts, step = 3.5) {
+      if (pts.length <= 1) return pts.slice();
+      const out = [pts[0]];
+      let acc = 0;
+      for (let i = 1; i < pts.length; i++) {
+        let p1 = pts[i - 1];
+        const p2 = pts[i];
+        let seg = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        if (seg < 0.001) continue;
+        while (acc + seg >= step) {
+          const need = step - acc;
+          const t = need / seg;
+          const nx = p1.x + (p2.x - p1.x) * t;
+          const ny = p1.y + (p2.y - p1.y) * t;
+          out.push({ x: nx, y: ny });
+          p1 = { x: nx, y: ny };
+          seg -= need;
+          acc = 0;
+        }
+        acc += seg;
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    }
+
+    function failCurrentStroke(msgHtml) {
+      lockedFeedback = true;
+      inkEl.setAttribute("stroke", "#EF4444");
+      statusPill.className = "write-status-pill fail";
+      statusPill.innerHTML = msgHtml;
+      AUDIO.sfxGentleNudge();
+      AUDIO.playClip("trace_retry", null, false);
+      setTimeout(() => {
+        userPts = [];
+        inkEl.setAttribute("points", "");
+        inkEl.setAttribute("stroke", "#38BDF8");
+        lockedFeedback = false;
+      }, 750);
+    }
+
+    function evaluateFinishedStroke() {
+      if (finishedAll || activeIdx >= strokeTemplates.length) return;
+      const cur = strokeTemplates[activeIdx];
+      if (userPts.length === 0) return;
+
+      // Trường hợp dấu chấm tròn của chữ "i"
+      if (cur.isDot) {
+        const uniformDot = resampleUniform(userPts, 2.5);
+        let outDot = 0;
+        uniformDot.forEach((u) => {
+          if (Math.hypot(u.x - cur.cx, u.y - cur.cy) > 20) outDot += 1;
+        });
+        const outRatioDot = outDot / Math.max(1, uniformDot.length);
+        if (outRatioDot > 0.20) {
+          failCurrentStroke(`⚠️ Chệch ${Math.round(outRatioDot * 100)}% ra ngoài dấu chấm! Dũng chấm lại thật chuẩn nhé!`);
+          return;
+        }
+        passActiveStroke();
+        return;
+      }
+
+      // Tính chiều dài đường vẽ thực tế của bé
+      let drawnLen = 0;
+      for (let i = 1; i < userPts.length; i++) {
+        drawnLen += Math.hypot(userPts[i].x - userPts[i - 1].x, userPts[i].y - userPts[i - 1].y);
+      }
+      // Nếu bé chỉ chạm nhầm 1 chấm cực nhỏ (<10px) -> xóa nhẹ không tính
+      if (drawnLen < 10) {
+        userPts = [];
+        inkEl.setAttribute("points", "");
+        return;
+      }
+
+      const uniform = resampleUniform(userPts, 3.5);
+      let outsideCount = 0;
+      uniform.forEach((u) => {
+        let minD = 9999;
+        for (let j = 0; j < cur.samples.length; j++) {
+          const d = Math.hypot(u.x - cur.samples[j].x, u.y - cur.samples[j].y);
+          if (d < minD) minD = d;
+        }
+        if (minD > CORRIDOR_RADIUS) outsideCount += 1;
+      });
+
+      const outsideRatio = outsideCount / Math.max(1, uniform.length);
+
+      // 1. Kiểm tra chệch > 20% nét chữ ra ngoài!
+      if (outsideRatio > 0.20) {
+        const pctOut = Math.min(100, Math.round(outsideRatio * 100));
+        failCurrentStroke(`⚠️ Chệch <b>${pctOut}%</b> ra ngoài nét (quá 20%)! Dũng viết chậm & cẩn thận lại nhé!`);
+        return;
+      }
+
+      // 2. Kiểm tra điểm đặt bút đúng đầu nét & độ phủ hết nét chữ (>= 78%) + chống tô đi tô lại loạn xạ
+      const startDist = Math.hypot(uniform[0].x - cur.samples[0].x, uniform[0].y - cur.samples[0].y);
+      let coveredSamples = 0;
+      for (let j = 0; j < cur.samples.length; j++) {
+        const s = cur.samples[j];
+        let hit = false;
+        for (let k = 0; k < uniform.length; k++) {
+          if (Math.hypot(uniform[k].x - s.x, uniform[k].y - s.y) <= CORRIDOR_RADIUS + 2.5) {
+            hit = true;
+            break;
+          }
+        }
+        if (hit) coveredSamples += 1;
+      }
+      const coverageRatio = coveredSamples / cur.samples.length;
+
+      if (startDist > 30) {
+        failCurrentStroke(`⚠️ Dũng đặt bút bắt đầu đúng tại chấm xanh <b>🟢 ${activeIdx + 1}</b> rồi kéo nhé!`);
+        return;
+      }
+      if (coverageRatio < 0.78) {
+        failCurrentStroke(`⚠️ Dũng mới viết được ${Math.round(coverageRatio * 100)}% nét! Hãy kéo liền mạch hết nét chữ nhé!`);
+        return;
+      }
+      if (drawnLen > cur.totalLen * 1.75) {
+        failCurrentStroke(`⚠️ Không tô loạn xạ nhiều vòng! Dũng kéo đúng 1 nét gọn gàng từ từ thôi nhé!`);
+        return;
+      }
+
+      passActiveStroke();
+    }
+
+    function passActiveStroke() {
+      userPts = [];
+      AUDIO.sfxStar(activeIdx + 1);
+      activeIdx += 1;
+      if (activeIdx >= strokeTemplates.length) {
+        finishedAll = true;
+        renderStrokeScene();
+        AUDIO.sfxWin();
+        AUDIO.playLetterIntro(letter.id, () => {
+          if (session.step === "trace") {
+            scheduleAutoAdvance(advanceLessonStep, 500);
+          }
+        });
+      } else {
+        renderStrokeScene();
+      }
+    }
+
+    svgEl.addEventListener("pointerdown", (ev) => {
+      if (finishedAll || lockedFeedback) return;
+      ev.preventDefault();
+      try { svgEl.setPointerCapture(ev.pointerId); } catch (_) {}
+      const p = clientToSvg(ev.clientX, ev.clientY);
+      if (!p) return;
+      isDrawing = true;
+      userPts = [p];
+      inkEl.setAttribute("stroke", "#38BDF8");
+      inkEl.setAttribute("points", `${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+    });
+
+    svgEl.addEventListener("pointermove", (ev) => {
+      if (!isDrawing || finishedAll || lockedFeedback) return;
+      ev.preventDefault();
+      const p = clientToSvg(ev.clientX, ev.clientY);
+      if (!p) return;
+      const prev = userPts[userPts.length - 1];
+      if (!prev || Math.hypot(p.x - prev.x, p.y - prev.y) >= 1.8) {
+        userPts.push(p);
+        inkEl.setAttribute("points", userPts.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" "));
+      }
+    });
+
+    const finishPointer = (ev) => {
+      if (!isDrawing) return;
+      if (ev && ev.pointerId !== undefined) {
+        try { svgEl.releasePointerCapture(ev.pointerId); } catch (_) {}
+      }
+      isDrawing = false;
+      evaluateFinishedStroke();
+    };
+    svgEl.addEventListener("pointerup", finishPointer);
+    svgEl.addEventListener("pointercancel", finishPointer);
+
+    document.getElementById("btn-clear-stroke").addEventListener("click", () => {
+      if (finishedAll || lockedFeedback) return;
+      AUDIO.sfxPop();
+      userPts = [];
+      inkEl.setAttribute("points", "");
+    });
+    document.getElementById("trace-audio-box").addEventListener("click", () => AUDIO.playLetterTrace(letter.id));
+
+    renderStrokeScene();
+    AUDIO.playLetterTrace(letter.id);
+  }
+
   // ================= BƯỚC 2: VẼ NĂNG LƯỢNG THEO NÉT CHỮ KHỔNG LỒ =================
   function renderGiantTraceGame() {
+    if (session.heroId === "draco") {
+      renderRealStrokeWritingGame();
+      return;
+    }
     const letter = currentLetter();
     const board = document.getElementById("game-board");
     const heroIconMap = {
@@ -1128,8 +1568,10 @@
   function renderClearSpeakGame() {
     const letter = currentLetter();
     const board = document.getElementById("game-board");
+    const isStrictDraco = session.heroId === "draco";
     let childVoiceUrl = null;
     let won = false;
+    let parentConfirmArmed = false;
 
     board.innerHTML = `
       <div class="speak-arena">
@@ -1145,6 +1587,10 @@
           </div>
         </div>
 
+        <div id="speak-verify-status" class="write-status-pill" style="${isStrictDraco ? "" : "display:none;"}">
+          🎤 Nghe mẫu rồi đọc to rõ chữ <b>"${letter.lower}"</b> (${letter.word}) vào Micro nhé!
+        </div>
+
         <div class="energy-meter-wrap">
           <div class="energy-meter-fill" id="voice-energy-bar"></div>
         </div>
@@ -1156,16 +1602,18 @@
         </div>
 
         <button id="btn-manual-pass" class="text-link-btn">
-          👍 Bố/Mẹ xác nhận bé đã đọc to (Tung chiêu ngay!)
+          ${isStrictDraco ? "👨‍👩‍👦 Dành cho Bố/Mẹ xác nhận nếu môi trường ồn (Chạm 2 lần)" : "👍 Bố/Mẹ xác nhận bé đã đọc to (Tung chiêu ngay!)"}
         </button>
       </div>
     `;
 
     const cueBadge = document.getElementById("voice-cue-badge");
+    const verifyStatus = document.getElementById("speak-verify-status");
     const energyBar = document.getElementById("voice-energy-bar");
     const micBtn = document.getElementById("btn-mic-start");
     const replayChildBtn = document.getElementById("btn-replay-child");
     const nextBtn = document.getElementById("btn-after-speak");
+    const manualBtn = document.getElementById("btn-manual-pass");
 
     function startMicListening() {
       if (won) return;
@@ -1173,19 +1621,32 @@
       cueBadge.classList.add("speak-now");
       cueBadge.innerHTML = `<span>🗣️</span><span>➜</span><span>🎤</span>`;
       micBtn.classList.add("listening");
+      if (isStrictDraco) {
+        verifyStatus.className = "write-status-pill";
+        verifyStatus.innerHTML = `🎙️ Đang nghe Dũng phát âm chữ <b>"${letter.lower}"</b>...`;
+      }
 
       SPEECH.startVoiceMagic({
         letter,
+        strictVerify: isStrictDraco,
         onEnergy: (pct) => {
           energyBar.style.width = pct + "%";
         },
-        onTranscript: () => {},
-        onSuccess: ({ childVoiceUrl: url }) => {
+        onTranscript: (txt) => {
+          if (isStrictDraco && txt) {
+            verifyStatus.innerHTML = `🗣️ Nghe thấy: <b>"${txt}"</b>`;
+          }
+        },
+        onSuccess: ({ childVoiceUrl: url, transcript }) => {
           won = true;
           micBtn.classList.remove("listening");
           micBtn.textContent = "⚡";
           cueBadge.innerHTML = `<span>⚡</span><span>💥</span>`;
           energyBar.style.width = "100%";
+          if (isStrictDraco) {
+            verifyStatus.className = "write-status-pill pass";
+            verifyStatus.innerHTML = `🌟 Chính xác! Dũng phát âm chuẩn chữ <b>"${letter.lower}"</b>${transcript ? ` ("${transcript}")` : ""}!`;
+          }
           AUDIO.sfxWin();
           nextBtn.style.display = "inline-flex";
 
@@ -1193,20 +1654,52 @@
             childVoiceUrl = url;
             replayChildBtn.style.display = "inline-flex";
             AUDIO.playClip("sys_praise_voice", () => {
-              const a = new Audio(childVoiceUrl);
-              a.onended = () => {
-                if (session.step === "speak") scheduleAutoAdvance(advanceLessonStep, 650);
-              };
-              a.play().catch(() => {
-                if (session.step === "speak") scheduleAutoAdvance(advanceLessonStep, 650);
-              });
+              AUDIO.playUrl(
+                childVoiceUrl,
+                "",
+                () => {
+                  if (session.step === "speak") scheduleAutoAdvance(advanceLessonStep, 650);
+                },
+                false
+              );
             });
           } else {
-            scheduleAutoAdvance(advanceLessonStep, 500);
+            AUDIO.playClip(
+              "sys_praise_voice",
+              () => {
+                if (session.step === "speak") scheduleAutoAdvance(advanceLessonStep, 450);
+              },
+              false
+            );
           }
+        },
+        onMismatch: ({ transcript }) => {
+          if (won || session.step !== "speak") return;
+          micBtn.classList.remove("listening");
+          cueBadge.classList.remove("speak-now");
+          energyBar.style.width = "0%";
+          verifyStatus.className = "write-status-pill fail";
+          verifyStatus.innerHTML = transcript
+            ? `⚠️ Nghe ra <b>"${transcript}"</b> — chưa đúng chữ <b>"${letter.lower}"</b>! Dũng nghe lại rồi phát âm lại nhé!`
+            : `⚠️ Chưa nghe rõ chữ <b>"${letter.lower}"</b>! Dũng nghe kỹ cô đọc mẫu rồi phát âm to lại nhé!`;
+
+          AUDIO.sfxGentleNudge();
+          AUDIO.playClip(
+            "speak_retry",
+            () => {
+              if (!won && session.step === "speak") {
+                playModelThenListen();
+              }
+            },
+            false
+          );
         },
         onError: () => {
           micBtn.classList.remove("listening");
+          if (isStrictDraco) {
+            verifyStatus.className = "write-status-pill fail";
+            verifyStatus.innerHTML = `⚠️ Chưa bật quyền Micro! Hãy cấp quyền Micro để kiểm tra phát âm của Dũng.`;
+          }
         }
       });
     }
@@ -1230,10 +1723,15 @@
 
     replayChildBtn.addEventListener("click", () => {
       clearAutoTimer();
-      if (childVoiceUrl) new Audio(childVoiceUrl).play().catch(() => {});
+      if (childVoiceUrl) AUDIO.playUrl(childVoiceUrl, "", null, false);
     });
 
-    document.getElementById("btn-manual-pass").addEventListener("click", () => {
+    manualBtn.addEventListener("click", () => {
+      if (isStrictDraco && !parentConfirmArmed) {
+        parentConfirmArmed = true;
+        manualBtn.textContent = "✅ Bố/Mẹ chạm lần nữa để xác nhận bé đã phát âm đúng";
+        return;
+      }
       SPEECH.stopAll();
       won = true;
       energyBar.style.width = "100%";
@@ -1404,8 +1902,14 @@
       if (resetSingleHero(session.heroId)) startHeroAdventure(session.heroId, null, false);
     });
 
+    const stepOrder = ["game", "trace", "speak"];
     document.querySelectorAll(".step-tab").forEach((t) => {
       t.addEventListener("click", () => {
+        const targetIdx = stepOrder.indexOf(t.dataset.mode);
+        if (session.heroId === "draco" && targetIdx > (session.maxUnlockedStepIdx || 0)) {
+          AUDIO.sfxGentleNudge();
+          return;
+        }
         AUDIO.sfxPop();
         session.step = t.dataset.mode;
         renderLessonStep();

@@ -921,6 +921,113 @@ html, body {
 .cert-border { border: 6px double #CA8A04; background: #FFFBEB; border-radius: 18px; padding: 20px; }
 .cert-name { font-size: 2.4rem; font-weight: 800; color: var(--red); }
 
+/* TRẠNG THÁI TẬP VIẾT THẬT & KIỂM TRA PHÁT ÂM */
+.write-status-pill {
+  background: #EFF6FF;
+  border: 2.5px solid #93C5FD;
+  color: #1E3A8A;
+  border-radius: 16px;
+  padding: 8px 14px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  max-width: 520px;
+}
+.write-status-pill.fail {
+  background: #FEF2F2;
+  border-color: #EF4444;
+  color: #991B1B;
+  animation: wiggle 0.4s ease;
+}
+.write-status-pill.pass {
+  background: #DCFCE7;
+  border-color: #22C55E;
+  color: #14532D;
+}
+
+/* BẢNG 3 CHỮ CÁI DỰNG KHIÊN CHỐNG CHƯỞNG BẠO KÍCH 5 GIÂY */
+.crit-defense-panel {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  background: rgba(15, 23, 42, 0.88);
+  border: 4px solid #FACC15;
+  border-radius: 26px;
+  padding: 10px 20px 14px;
+  min-width: min(520px, 94%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 24px rgba(250, 204, 21, 0.45);
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+.crit-defense-panel.hidden {
+  display: none;
+}
+.crit-def-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #FEF08A;
+  font-size: 1.18rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.crit-def-speaker {
+  border: 2px solid #FACC15;
+  background: #EA580C;
+  color: #FFF;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.crit-timer-track {
+  width: 100%;
+  height: 11px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.crit-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #22C55E, #FACC15, #EF4444);
+  transition: width 0.06s linear;
+}
+.crit-def-options {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+.crit-letter-btn {
+  width: 104px;
+  height: 104px;
+  border-radius: 22px;
+  border: 4px solid #38BDF8;
+  background: #FFFFFF;
+  box-shadow: 0 6px 0 #0284C7;
+  font-family: var(--font-literacy);
+  font-size: 3.6rem;
+  font-weight: 700;
+  color: #0F172A;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease;
+}
+.crit-letter-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+  border-color: #FACC15;
+}
+.crit-letter-btn:active {
+  transform: translateY(2px);
+}
+
 @keyframes pulseStroke {
   from { stroke: #FACC15; stroke-width: 28; }
   to { stroke: #FB923C; stroke-width: 34; }

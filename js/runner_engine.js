@@ -11,7 +11,9 @@ window.RUNNER_ENGINE = (function () {
   const AUDIO = window.GAME_AUDIO;
 
   const ATTACK_DURATION = 0.5;      // Đúng 0.5 giây mỗi đòn tấn công (dù bấm liên tục vẫn khóa 0.5s!)
-  const MONSTER_ATK_DURATION = 0.5; // Đúng 0.5 giây động tác phản công của Quái Vật!
+  const MONSTER_ATK_DURATION = 0.5; // Đúng 0.5 giây động tác phản công của Quái Vật (cho 5 siêu nhân thường)
+  const CRIT_FLIGHT_DURATION = 5.0; // Đúng 5.0 giây chưởng lực bạo kích bay từ từ tới Chiến Binh Rồng Sấm!
+  const CRIT_BLOCK_DURATION = 1.15; // Thời gian dựng khiên chặn vỡ tan chưởng lực rồi đánh tiếp!
   const CELEBRATE_DURATION = 5.8;   // Kéo dài thời gian ăn mừng & chữ cái nổ để bé ghi nhớ lâu!
   const ATTACK_STYLES = ["slash", "gun", "energy", "shield"];
 
@@ -39,13 +41,23 @@ window.RUNNER_ENGINE = (function () {
     equippedCount: 0,
     encounterType: "monster", // monster | obstacle | equip
     variantIdx: 0,
+    letterId: "o",
     letterChar: "o",
     letterUpper: "O",
+    critDistractors: ["ô", "ơ"],
     battleQuote: "",
     bossIntroText: "",
     bossReadyText: "",
     bossName: "",
+    bossCritSkillName: "Siêu Chưởng Hủy Diệt",
+    bossCritText: "Hãy tiếp chiêu Siêu Chưởng Hủy Diệt của ta đây!",
+    bossCritColor: "#EF4444",
+    bossCritStyle: "plasma",
     onBossIntroStart: null,
+    onBossCritStart: null,
+    onDefendPrompt: null,
+    onDefendBlockSuccess: null,
+    onCombatDefeat: null,
     onFreezeReady: null,
     onActionComplete: null,
     onGrabBonusStar: null,
@@ -86,6 +98,16 @@ window.RUNNER_ENGINE = (function () {
     monsterAtkTimer: 0,
     heroHurtTimer: 0,
 
+    // Hệ thống 2-4 đòn CHƯỞNG LỰC BẠO KÍCH 5 GIÂY & KHIÊN CHỮ CÁI (dành cho Chiến Binh Rồng Sấm)
+    critHpThresholds: [],
+    critFlightElapsed: 0,
+    critLaunchAnimTimer: 0,
+    critBlockTimer: 0,
+    critBlockStartProg: 0,
+    critShatterSpawned: false,
+    critDefeatTimer: 0,
+    critSparks: [],
+
     // Màn ăn mừng / kết thúc
     celebrateTimer: 0,
     resolveProgress: 0,
@@ -117,9 +139,162 @@ window.RUNNER_ENGINE = (function () {
   };
 
   function getMonsterMaxHp(variantIdx) {
+    if (cfg.heroId === "draco") {
+      // Riêng Chiến Binh Rồng Sấm: Quái vật có ngẫu nhiên từ 10 đến 15 máu!
+      return 10 + Math.floor(Math.random() * 6);
+    }
     if (variantIdx >= 20) return 6;
     if (variantIdx >= 10) return 5;
     return 4;
+  }
+
+  // Chọn ngẫu nhiên từ 2 đến 4 mốc máu để Quái Vật tung chưởng lực bạo kích!
+  function buildRandomCritThresholds(maxHp) {
+    const count = 2 + Math.floor(Math.random() * 3); // 2, 3 hoặc 4 lần phản công bạo kích!
+    const topHp = maxHp - 1;
+    const botHp = 2;
+    const span = Math.max(count, topHp - botHp + 1);
+    const step = span / count;
+    const list = [];
+    for (let i = 0; i < count; i++) {
+      const hi = Math.round(topHp - i * step);
+      const lo = Math.max(botHp, Math.round(topHp - (i + 1) * step) + 1);
+      const val = lo <= hi ? lo + Math.floor(Math.random() * (hi - lo + 1)) : hi;
+      if (!list.includes(val) && val > 0 && val < maxHp) {
+        list.push(val);
+      }
+    }
+    return list.sort((a, b) => b - a);
+  }
+
+  function hideCritDefensePanel() {
+    const panel = document.getElementById("crit-defense-panel");
+    if (panel) panel.classList.add("hidden");
+  }
+
+  function showCritDefensePanel() {
+    const panel = document.getElementById("crit-defense-panel");
+    const titleEl = document.getElementById("crit-def-title");
+    const optsEl = document.getElementById("crit-def-options");
+    const fillEl = document.getElementById("crit-timer-fill");
+    const replayBtn = document.getElementById("crit-def-replay");
+    if (!panel || !optsEl) return;
+
+    if (titleEl) {
+      titleEl.textContent = `🛡️ Hãy nhấn chữ "${cfg.letterChar}" đi Dũng! (Đỡ ${cfg.bossCritSkillName}!)`;
+    }
+    if (fillEl) fillEl.style.width = "100%";
+
+    const pool = [cfg.letterChar];
+    (cfg.critDistractors || []).forEach((ch) => {
+      if (pool.length < 3 && ch !== cfg.letterChar && !pool.includes(ch)) pool.push(ch);
+    });
+    ["o", "a", "e", "b"].forEach((ch) => {
+      if (pool.length < 3 && ch !== cfg.letterChar && !pool.includes(ch)) pool.push(ch);
+    });
+    const shuffled = pool.sort(() => Math.random() - 0.5);
+
+    optsEl.innerHTML = shuffled
+      .map((ch) => `<button type="button" class="crit-letter-btn" data-crit-char="${ch}">${ch}</button>`)
+      .join("");
+
+    optsEl.querySelectorAll(".crit-letter-btn").forEach((btn) => {
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handleCritLetterChoice(btn.dataset.critChar);
+      });
+    });
+
+    if (replayBtn) {
+      replayBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (cfg.onDefendPrompt) cfg.onDefendPrompt();
+      };
+    }
+
+    panel.classList.remove("hidden");
+    if (cfg.onDefendPrompt) cfg.onDefendPrompt();
+  }
+
+  function launchBossCritProjectile() {
+    if (world.phase !== "boss_crit_shout") return;
+    world.bossSpeechText = "";
+    world.phase = "boss_crit_flying";
+    world.critFlightElapsed = 0;
+    world.critLaunchAnimTimer = 0.45;
+    AUDIO.sfxAttack(4);
+    showCritDefensePanel();
+    updateHudUI();
+  }
+
+  function triggerBossCritCounter() {
+    world.phase = "boss_crit_shout";
+    world.heroAtkTimer = 0;
+    world.autoApproachAttack = false;
+    input.left = false;
+    input.right = false;
+    input.canvasTouchDir = 0;
+    world.heroFacing = 1;
+    world.heroYOffset = 0;
+    world.heroVy = 0;
+    // Giãn khoảng cách sân đấu rộng đẹp để chưởng lực bay từ từ trong 5.0 giây cực kỳ kịch tính!
+    if (canvas) {
+      world.heroX = Math.max(140, Math.min(world.heroX, Math.floor(canvas.width * 0.24)));
+      world.targetX = Math.min(canvas.width - 140, Math.max(world.heroX + 360, Math.floor(canvas.width * 0.76)));
+    }
+    world.bossSpeechText = cfg.bossCritText || `Hãy tiếp chiêu ${cfg.bossCritSkillName} của ta đây!`;
+    world.bossSpeechIsReady = false;
+    updateHudUI();
+
+    if (cfg.onBossCritStart) {
+      cfg.onBossCritStart(() => launchBossCritProjectile());
+    } else {
+      setTimeout(() => launchBossCritProjectile(), 1800);
+    }
+  }
+
+  function triggerCritDefeat() {
+    if (world.phase !== "boss_crit_flying") return;
+    hideCritDefensePanel();
+    world.phase = "boss_crit_defeat";
+    world.critDefeatTimer = 0;
+    world.screenShake = 18;
+    AUDIO.sfxGentleNudge();
+    const gy = canvas ? Math.floor(canvas.height * 0.82) : 340;
+    for (let i = 0; i < 24; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 120 + Math.random() * 320;
+      world.critSparks.push({
+        x: world.heroX,
+        y: gy - 64,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 80,
+        r: 6 + Math.random() * 8,
+        color: i % 2 === 0 ? cfg.bossCritColor : "#EF4444",
+        life: 1.0
+      });
+    }
+    updateHudUI();
+    if (cfg.onCombatDefeat) cfg.onCombatDefeat();
+  }
+
+  function handleCritLetterChoice(chosenChar) {
+    if (world.phase !== "boss_crit_flying") return;
+    hideCritDefensePanel();
+    if (chosenChar === cfg.letterChar) {
+      // ĐÚNG CHỮ CÁI -> Dựng Khiên Rồng chặn vỡ tan chưởng lực bạo kích!
+      world.phase = "boss_crit_blocked";
+      world.critBlockTimer = 0;
+      world.critBlockStartProg = Math.min(0.86, world.critFlightElapsed / CRIT_FLIGHT_DURATION);
+      world.critShatterSpawned = false;
+      AUDIO.sfxPowerUp();
+      if (cfg.onDefendBlockSuccess) cfg.onDefendBlockSuccess();
+      updateHudUI();
+    } else {
+      // CHỌN SAI CHỮ CÁI -> Nhân vật bị đánh hạ và quay lại học chữ cái của màn này!
+      triggerCritDefeat();
+    }
   }
 
   function updateHudUI() {
@@ -149,9 +324,23 @@ window.RUNNER_ENGINE = (function () {
     } else if (world.phase === "combat") {
       hintEl.style.display = "block";
       hintEl.classList.add("combat-mode");
-      hintEl.textContent = `⚔️ Tiến tới & chạm Quái Vật / nhấn Space để đánh! (Còn ${world.monsterHp}/${world.monsterMaxHp} đòn)`;
+      hintEl.textContent = `⚔️ Tiến tới & chạm Quái Vật / nhấn Space để đánh! (Máu Quái: ${world.monsterHp}/${world.monsterMaxHp})`;
       actBtn.classList.add("combat-attack-btn");
       actBtn.innerHTML = "⚔️ ĐÁNH!";
+    } else if (world.phase === "boss_crit_shout") {
+      hintEl.style.display = "block";
+      hintEl.classList.add("combat-mode");
+      hintEl.textContent = `⚡ CẨN THẬN! ${cfg.bossName} đang vận chưởng bạo kích "${cfg.bossCritSkillName}"!`;
+    } else if (world.phase === "boss_crit_flying") {
+      hintEl.style.display = "none";
+    } else if (world.phase === "boss_crit_blocked") {
+      hintEl.style.display = "block";
+      hintEl.classList.add("celebrate-mode");
+      hintEl.textContent = `🛡️ KHIÊN CHỮ "${cfg.letterChar.toUpperCase()}" ĐÃ CHẶN ĐỨNG ĐÒN BẠO KÍCH! Tiếp tục tấn công nào!`;
+    } else if (world.phase === "boss_crit_defeat") {
+      hintEl.style.display = "block";
+      hintEl.classList.add("combat-mode");
+      hintEl.textContent = `💥 Trúng chưởng mất rồi! Dũng ôn lại chữ "${cfg.letterChar}" rồi ra phục thù nhé!`;
     } else if (world.phase === "celebrating") {
       hintEl.style.display = "block";
       hintEl.classList.add("celebrate-mode");
@@ -350,6 +539,7 @@ window.RUNNER_ENGINE = (function () {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    hideCritDefensePanel();
     input.left = false;
     input.right = false;
     input.canvasTouchDir = 0;
@@ -359,6 +549,7 @@ window.RUNNER_ENGINE = (function () {
 
   function startRunToEncounter(options) {
     cfg = { ...cfg, ...options };
+    hideCritDefensePanel();
     resize();
     input.left = false;
     input.right = false;
@@ -426,6 +617,19 @@ window.RUNNER_ENGINE = (function () {
     }
   }
 
+  // Đưa sân khấu về lại trạng thái Ngưng Đọng Đối Đầu ("frozen") khi bé quay lại ôn chữ sau khi trúng đòn bạo kích!
+  function resetToFrozenLesson() {
+    hideCritDefensePanel();
+    world.bossSpeechText = "";
+    world.critSparks = [];
+    world.screenShake = 0;
+    world.heroFacing = 1;
+    world.heroYOffset = 0;
+    world.heroVy = 0;
+    world.phase = "frozen";
+    updateHudUI();
+  }
+
   // Mở bài học chữ cái sau khi Quái Vật nói xong lời thách đấu
   function openLessonAfterBossIntro() {
     if (world.phase !== "boss_intro") return;
@@ -439,10 +643,16 @@ window.RUNNER_ENGINE = (function () {
   // Mở khóa pha CHIẾN ĐẤU CHỦ ĐỘNG sau khi Quái Vật nói xong câu công nhận & khiêu chiến!
   function beginCombatAfterBossReady() {
     if (world.phase !== "boss_ready") return;
+    hideCritDefensePanel();
     world.bossSpeechText = "";
     world.phase = "combat";
     world.monsterMaxHp = getMonsterMaxHp(cfg.variantIdx);
     world.monsterHp = world.monsterMaxHp;
+    world.critHpThresholds = cfg.heroId === "draco" ? buildRandomCritThresholds(world.monsterMaxHp) : [];
+    world.critFlightElapsed = 0;
+    world.critBlockTimer = 0;
+    world.critDefeatTimer = 0;
+    world.critSparks = [];
     world.heroAtkTimer = 0;
     world.heroAtkCount = 0;
     world.monsterAtkTimer = 0;
@@ -676,7 +886,8 @@ window.RUNNER_ENGINE = (function () {
           });
 
           if (world.monsterHp <= 0) {
-            // ĐỦ 4-6 ĐÒN -> QUÁI VẬT VỠ VỤN TAN BIẾN & VÀO MÀN ĂN MỪNG KÉO DÀI 5.8 GIÂY!
+            // HẾT MÁU -> QUÁI VẬT VỠ VỤN TAN BIẾN & VÀO MÀN ĂN MỪNG KÉO DÀI 5.8 GIÂY!
+            hideCritDefensePanel();
             world.phase = "celebrating";
             world.celebrateTimer = 0;
             world.explosionTriggered = true;
@@ -686,10 +897,23 @@ window.RUNNER_ENGINE = (function () {
             updateHudUI();
             if (cfg.onVictoryMoment) cfg.onVictoryMoment();
             return;
-          } else {
-            // Quái vật chưa hết máu -> Lên lịch phản công (0.5s) sau 0.16s!
+          } else if (
+            cfg.heroId === "draco" &&
+            world.critHpThresholds.length > 0 &&
+            world.monsterHp <= world.critHpThresholds[0]
+          ) {
+            // ĐẠT MỐC PHẢN CÔNG BẠO KÍCH CỦA QUÁI VẬT (2-4 LẦN NGẪU NHIÊN TRONG TRẬN!)
+            while (world.critHpThresholds.length > 0 && world.critHpThresholds[0] >= world.monsterHp) {
+              world.critHpThresholds.shift();
+            }
             AUDIO.sfxPop();
-            world.monsterCounterDelay = 0.16;
+            triggerBossCritCounter();
+            return;
+          } else {
+            AUDIO.sfxPop();
+            if (cfg.heroId !== "draco") {
+              world.monsterCounterDelay = 0.16;
+            }
             updateHudUI();
           }
         }
@@ -720,6 +944,88 @@ window.RUNNER_ENGINE = (function () {
         hp.life -= dt;
       });
       world.hitPopups = world.hitPopups.filter((hp) => hp.life > 0);
+    }
+
+    // 3B. QUÁI VẬT HÔ TÊN TUYỆT CHIÊU & VẬN CHƯỞNG LỰC BẠO KÍCH!
+    else if (world.phase === "boss_crit_shout") {
+      world.animTime += dt * 1.2;
+      if (world.monsterHitFlash > 0) world.monsterHitFlash = Math.max(0, world.monsterHitFlash - dt);
+      if (world.screenShake > 0) world.screenShake = Math.max(0, world.screenShake - dt * 24);
+    }
+
+    // 3C. CHƯỞNG LỰC BẠO KÍCH BAY TỪ TỪ TRONG ĐÚNG 5.0 GIÂY TỚI NHÂN VẬT CHÍNH + ĐẾM NGƯỢC BẢNG 3 CHỮ CÁI!
+    else if (world.phase === "boss_crit_flying") {
+      world.animTime += dt;
+      if (world.critLaunchAnimTimer > 0) {
+        world.critLaunchAnimTimer = Math.max(0, world.critLaunchAnimTimer - dt);
+      }
+      world.critFlightElapsed += dt;
+
+      const fillEl = document.getElementById("crit-timer-fill");
+      if (fillEl) {
+        const remainPct = Math.max(0, 100 * (1 - world.critFlightElapsed / CRIT_FLIGHT_DURATION));
+        fillEl.style.width = `${remainPct.toFixed(1)}%`;
+      }
+
+      if (world.critFlightElapsed >= CRIT_FLIGHT_DURATION) {
+        triggerCritDefeat();
+      }
+    }
+
+    // 3D. BÉ CHỌN ĐÚNG CHỮ CÁI -> DỰNG KHIÊN RỒNG CHẶN NỔ TAN CHƯỞNG LỰC RỒI ĐÁNH TIẾP!
+    else if (world.phase === "boss_crit_blocked") {
+      world.animTime += dt;
+      world.critBlockTimer += dt;
+      if (world.screenShake > 0) world.screenShake = Math.max(0, world.screenShake - dt * 26);
+
+      if (!world.critShatterSpawned && world.critBlockTimer >= 0.30) {
+        world.critShatterSpawned = true;
+        world.screenShake = 11;
+        AUDIO.sfxWin();
+        const impactX = world.heroX + 56;
+        const impactY = groundY - 68;
+        for (let i = 0; i < 26; i++) {
+          const ang = -Math.PI * 0.45 + Math.random() * Math.PI * 0.9;
+          const spd = 140 + Math.random() * 340;
+          world.critSparks.push({
+            x: impactX,
+            y: impactY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 60,
+            r: 5 + Math.random() * 8,
+            color: i % 3 === 0 ? "#FEF08A" : i % 3 === 1 ? "#38BDF8" : cfg.bossCritColor,
+            life: 0.85
+          });
+        }
+      }
+
+      world.critSparks.forEach((sp) => {
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 380 * dt;
+        sp.life -= dt * 1.25;
+      });
+      world.critSparks = world.critSparks.filter((sp) => sp.life > 0);
+
+      if (world.critBlockTimer >= CRIT_BLOCK_DURATION) {
+        world.phase = "combat";
+        world.critSparks = [];
+        updateHudUI();
+      }
+    }
+
+    // 3E. BÉ CHỌN SAI HOẶC HẾT 5 GIÂY -> TRÚNG CHƯỞNG NGÃ GỤC, CHUẨN BỊ QUAY LẠI HỌC CHỮ MÀN NÀY!
+    else if (world.phase === "boss_crit_defeat") {
+      world.animTime += dt;
+      world.critDefeatTimer += dt;
+      if (world.screenShake > 0) world.screenShake = Math.max(0, world.screenShake - dt * 22);
+      world.critSparks.forEach((sp) => {
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 420 * dt;
+        sp.life -= dt * 1.1;
+      });
+      world.critSparks = world.critSparks.filter((sp) => sp.life > 0);
     }
 
     // 4. PHA ĂN MỪNG CHIẾN THẮNG (5.8 GIÂY: GIƠ VŨ KHÍ + MƯA CHỮ CÁI + LẮP TRANG BỊ MỚI!)
@@ -901,6 +1207,100 @@ window.RUNNER_ENGINE = (function () {
     ctx.restore();
   }
 
+  // Vẽ Chưởng Lực Bạo Kích Khổng Lồ đặc trưng theo từng loài Quái Vật bay từ từ trong 5 giây!
+  function drawBossCritProjectile(ctx, style, color, skillName, fromX, fromY, toX, toY, prog, animTime) {
+    const p = Math.max(0, Math.min(1, prog));
+    const cx = fromX + (toX - fromX) * p;
+    const cy = fromY + (toY - fromY) * p + Math.sin(animTime * 9) * 5;
+    const r = 38 + Math.sin(animTime * 14) * 4;
+
+    ctx.save();
+
+    // Đuôi sao chổi năng lượng kéo dài phía sau chưởng lực
+    const tailLen = Math.min(150, Math.abs(cx - fromX));
+    const tailGrad = ctx.createLinearGradient(cx, cy, cx + tailLen, cy);
+    tailGrad.addColorStop(0, color);
+    tailGrad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.strokeStyle = tailGrad;
+    ctx.lineWidth = 34;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + tailLen, cy);
+    ctx.stroke();
+
+    // Vầng hào quang ngoài rực cháy
+    const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, r * 1.65);
+    glow.addColorStop(0, "#FFFFFF");
+    glow.addColorStop(0.35, "#FEF08A");
+    glow.addColorStop(0.7, color);
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.65, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    if (style === "slash") {
+      // Lưỡi trăng lưỡi liềm khổng lồ chém gió!
+      ctx.rotate(Math.sin(animTime * 12) * 0.12);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(8, 0, r * 1.25, Math.PI * 0.58, Math.PI * 1.42, false);
+      ctx.quadraticCurveTo(-8, 0, 8 + Math.cos(Math.PI * 0.58) * r * 1.25, Math.sin(Math.PI * 0.58) * r * 1.25);
+      ctx.fill();
+      ctx.stroke();
+    } else if (style === "lance") {
+      // Mũi khoan năng lượng xoay xoắn ốc!
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.45, 0);
+      ctx.lineTo(r * 0.9, -r * 0.72);
+      ctx.lineTo(r * 0.6, 0);
+      ctx.lineTo(r * 0.9, r * 0.72);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Lõi cầu xoáy / thiên thạch / băng / sấm sét / siêu tân tinh xoay tròn 60fps!
+      ctx.rotate(-animTime * 7);
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 4.5;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.95, a, a + 0.75);
+        ctx.stroke();
+      }
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(-4, -4, r * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Tên tuyệt chiêu nhỏ bay ngay phía dưới quả cầu chưởng lực
+    ctx.font = "800 15px 'Baloo 2', sans-serif";
+    ctx.textAlign = "center";
+    ctx.strokeStyle = "#0F172A";
+    ctx.lineWidth = 4;
+    ctx.strokeText(`☄️ ${skillName}`, cx, cy + r + 18);
+    ctx.fillStyle = "#FEF08A";
+    ctx.fillText(`☄️ ${skillName}`, cx, cy + r + 18);
+
+    ctx.restore();
+  }
+
   function render() {
     if (!ctx || !canvas) return;
     const W = canvas.width;
@@ -1009,6 +1409,16 @@ window.RUNNER_ENGINE = (function () {
       } else {
         heroState = "idle";
       }
+    } else if (world.phase === "boss_crit_shout" || world.phase === "boss_crit_flying") {
+      heroState = "idle";
+      heroExtra.facing = 1;
+    } else if (world.phase === "boss_crit_blocked") {
+      heroState = "defend";
+      heroExtra.facing = 1;
+      heroExtra.shieldChar = cfg.letterChar;
+    } else if (world.phase === "boss_crit_defeat") {
+      heroState = "defeated";
+      heroExtra.facing = 1;
     } else if (world.phase === "celebrating") {
       heroState = "celebrate";
       heroExtra.facing = 1;
@@ -1024,18 +1434,26 @@ window.RUNNER_ENGINE = (function () {
       }
     }
 
-    // 4. VẼ QUÁI VẬT (CÙNG PHẢN ĐÒN 0.5s + THANH MÁU 4-6 ĐÒN + VÒNG TÂM NGẮM!)
+    // 4. VẼ QUÁI VẬT (CÙNG PHẢN ĐÒN, VẬN CHƯỞNG BẠO KÍCH, THANH MÁU 10-15 HP + VÒNG TÂM NGẮM!)
     let monsterDrawX = world.targetX;
     let monsterHitProg = 0;
+    let monsterState = "idle";
 
     if (world.phase === "combat") {
       if (world.monsterAtkTimer > 0) {
-        // Quái vật lao sang trái phản công trong đúng 0.5 giây!
         const mProg = 1 - world.monsterAtkTimer / MONSTER_ATK_DURATION;
         monsterDrawX -= Math.sin(mProg * Math.PI) * 65;
+        monsterState = "attack";
+      } else if (world.monsterHitFlash > 0) {
+        monsterDrawX += Math.sin(world.animTime * 90) * 8;
+        monsterState = "hurt";
       }
-      if (world.monsterHitFlash > 0) {
-        monsterDrawX += Math.sin(world.animTime * 90) * 10;
+    } else if (world.phase === "boss_crit_shout") {
+      monsterState = "charge";
+    } else if (world.phase === "boss_crit_flying") {
+      if (world.critLaunchAnimTimer > 0) {
+        monsterState = "attack";
+        monsterDrawX -= Math.sin((world.critLaunchAnimTimer / 0.45) * Math.PI) * 28;
       }
     } else if (world.phase === "celebrating") {
       // Vỡ tan dần trong 0.9 giây đầu của màn ăn mừng
@@ -1053,7 +1471,8 @@ window.RUNNER_ENGINE = (function () {
         0,
         0,
         world.animTime,
-        monsterHitProg
+        monsterHitProg,
+        monsterState
       );
       ctx.restore();
 
@@ -1092,36 +1511,76 @@ window.RUNNER_ENGINE = (function () {
         ctx.textBaseline = "middle";
         ctx.fillText(cfg.letterChar, 0, 1);
         ctx.restore();
-      } else if (world.phase === "combat") {
-        // Thanh máu 4-6 trái tim/nấc trên đầu Quái Vật!
+      } else if (
+        world.phase === "combat" ||
+        world.phase === "boss_crit_shout" ||
+        world.phase === "boss_crit_flying" ||
+        world.phase === "boss_crit_blocked"
+      ) {
         ctx.save();
-        const barW = world.monsterMaxHp * 24 + 14;
-        const bx = monsterDrawX - barW / 2;
-        const by = badgeTopY - 14;
-        ctx.fillStyle = "rgba(255,255,255,0.95)";
-        ctx.strokeStyle = "#EF4444";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, barW, 34, 17);
-        ctx.fill();
-        ctx.stroke();
+        if (world.monsterMaxHp >= 10) {
+          // Thanh máu Boss 10-15 HP chia vạch siêu rõ cho Chiến Binh Rồng Sấm!
+          const barW = 206;
+          const bx = Math.max(16, Math.min(W - barW - 16, monsterDrawX - barW / 2));
+          const by = badgeTopY - 16;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.strokeStyle = "#FACC15";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, barW, 32, 16);
+          ctx.fill();
+          ctx.stroke();
 
-        for (let i = 0; i < world.monsterMaxHp; i++) {
-          ctx.font = "19px sans-serif";
+          const innerW = barW - 14;
+          const fillW = Math.max(0, (world.monsterHp / world.monsterMaxHp) * innerW);
+          const hpGrad = ctx.createLinearGradient(bx + 7, 0, bx + 7 + innerW, 0);
+          hpGrad.addColorStop(0, "#EF4444");
+          hpGrad.addColorStop(1, "#F97316");
+          ctx.fillStyle = hpGrad;
+          ctx.beginPath();
+          ctx.roundRect(bx + 7, by + 6, fillW, 20, 10);
+          ctx.fill();
+
+          ctx.font = "900 15px 'Baloo 2', sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(i < world.monsterHp ? "❤️" : "🖤", bx + 19 + i * 24, by + 18);
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(`❤️ ${world.monsterHp} / ${world.monsterMaxHp}`, bx + barW / 2, by + 16.5);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(`❤️ ${world.monsterHp} / ${world.monsterMaxHp}`, bx + barW / 2, by + 16.5);
+        } else {
+          // Thanh máu 4-6 trái tim cho 5 Siêu Nhân còn lại
+          const barW = world.monsterMaxHp * 24 + 14;
+          const bx = monsterDrawX - barW / 2;
+          const by = badgeTopY - 14;
+          ctx.fillStyle = "rgba(255,255,255,0.95)";
+          ctx.strokeStyle = "#EF4444";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, barW, 34, 17);
+          ctx.fill();
+          ctx.stroke();
+
+          for (let i = 0; i < world.monsterMaxHp; i++) {
+            ctx.font = "19px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(i < world.monsterHp ? "❤️" : "🖤", bx + 19 + i * 24, by + 18);
+          }
         }
 
-        // Vòng tròn gợi ý "👆 Chạm đánh!" nhấp nháy quanh Quái Vật
-        const pulse = 1 + Math.sin(world.animTime * 8) * 0.08;
-        ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
-        ctx.lineWidth = 3;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.arc(monsterDrawX, groundY - 68 * monsterScale, 68 * monsterScale * pulse, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        if (world.phase === "combat") {
+          // Vòng tròn gợi ý "👆 Chạm đánh!" nhấp nháy quanh Quái Vật
+          const pulse = 1 + Math.sin(world.animTime * 8) * 0.08;
+          ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(monsterDrawX, groundY - 68 * monsterScale, 68 * monsterScale * pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
         ctx.restore();
       }
     }
@@ -1130,6 +1589,10 @@ window.RUNNER_ENGINE = (function () {
     const keepOldGear =
       world.phase === "boss_ready" ||
       world.phase === "combat" ||
+      world.phase === "boss_crit_shout" ||
+      world.phase === "boss_crit_flying" ||
+      world.phase === "boss_crit_blocked" ||
+      world.phase === "boss_crit_defeat" ||
       (world.phase === "celebrating" && world.celebrateTimer < 1.35);
 
     const displayTier = keepOldGear ? world.oldTierBeforeEquip : cfg.tier;
@@ -1160,9 +1623,53 @@ window.RUNNER_ENGINE = (function () {
     }
 
     // 5C. BONG BÓNG THOẠI HÙNG HỒN CỦA QUÁI VẬT (Nằm hẳn trên cao, không che đầu Quái Vật!)
-    if ((world.phase === "boss_intro" || world.phase === "boss_ready") && world.bossSpeechText) {
+    if ((world.phase === "boss_intro" || world.phase === "boss_ready" || world.phase === "boss_crit_shout") && world.bossSpeechText) {
       const bubbleAnchorY = Math.max(155, groundY - Math.round(172 * monsterScale) - 18);
       drawBossSpeechBubble(ctx, monsterDrawX, bubbleAnchorY, cfg.bossName || "Quái Vật", world.bossSpeechText, world.bossSpeechIsReady, W);
+    }
+
+    // 5D. CHƯỞNG LỰC BẠO KÍCH BAY 5 GIÂY & HIỆU ỨNG VA KHIÊN TAN BIẾN!
+    if (world.phase === "boss_crit_flying") {
+      const prog = Math.min(1, world.critFlightElapsed / CRIT_FLIGHT_DURATION);
+      drawBossCritProjectile(
+        ctx,
+        cfg.bossCritStyle,
+        cfg.bossCritColor,
+        cfg.bossCritSkillName,
+        monsterDrawX - 38,
+        groundY - 74,
+        drawHeroX + 24,
+        drawHeroY - 66,
+        prog,
+        world.animTime
+      );
+    } else if (world.phase === "boss_crit_blocked" && !world.critShatterSpawned) {
+      const hitShieldProg = Math.min(1, world.critBlockTimer / 0.30);
+      const curProg = world.critBlockStartProg + (1 - world.critBlockStartProg) * hitShieldProg;
+      drawBossCritProjectile(
+        ctx,
+        cfg.bossCritStyle,
+        cfg.bossCritColor,
+        cfg.bossCritSkillName,
+        monsterDrawX - 38,
+        groundY - 74,
+        drawHeroX + 48 * heroScale * 0.7,
+        drawHeroY - 66,
+        curProg,
+        world.animTime
+      );
+    }
+
+    if (world.critSparks.length > 0) {
+      world.critSparks.forEach((sp) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.life);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
     }
 
     // Vòng năng lượng bảo vệ nhân vật khi Quái Vật phản đòn!
@@ -1388,6 +1895,7 @@ window.RUNNER_ENGINE = (function () {
     triggerJump,
     triggerHeroAttack,
     openLessonAfterBossIntro,
-    beginCombatAfterBossReady
+    beginCombatAfterBossReady,
+    resetToFrozenLesson
   };
 })();

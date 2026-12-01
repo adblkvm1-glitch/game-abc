@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261201-181206" />
+  <link rel="stylesheet" href="css/style.css?v=20261201-211952" />
 </head>
 <body oncontextmenu="return false;">
   <canvas id="confetti-canvas"></canvas>
@@ -103,6 +103,18 @@
         <div class="touch-pad-right">
           <button id="btn-action-main" class="touch-ctrl-btn action-ctrl-btn" type="button" aria-label="Nhảy hoặc Tấn công">⬆️</button>
         </div>
+      </div>
+
+      <!-- BẢNG 3 CHỮ CÁI DỰNG KHIÊN CHỐNG ĐÒN BẠO KÍCH 5 GIÂY CỦA QUÁI VẬT -->
+      <div id="crit-defense-panel" class="crit-defense-panel hidden">
+        <div class="crit-def-header">
+          <span id="crit-def-title">🛡️ ĐỠ CHƯỞNG! HÃY NHẤN ĐÚNG CHỮ CÁI ĐI DŨNG!</span>
+          <button id="crit-def-replay" class="crit-def-speaker" type="button" title="Nghe lại">🔊</button>
+        </div>
+        <div class="crit-timer-track">
+          <div id="crit-timer-fill" class="crit-timer-fill"></div>
+        </div>
+        <div id="crit-def-options" class="crit-def-options"></div>
       </div>
 
       <!-- CỬA SỔ NGƯNG ĐỌNG THỜI GIAN: BÀI HỌC 1 CHỮ CÁI KHỔNG LỒ CHÍNH GIỮA -->
@@ -212,15 +224,15 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=20261201-181206"></script>
-  <script src="js/audio.js?v=20261201-181206"></script>
-  <script src="js/speech.js?v=20261201-181206"></script>
-  <script src="js/spider_pro.js?v=20261201-181206"></script>
-  <script src="js/draco_rig.js?v=20261201-181206"></script>
-  <script src="js/monster_rig.js?v=20261201-181206"></script>
-  <script src="js/boss_dialogues.js?v=20261201-181206"></script>
-  <script src="js/hero_renderer.js?v=20261201-181206"></script>
-  <script src="js/runner_engine.js?v=20261201-181206"></script>
-  <script src="js/app.js?v=20261201-181206"></script>
+  <script src="js/data.js?v=20261201-211952"></script>
+  <script src="js/audio.js?v=20261201-211952"></script>
+  <script src="js/speech.js?v=20261201-211952"></script>
+  <script src="js/spider_pro.js?v=20261201-211952"></script>
+  <script src="js/draco_rig.js?v=20261201-211952"></script>
+  <script src="js/monster_rig.js?v=20261201-211952"></script>
+  <script src="js/boss_dialogues.js?v=20261201-211952"></script>
+  <script src="js/hero_renderer.js?v=20261201-211952"></script>
+  <script src="js/runner_engine.js?v=20261201-211952"></script>
+  <script src="js/app.js?v=20261201-211952"></script>
 </body>
 </html>

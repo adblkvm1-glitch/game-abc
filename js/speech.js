@@ -1,5 +1,10 @@
-// Module "Còi Phép Thuật Giọng Nói" cho Màn 3:
-// Kết hợp đo năng lượng sóng âm Micro thật + Phát lại giọng bé Dũng + Tối ưu chống kẹt loa trong trên iPad/iPhone Safari!
+// Module "Còi Phép Thuật Giọng Nói" & Kiểm Tra Phát Âm Tiếng Việt Chính Xác (Miễn Phí 100%):
+// - Chế độ thường (5 siêu nhân khác): đo năng lượng sóng âm Micro + thu phát lại giọng bé vui nhộn.
+// - Chế độ kiểm tra chính xác (strictVerify = true cho Chiến Binh Rồng Sấm):
+//   * Dùng Web Speech API miễn phí (SpeechRecognition / webkitSpeechRecognition, lang="vi-VN", maxAlternatives=5)
+//   * So khớp chuẩn từ vựng & âm vị Bắc Bộ cho từng chữ trong 29 chữ cái (tách từ độc lập, KHÔNG chấm đúng nhầm chữ khác!)
+//   * Nếu bé phát âm sai hoặc chưa rõ -> trả về onMismatch để nhắc bé nghe mẫu và phát âm lại!
+//   * Tự động ngắt sạch phiên thu & gọi restoreLoudSpeakerForIOS() để iPad luôn phát loa ngoài to rõ!
 
 window.GAME_SPEECH = (function () {
   let activeStream = null;
@@ -9,11 +14,76 @@ window.GAME_SPEECH = (function () {
   let recognition = null;
   let recorder = null;
   let recordedChunks = [];
+  let strictTimer = null;
   let isRunning = false;
 
   const isIOSDevice =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  // Bảng từ khóa âm vị & từ mẫu chuẩn xác riêng cho từng chữ trong 29 chữ cái Tiếng Việt (tránh nhận nhầm sang chữ cái khác!)
+  const STRICT_SPEECH_MAP = {
+    o:  { tokens: ["o", "ò", "ó", "ỏ", "õ", "ọ", "oo", "ong"], phrases: ["chữ o", "âm o", "con ong"] },
+    oo: { tokens: ["ô", "ồ", "ố", "ổ", "ỗ", "ộ"], phrases: ["chữ ô", "âm ô", "ô tô", "cái ô"] },
+    ow: { tokens: ["ơ", "ờ", "ớ", "ở", "ỡ", "ợ"], phrases: ["chữ ơ", "âm ơ", "lá cờ", "quả bơ"] },
+    a:  { tokens: ["a", "à", "á", "ả", "ã", "ạ", "aa"], phrases: ["chữ a", "âm a", "ca nô"] },
+    aw: { tokens: ["ă", "á", "ắ", "ằ", "ẳ", "ẵ", "ặ", "trăng", "ăn"], phrases: ["chữ á", "chữ ă", "mặt trăng"] },
+    aa: { tokens: ["â", "ớ", "ấ", "ầ", "ẩ", "ẫ", "ậ", "cẩu", "gấu", "ấm"], phrases: ["chữ ớ", "chữ â", "cần cẩu"] },
+    e:  { tokens: ["e", "è", "é", "ẻ", "ẽ", "ẹ"], phrases: ["chữ e", "âm e", "xe lu"] },
+    ee: { tokens: ["ê", "ề", "ế", "ể", "ễ", "ệ", "ếch"], phrases: ["chữ ê", "âm ê", "con ếch"] },
+    i:  { tokens: ["i", "ì", "í", "ỉ", "ĩ", "ị", "y", "bi"], phrases: ["chữ i", "i ngắn", "viên bi"] },
+    u:  { tokens: ["u", "ù", "ú", "ủ", "ũ", "ụ"], phrases: ["chữ u", "âm u", "mũ cứu hỏa", "xe lu"] },
+    uw: { tokens: ["ư", "ừ", "ứ", "ử", "ữ", "ự"], phrases: ["chữ ư", "âm ư", "sư tử"] },
+    b:  { tokens: ["b", "bờ", "bơ", "bê", "bóng"], phrases: ["chữ b", "chữ bờ", "quả bóng"] },
+    c:  { tokens: ["c", "cờ", "cơ", "cê", "kờ", "cua"], phrases: ["chữ c", "chữ cờ", "con cua"] },
+    d:  { tokens: ["d", "dờ", "giờ", "dơ", "giơ", "dê", "dưa", "dũng"], phrases: ["chữ d", "chữ dờ", "dưa hấu"] },
+    dd: { tokens: ["đ", "đờ", "đơ", "đê"], phrases: ["chữ đ", "chữ đờ", "đầu kéo", "xe đầu kéo"] },
+    m:  { tokens: ["m", "mờ", "mơ"], phrases: ["chữ m", "chữ mờ", "em mờ", "máy xúc"] },
+    n:  { tokens: ["n", "nờ", "nơ", "nai"], phrases: ["chữ n", "chữ nờ", "en nờ", "con nai"] },
+    l:  { tokens: ["l", "lờ", "lơ", "lính"], phrases: ["chữ l", "chữ lờ", "e lờ", "lính cứu hỏa"] },
+    t:  { tokens: ["t", "tờ", "tơ", "tê"], phrases: ["chữ t", "chữ tờ", "tên lửa"] },
+    h:  { tokens: ["h", "hờ", "hơ", "hát"], phrases: ["chữ h", "chữ hờ", "hà mã"] },
+    v:  { tokens: ["v", "vờ", "vơ", "vê", "voi"], phrases: ["chữ v", "chữ vờ", "con voi"] },
+    k:  { tokens: ["k", "ca", "ka", "kéo"], phrases: ["chữ k", "chữ ca", "cái kéo"] },
+    g:  { tokens: ["g", "gờ", "gơ", "ghờ", "gấu"], phrases: ["chữ g", "chữ gờ", "con gấu"] },
+    p:  { tokens: ["p", "pờ", "pơ", "pê", "pin"], phrases: ["chữ p", "chữ pờ", "đèn pin"] },
+    q:  { tokens: ["q", "quờ", "quơ", "cu", "ku", "quy", "qui", "cam"], phrases: ["chữ q", "chữ cu", "chữ quờ", "quả cam"] },
+    r:  { tokens: ["r", "rờ", "rơ", "robot"], phrases: ["chữ r", "chữ rờ", "e rờ", "rô bốt", "rô-bốt"] },
+    s:  { tokens: ["s", "sờ", "xờ", "sơ", "xơ", "sao"], phrases: ["chữ s", "chữ sờ", "ét sờ", "ngôi sao"] },
+    x:  { tokens: ["x", "xờ", "sờ", "xơ", "sơ", "xe"], phrases: ["chữ x", "chữ xờ", "ích xì", "xe cứu hỏa"] },
+    y:  { tokens: ["y", "i", "ì", "í", "yến"], phrases: ["chữ y", "i dài", "y dài", "chim yến", "y tá"] }
+  };
+
+  function normalizeViText(raw) {
+    return String(raw || "")
+      .toLowerCase()
+      .replace(/[.,!?;:"'()\[\]{}\-_/\\]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isStrictPronunciationMatch(letter, candidateTexts) {
+    if (!letter) return false;
+    const rule = STRICT_SPEECH_MAP[letter.id] || {
+      tokens: [letter.lower, letter.phonetic],
+      phrases: [letter.word]
+    };
+
+    for (const raw of candidateTexts) {
+      const norm = normalizeViText(raw);
+      if (!norm) continue;
+      // 1. Khớp cụm từ chuẩn (ví dụ: "chữ bờ", "con ong", "mặt trăng")
+      if (rule.phrases.some((ph) => norm.includes(normalizeViText(ph)))) {
+        return true;
+      }
+      // 2. Khớp chính xác từ đơn độc lập (tránh lỗi chữ "a" khớp nhầm từ "con gà" hay "ông bà"!)
+      const words = norm.split(" ");
+      if (words.length <= 3 && words.some((w) => rule.tokens.includes(w))) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   function setAudioSessionType(mode) {
     try {
@@ -24,24 +94,31 @@ window.GAME_SPEECH = (function () {
   }
 
   function restoreLoudSpeakerForIOS() {
-    // Đưa iPadOS / iOS Safari ra khỏi chế độ VoiceChat (loa trong nhỏ) về lại chế độ phát nhạc loa ngoài to rõ!
     setAudioSessionType("playback");
     if (window.GAME_AUDIO && window.GAME_AUDIO.resetOutputRoute) {
       window.GAME_AUDIO.resetOutputRoute();
     }
   }
 
-  // Khởi tạo sẵn chế độ loa ngoài ngay khi mở trang trên iPad/iPhone
   setAudioSessionType("playback");
 
   function stopAll() {
     isRunning = false;
+    if (strictTimer) {
+      clearTimeout(strictTimer);
+      strictTimer = null;
+    }
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
     if (recognition) {
-      try { recognition.abort(); } catch (_) {}
+      try {
+        recognition.onresult = null;
+        recognition.onerror = null;
+        recognition.onend = null;
+        recognition.abort();
+      } catch (_) {}
       recognition = null;
     }
     if (recorder && recorder.state !== "inactive") {
@@ -61,43 +138,63 @@ window.GAME_SPEECH = (function () {
     restoreLoudSpeakerForIOS();
   }
 
-  async function startVoiceMagic({ letter, onEnergy, onTranscript, onSuccess, onError }) {
+  async function startVoiceMagic({
+    letter,
+    strictVerify = false,
+    onEnergy,
+    onTranscript,
+    onSuccess,
+    onMismatch,
+    onError
+  }) {
     stopAll();
     isRunning = true;
     recordedChunks = [];
     let energyProgress = 0;
     let speechMatched = false;
     let finished = false;
+    let heardCandidates = [];
+    let lastDisplayTranscript = "";
+
+    function cleanupHardwareAndDeliver(cb) {
+      if (strictTimer) {
+        clearTimeout(strictTimer);
+        strictTimer = null;
+      }
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (recognition) {
+        try {
+          recognition.onresult = null;
+          recognition.onerror = null;
+          recognition.onend = null;
+          recognition.abort();
+        } catch (_) {}
+        recognition = null;
+      }
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => {
+          try { t.enabled = false; t.stop(); } catch (_) {}
+        });
+        activeStream = null;
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch (_) {}
+        audioCtx = null;
+      }
+      restoreLoudSpeakerForIOS();
+      setTimeout(() => {
+        restoreLoudSpeakerForIOS();
+        cb();
+      }, isIOSDevice ? 360 : 120);
+    }
 
     function triggerWin(reasonText) {
       if (finished || !isRunning) return;
       finished = true;
       isRunning = false;
-
-      if (rafId) cancelAnimationFrame(rafId);
-      if (recognition) {
-        try { recognition.abort(); } catch (_) {}
-        recognition = null;
-      }
-
-      const finalizeWithBlob = (childVoiceUrl) => {
-        if (activeStream) {
-          activeStream.getTracks().forEach((t) => {
-            try { t.enabled = false; t.stop(); } catch (_) {}
-          });
-          activeStream = null;
-        }
-        if (audioCtx) {
-          try { audioCtx.close(); } catch (_) {}
-          audioCtx = null;
-        }
-        // Chuyển ngay về playback + reset AudioContext trên iPad, chờ 360ms cho iOS nhả hẳn phần cứng mic về loa ngoài!
-        restoreLoudSpeakerForIOS();
-        setTimeout(() => {
-          restoreLoudSpeakerForIOS();
-          onSuccess({ reasonText, childVoiceUrl });
-        }, isIOSDevice ? 380 : 140);
-      };
 
       if (recorder && recorder.state === "recording") {
         recorder.onstop = () => {
@@ -111,35 +208,170 @@ window.GAME_SPEECH = (function () {
             const blob = new Blob(recordedChunks, { type: mime });
             url = URL.createObjectURL(blob);
           }
-          finalizeWithBlob(url);
+          cleanupHardwareAndDeliver(() => onSuccess({ reasonText, childVoiceUrl: url, transcript: lastDisplayTranscript }));
         };
         try {
           recorder.stop();
         } catch (_) {
-          finalizeWithBlob(null);
+          cleanupHardwareAndDeliver(() => onSuccess({ reasonText, childVoiceUrl: null, transcript: lastDisplayTranscript }));
         }
       } else {
-        finalizeWithBlob(null);
+        cleanupHardwareAndDeliver(() => onSuccess({ reasonText, childVoiceUrl: null, transcript: lastDisplayTranscript }));
       }
     }
 
+    function triggerMismatch(reason) {
+      if (finished || !isRunning) return;
+      finished = true;
+      isRunning = false;
+      if (recorder && recorder.state === "recording") {
+        try { recorder.stop(); } catch (_) {}
+      }
+      recorder = null;
+      cleanupHardwareAndDeliver(() => {
+        if (onMismatch) onMismatch({ transcript: lastDisplayTranscript, reason });
+      });
+    }
+
+    // ================= CHẾ ĐỘ 1: KIỂM TRA PHÁT ÂM TIẾNG VIỆT CHÍNH XÁC (DÀNH CHO CHIẾN BINH RỒNG SẤM) =================
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (strictVerify && SR) {
+      try {
+        // Trên iPadOS/iOS: CHỈ bật webkitSpeechRecognition độc lập (không mở getUserMedia cùng lúc để tránh xung đột phần cứng Mic!)
+        if (!isIOSDevice && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+            });
+            if (!isRunning) {
+              stream.getTracks().forEach((t) => t.stop());
+              return;
+            }
+            activeStream = stream;
+            const AC = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AC();
+            const src = audioCtx.createMediaStreamSource(stream);
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            const arr = new Uint8Array(analyser.frequencyBinCount);
+            const tickBar = () => {
+              if (!isRunning || finished) return;
+              analyser.getByteFrequencyData(arr);
+              let s = 0;
+              for (let i = 2; i < 40; i++) s += arr[i];
+              const avg = s / 38;
+              const pct = Math.min(92, Math.round((avg / 55) * 100));
+              if (onEnergy) onEnergy(pct, avg);
+              rafId = requestAnimationFrame(tickBar);
+            };
+            rafId = requestAnimationFrame(tickBar);
+          } catch (_) {}
+        } else if (isIOSDevice) {
+          // Hiển thị sóng nhịp thở nhẹ trên thanh năng lượng khi iPad đang lắng nghe nhận diện giọng nói
+          let fakeTick = 0;
+          const tickIOS = () => {
+            if (!isRunning || finished) return;
+            fakeTick += 0.12;
+            if (onEnergy) onEnergy(25 + Math.round(Math.abs(Math.sin(fakeTick)) * 35), 35);
+            rafId = requestAnimationFrame(tickIOS);
+          };
+          rafId = requestAnimationFrame(tickIOS);
+        }
+
+        recognition = new SR();
+        recognition.lang = "vi-VN";
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 5;
+
+        let gotFinalWrong = false;
+
+        recognition.onresult = (event) => {
+          if (finished || !isRunning) return;
+          heardCandidates = [];
+          let hasFinal = false;
+
+          for (let i = 0; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res.isFinal) hasFinal = true;
+            for (let a = 0; a < res.length; a++) {
+              const txt = (res[a].transcript || "").trim();
+              if (txt) heardCandidates.push(txt);
+            }
+          }
+
+          if (heardCandidates.length > 0) {
+            lastDisplayTranscript = heardCandidates[0];
+            if (onTranscript) onTranscript(lastDisplayTranscript);
+          }
+
+          if (isStrictPronunciationMatch(letter, heardCandidates)) {
+            speechMatched = true;
+            if (onEnergy) onEnergy(100, 90);
+            triggerWin("Dũng phát âm chuẩn xác!");
+            return;
+          }
+
+          if (hasFinal && heardCandidates.length > 0) {
+            gotFinalWrong = true;
+            setTimeout(() => {
+              if (!speechMatched && !finished && isRunning) {
+                triggerMismatch("wrong_word");
+              }
+            }, 350);
+          }
+        };
+
+        recognition.onerror = (ev) => {
+          if (finished || !isRunning) return;
+          const code = ev && ev.error ? ev.error : "";
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            stopAll();
+            if (onError) onError(ev);
+            return;
+          }
+          // no-speech hoặc không nhận diện được -> nhắc bé phát âm to rõ lại!
+          triggerMismatch(code || "no_speech");
+        };
+
+        recognition.onend = () => {
+          if (finished || !isRunning) return;
+          if (speechMatched) {
+            triggerWin("Dũng phát âm chuẩn xác!");
+          } else if (gotFinalWrong || heardCandidates.length > 0) {
+            triggerMismatch("wrong_word");
+          } else {
+            triggerMismatch("timeout");
+          }
+        };
+
+        recognition.start();
+
+        // Giới hạn 5.2 giây mỗi lượt lắng nghe để không treo micro và nhắc bé kịp thời
+        strictTimer = setTimeout(() => {
+          if (!finished && isRunning) {
+            if (isStrictPronunciationMatch(letter, heardCandidates)) {
+              triggerWin("Dũng phát âm chuẩn xác!");
+            } else {
+              triggerMismatch("timeout");
+            }
+          }
+        }, 5200);
+        return;
+      } catch (_) {
+        // Nếu trình duyệt lỗi khởi tạo SpeechRecognition -> chuyển xuống phân tích âm học giọng nói bên dưới
+      }
+    }
+
+    // ================= CHẾ ĐỘ 2: ĐO SÓNG ÂM MICRO (DÀNH CHO 5 SIÊU NHÂN KHÁC HOẶC TRÌNH DUYỆT KHÔNG CÓ SPEECH API) =================
     try {
-      // QUAN TRỌNG TRÊN iPad/iPhone:
-      // Đặt echoCancellation: false giúp iOS KHÔNG kích hoạt AVAudioSessionModeVoiceChat (chế độ gọi thoại loa trong nhỏ xíu)!
       if (isIOSDevice) {
         setAudioSessionType("play-and-record");
       }
       const audioConstraints = isIOSDevice
-        ? {
-            echoCancellation: false,
-            noiseSuppression: false,
-            autoGainControl: false
-          }
-        : {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          };
+        ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        : { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
       if (!isRunning) {
@@ -149,7 +381,6 @@ window.GAME_SPEECH = (function () {
       }
       activeStream = stream;
 
-      // 1. Thu lại giọng nói của Dũng để phát lại khen thưởng (trên iPad tắt MediaRecorder song song nếu không cần? Không, vẫn thu ngon vì không bật VoiceChat!)
       if (window.MediaRecorder) {
         try {
           recorder = new MediaRecorder(stream);
@@ -160,7 +391,6 @@ window.GAME_SPEECH = (function () {
         } catch (_) {}
       }
 
-      // 2. Đo sóng âm giọng nói thời gian thực
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
       if (audioCtx.state === "suspended") {
@@ -172,23 +402,36 @@ window.GAME_SPEECH = (function () {
       source.connect(analyser);
       const dataArr = new Uint8Array(analyser.frequencyBinCount);
 
+      let voicedFrames = 0;
+      let noiseFrames = 0;
+
       function tickVolume() {
         if (!isRunning || finished) return;
         analyser.getByteFrequencyData(dataArr);
-        let sum = 0;
-        const bins = Math.min(60, dataArr.length);
-        for (let i = 2; i < bins; i++) sum += dataArr[i];
-        const avg = sum / (bins - 2);
+        let voiceSum = 0;
+        let highNoiseSum = 0;
+        // Dải tần giọng nói nguyên âm trẻ em (khoảng 250Hz - 2600Hz) so với tiếng gõ bàn/thổi phù (>4000Hz)
+        for (let i = 3; i < 32; i++) voiceSum += dataArr[i];
+        for (let i = 48; i < 96; i++) highNoiseSum += dataArr[i];
+        const voiceAvg = voiceSum / 29;
+        const highAvg = highNoiseSum / 48;
 
-        const threshold = isIOSDevice ? 20 : 26;
-        if (avg > threshold) {
-          const boost = Math.min(3.8, (avg - (threshold - 4)) / 12);
+        const threshold = isIOSDevice ? 22 : 28;
+        if (voiceAvg > threshold && (!strictVerify || voiceAvg > highAvg * 1.45)) {
+          voicedFrames += 1;
+          const boost = Math.min(3.5, (voiceAvg - (threshold - 4)) / 12);
           energyProgress = Math.min(100, energyProgress + boost);
         } else {
-          energyProgress = Math.max(0, energyProgress - 0.25);
+          if (strictVerify && highAvg > threshold) noiseFrames += 1;
+          energyProgress = Math.max(0, energyProgress - 0.3);
         }
 
-        if (onEnergy) onEnergy(Math.round(energyProgress), avg);
+        if (onEnergy) onEnergy(Math.round(energyProgress), voiceAvg);
+
+        if (strictVerify && noiseFrames > 28 && voicedFrames < 10) {
+          triggerMismatch("noise_detected");
+          return;
+        }
 
         if (energyProgress >= 100 || speechMatched) {
           triggerWin(speechMatched ? "Phát âm chuẩn xác!" : "Giọng đọc to khỏe tuyệt vời!");
@@ -198,33 +441,10 @@ window.GAME_SPEECH = (function () {
       }
       rafId = requestAnimationFrame(tickVolume);
 
-      // 3. Nhận diện giọng nói Web Speech API: CHỈ chạy trên Desktop/Android (TRÁNH bật trên iOS/iPadOS vì webkitSpeechRecognition khóa cứng loa trong!)
-      const SR = !isIOSDevice && (window.SpeechRecognition || window.webkitSpeechRecognition);
-      if (SR) {
-        try {
-          recognition = new SR();
-          recognition.lang = "vi-VN";
-          recognition.continuous = true;
-          recognition.interimResults = true;
-          recognition.onresult = (event) => {
-            let transcript = "";
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-              transcript += " " + event.results[i][0].transcript.toLowerCase().trim();
-            }
-            const clean = transcript.trim();
-            if (clean && onTranscript) onTranscript(clean);
-            if (letter && letter.speechAccept) {
-              const hit = letter.speechAccept.some((kw) => clean.includes(kw.toLowerCase()));
-              if (hit && energyProgress > 25) {
-                speechMatched = true;
-                energyProgress = 100;
-                if (onEnergy) onEnergy(100, 80);
-              }
-            }
-          };
-          recognition.onerror = () => {};
-          recognition.start();
-        } catch (_) {}
+      if (strictVerify) {
+        strictTimer = setTimeout(() => {
+          if (!finished && isRunning) triggerMismatch("timeout");
+        }, 5200);
       }
     } catch (err) {
       stopAll();
@@ -235,6 +455,7 @@ window.GAME_SPEECH = (function () {
   return {
     startVoiceMagic,
     stopAll,
-    restoreLoudSpeakerForIOS
+    restoreLoudSpeakerForIOS,
+    isStrictPronunciationMatch
   };
 })();

@@ -322,6 +322,23 @@ window.DRACO_RIG = (function () {
       hipB = 0.35; kneeB = 0.45;
       armF = -0.65; elF = -1.1;
       armB = -1.1; elB = -0.7;
+    } else if (stateMode === "defend") {
+      // TƯ THẾ DỰNG KHIÊN RỒNG CHẶN CHƯỞNG LỰC BẠO KÍCH!
+      hipY = -50;
+      bodyTilt = 0.18;
+      hipF = -0.62; kneeF = 0.62;
+      hipB = 0.36; kneeB = 0.14;
+      armF = -1.35; elF = -0.55;
+      armB = -1.45; elB = -0.45;
+    } else if (stateMode === "defeated") {
+      // TƯ THẾ BỊ ĐÁNH HẠ QUỲ GỤC (KHI CHỌN SAI CHỮ HOẶC HẾT 5 GIÂY!)
+      hipY = -28;
+      bodyTilt = -0.68;
+      headBob = 4;
+      hipF = 0.45; kneeF = 1.35;
+      hipB = 0.82; kneeB = 1.2;
+      armF = 0.55; elF = -0.4;
+      armB = 0.85; elB = -0.3;
     } else if (stateMode === "celebrate") {
       const hop = Math.abs(Math.sin(animTime * 8)) * 14;
       hipY = -58 - hop;
@@ -514,6 +531,56 @@ window.DRACO_RIG = (function () {
     ctx.rotate(bodyTilt);
     drawArmBone(ctx, false, -1, -33, armF, elF, eq, animTime, stateMode, extra);
     ctx.restore();
+
+    // 8. KHIÊN NĂNG LƯỢNG CHỮ CÁI KHỔNG LỒ DỰNG TRƯỚC MẶT KHI ĐỠ ĐÒN BẠO KÍCH ("defend")!
+    if (stateMode === "defend" && !extra.isGhost) {
+      ctx.save();
+      const pulse = 1 + Math.sin(animTime * 22) * 0.06;
+      ctx.translate(30, -18);
+      ctx.scale(pulse, pulse);
+
+      // Vòm chắn năng lượng kim cương xanh-vàng rực sáng
+      const sg = ctx.createRadialGradient(0, 0, 6, 0, 0, 52);
+      sg.addColorStop(0, "rgba(254, 240, 138, 0.92)");
+      sg.addColorStop(0.55, "rgba(56, 189, 248, 0.72)");
+      sg.addColorStop(1, "rgba(37, 99, 235, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.ellipse(4, 0, 26, 54, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (IMGS.shield) {
+        ctx.drawImage(IMGS.shield, -18, -32, 36, 64);
+      }
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(8, 0, 46, -Math.PI * 0.44, Math.PI * 0.44);
+      ctx.stroke();
+
+      if (extra.shieldChar) {
+        ctx.font = "bold 26px Andika, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 4;
+        ctx.strokeText(extra.shieldChar, 0, 2);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(extra.shieldChar, 0, 2);
+      }
+      ctx.restore();
+    }
+
+    // Sao choáng váng khi bị đánh hạ ("defeated")
+    if (stateMode === "defeated" && !extra.isGhost) {
+      ctx.save();
+      ctx.font = "18px sans-serif";
+      ctx.textAlign = "center";
+      const ang = animTime * 7;
+      ctx.fillText("💫", -14 + Math.cos(ang) * 12, -48 + Math.sin(ang) * 4);
+      ctx.fillText("⭐", -14 - Math.cos(ang) * 12, -52 - Math.sin(ang) * 4);
+      ctx.restore();
+    }
 
     ctx.restore();
   }

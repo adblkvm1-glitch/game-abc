@@ -1085,7 +1085,7 @@ window.HERO_RENDERER = (function () {
   }
 
   // ================= 6 QUÁI THÚ ĐẶC TRƯNG SỐNG ĐỘNG & HIỆU ỨNG BỐC CHÁY TAN TÀNH =================
-  function drawEncounterTarget(ctx, type, variantIdx, x, y, animTime, hitProgress = 0) {
+  function drawEncounterTarget(ctx, type, variantIdx, x, y, animTime, hitProgress = 0, monsterState = "idle") {
     ctx.save();
     ctx.translate(x, y);
 
@@ -1166,7 +1166,7 @@ window.HERO_RENDERER = (function () {
     }
 
     // --- 29 QUÁI VẬT THUẦN 2D GẮN XƯƠNG (MONSTER_RIG) ---
-    if (window.MONSTER_RIG && window.MONSTER_RIG.drawMonster(ctx, variantIdx, 0, 0, animTime, hitProgress)) {
+    if (window.MONSTER_RIG && window.MONSTER_RIG.drawMonster(ctx, variantIdx, 0, 0, animTime, hitProgress, monsterState)) {
       ctx.restore();
       return;
     }

@@ -15,11 +15,27 @@ window.GAME_AUDIO = (function () {
   let voiceUnlocked = false;
   let activePlayToken = 0;
   let activeSafetyTimer = null;
+  let activeBufferSource = null;
+  const decodedBufferCache = {}; // url -> AudioBuffer (tải cực nhanh & phát qua loa ngoài stereo chuẩn trên iPad/iOS!)
+
+  const isIOSDevice =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
   function unlockAudioForIOS() {
-    ensureCtx();
+    const ctx = ensureCtx();
+    // Mở khóa trực tiếp Web Audio API ngay trong cử chỉ chạm đầu tiên trên iPad/iPhone!
+    if (ctx) {
+      try {
+        const silentBuf = ctx.createBuffer(1, 1, 22050);
+        const s = ctx.createBufferSource();
+        s.buffer = silentBuf;
+        s.connect(ctx.destination);
+        s.start(0);
+      } catch (_) {}
+    }
     if (voiceUnlocked) return;
     // Nếu đang có clip thật đang phát thì coi như đã mở khóa
     if (!voiceEl.paused && voiceEl.src && voiceEl.src !== SILENT_WAV) {
@@ -71,15 +87,25 @@ window.GAME_AUDIO = (function () {
 
   // Khôi phục loa ngoài (Loudspeaker) trên iPadOS/iOS Safari ngay sau khi đóng Micro!
   function resetOutputRoute() {
-    try {
-      if (navigator.audioSession && "type" in navigator.audioSession) {
-        navigator.audioSession.type = "playback";
-      }
-    } catch (_) {}
+    if (activeBufferSource) {
+      try { activeBufferSource.stop(); } catch (_) {}
+      activeBufferSource = null;
+    }
     if (audioCtx) {
       try { audioCtx.close(); } catch (_) {}
       audioCtx = null;
     }
+    try {
+      if (navigator.audioSession && "type" in navigator.audioSession) {
+        // Đảo nhịp auto -> playback để ép iOS WebKit hủy hoàn toàn route loa trong (earpiece/ducking)!
+        navigator.audioSession.type = "auto";
+        setTimeout(() => {
+          try {
+            if (navigator.audioSession) navigator.audioSession.type = "playback";
+          } catch (_) {}
+        }, 50);
+      }
+    } catch (_) {}
   }
 
   // ================= HIỆU ỨNG ÂM THANH VUI NHỘN (WEB AUDIO SYNTH) =================
@@ -241,6 +267,14 @@ window.GAME_AUDIO = (function () {
       clearTimeout(activeSafetyTimer);
       activeSafetyTimer = null;
     }
+    if (activeBufferSource) {
+      try {
+        activeBufferSource.onended = null;
+        activeBufferSource.stop();
+        activeBufferSource.disconnect();
+      } catch (_) {}
+      activeBufferSource = null;
+    }
     voiceEl.onended = null;
     voiceEl.onerror = null;
     try {
@@ -249,6 +283,67 @@ window.GAME_AUDIO = (function () {
     } catch (_) {}
     if (window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  }
+
+  // Phát file âm thanh trực tiếp qua Web Audio API (AudioBufferSourceNode + Compressor + GainNode):
+  // Khắc phục TRIỆT ĐỂ lỗi iPadOS/iOS Safari bóp âm lượng hoặc đẩy thẻ <audio> vào loa trong sau khi mở Micro!
+  async function playViaWebAudio(url, rate, myToken, finishCb) {
+    const ctx = ensureCtx();
+    if (!ctx) return false;
+    try {
+      if (navigator.audioSession && "type" in navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (_) {}
+
+    try {
+      let buf = decodedBufferCache[url];
+      if (!buf) {
+        const resp = await fetch(url);
+        if (!resp.ok) return false;
+        const arr = await resp.arrayBuffer();
+        if (myToken !== activePlayToken) return true;
+        buf = await ctx.decodeAudioData(arr.slice(0));
+        // Cache các file audio tĩnh (không cache blob URL tạm)
+        if (!url.startsWith("blob:")) {
+          decodedBufferCache[url] = buf;
+        }
+      }
+      if (myToken !== activePlayToken) return true;
+
+      if (ctx.state === "suspended") {
+        try { await ctx.resume(); } catch (_) {}
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = rate || 1.0;
+
+      // Bộ nén động + khuếch đại chuẩn giúp loa ngoài iPad luôn to rõ vang dội, không bao giờ nhỏ sau khi dùng mic!
+      const gainNode = ctx.createGain();
+      gainNode.gain.value = isIOSDevice ? 2.15 : 1.15;
+
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -10;
+      comp.knee.value = 12;
+      comp.ratio.value = 10;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.15;
+
+      src.connect(gainNode);
+      gainNode.connect(comp);
+      comp.connect(ctx.destination);
+
+      activeBufferSource = src;
+      src.onended = () => {
+        if (activeBufferSource === src) activeBufferSource = null;
+        finishCb();
+      };
+      src.start(0);
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -300,28 +395,37 @@ window.GAME_AUDIO = (function () {
       finish();
     };
 
-    voiceEl.muted = false;
-    setVoicePitch(1.0, true);
-    voiceEl.onended = finish;
-    voiceEl.onerror = runFallback;
-    voiceEl.src = url;
-    try { voiceEl.load(); } catch (_) {}
+    activeSafetyTimer = setTimeout(finish, 12000);
 
-    const p = voiceEl.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        voiceUnlocked = true;
-      }).catch(() => {
-        if (myToken === activePlayToken) finish();
-      });
-    }
+    // Ưu tiên số 1: Phát qua Web Audio API để loa ngoài iPad/iPhone luôn phát cực to rõ (tránh lỗi bóp tiếng <audio>)!
+    playViaWebAudio(url, 1.0, myToken, finish).then((playedOk) => {
+      if (playedOk || done || myToken !== activePlayToken) {
+        if (playedOk) voiceUnlocked = true;
+        return;
+      }
+      voiceEl.muted = false;
+      setVoicePitch(1.0, true);
+      voiceEl.onended = finish;
+      voiceEl.onerror = runFallback;
+      voiceEl.src = url;
+      try { voiceEl.load(); } catch (_) {}
+
+      const p = voiceEl.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          voiceUnlocked = true;
+        }).catch(() => {
+          if (myToken === activePlayToken) runFallback();
+        });
+      }
+    });
   }
 
   function playClip(clipKey, onEnded, saveReplay = true) {
     playUrl(`audio/${clipKey}.mp3`, "", onEnded, saveReplay);
   }
 
-  // Phát giọng Quái Vật hùng hồn (trầm uy lực ~1 cung nhưng vẫn giữ độ tự nhiên diễn cảm!)
+  // Phát giọng Quái Vật hùng hồn qua Web Audio API (loa ngoài to rõ + hạ trầm ~1 cung uy lực!)
   function playBossClip(clipKey, onEnded) {
     stopVoice();
     const myToken = activePlayToken;
@@ -338,24 +442,40 @@ window.GAME_AUDIO = (function () {
       if (onEnded) onEnded();
     };
 
-    voiceEl.muted = false;
-    setVoicePitch(0.93, false);
-    voiceEl.onended = finish;
-    voiceEl.onerror = finish;
-    voiceEl.src = url;
-    try { voiceEl.load(); } catch (_) {}
-
     // Dự phòng nếu mạng chậm hoặc treo audio quá 14 giây
     activeSafetyTimer = setTimeout(finish, 14000);
 
-    const p = voiceEl.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        voiceUnlocked = true;
-      }).catch(() => {
-        if (myToken === activePlayToken) finish();
-      });
-    }
+    playViaWebAudio(url, 0.93, myToken, finish).then((playedOk) => {
+      if (playedOk || done || myToken !== activePlayToken) {
+        if (playedOk) voiceUnlocked = true;
+        return;
+      }
+      voiceEl.muted = false;
+      setVoicePitch(0.93, false);
+      voiceEl.onended = finish;
+      voiceEl.onerror = finish;
+      voiceEl.src = url;
+      try { voiceEl.load(); } catch (_) {}
+
+      const p = voiceEl.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          voiceUnlocked = true;
+        }).catch(() => {
+          if (myToken === activePlayToken) finish();
+        });
+      }
+    });
+  }
+
+  function playDefendPrompt(letterId, onEnded) {
+    const letter = window.GAME_DATA.LETTER_MAP[letterId];
+    playUrl(
+      `audio/defend_${letterId}.mp3`,
+      letter ? `Hãy nhấn chữ ${letter.phonetic} đi Dũng!` : "Hãy nhấn đúng chữ cái đi Dũng!",
+      onEnded,
+      false
+    );
   }
 
   function playLetterIntro(letterId, onEnded) {
@@ -422,6 +542,7 @@ window.GAME_AUDIO = (function () {
     resetOutputRoute,
     playClip,
     playBossClip,
+    playDefendPrompt,
     playUrl,
     playLetterIntro,
     playLetterShort,
