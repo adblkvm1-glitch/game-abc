@@ -1,5 +1,5 @@
 // Module "Còi Phép Thuật Giọng Nói" cho Màn 3:
-// Kết hợp đo năng lượng sóng âm Micro thật + Nhận diện tiếng Việt (Web Speech API) + Phát lại giọng bé Dũng!
+// Kết hợp đo năng lượng sóng âm Micro thật + Phát lại giọng bé Dũng + Tối ưu chống kẹt loa trong trên iPad/iPhone Safari!
 
 window.GAME_SPEECH = (function () {
   let activeStream = null;
@@ -11,15 +11,28 @@ window.GAME_SPEECH = (function () {
   let recordedChunks = [];
   let isRunning = false;
 
-  function restoreLoudSpeakerForIOS() {
-    // Trên iPadOS / iOS Safari 17+, gọi getUserMedia sẽ chuyển máy sang chế độ gọi thoại (loa nhỏ).
-    // Đưa AudioSession về lại "playback" giúp loa ngoài phát to rõ trở lại ngay sau khi tắt mic!
+  const isIOSDevice =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  function setAudioSessionType(mode) {
     try {
       if (navigator.audioSession && "type" in navigator.audioSession) {
-        navigator.audioSession.type = "playback";
+        navigator.audioSession.type = mode;
       }
     } catch (_) {}
   }
+
+  function restoreLoudSpeakerForIOS() {
+    // Đưa iPadOS / iOS Safari ra khỏi chế độ VoiceChat (loa trong nhỏ) về lại chế độ phát nhạc loa ngoài to rõ!
+    setAudioSessionType("playback");
+    if (window.GAME_AUDIO && window.GAME_AUDIO.resetOutputRoute) {
+      window.GAME_AUDIO.resetOutputRoute();
+    }
+  }
+
+  // Khởi tạo sẵn chế độ loa ngoài ngay khi mở trang trên iPad/iPhone
+  setAudioSessionType("playback");
 
   function stopAll() {
     isRunning = false;
@@ -36,7 +49,9 @@ window.GAME_SPEECH = (function () {
     }
     recorder = null;
     if (activeStream) {
-      activeStream.getTracks().forEach((t) => t.stop());
+      activeStream.getTracks().forEach((t) => {
+        try { t.enabled = false; t.stop(); } catch (_) {}
+      });
       activeStream = null;
     }
     if (audioCtx) {
@@ -61,23 +76,27 @@ window.GAME_SPEECH = (function () {
 
       if (rafId) cancelAnimationFrame(rafId);
       if (recognition) {
-        try { recognition.stop(); } catch (_) {}
+        try { recognition.abort(); } catch (_) {}
+        recognition = null;
       }
 
       const finalizeWithBlob = (childVoiceUrl) => {
         if (activeStream) {
-          activeStream.getTracks().forEach((t) => t.stop());
+          activeStream.getTracks().forEach((t) => {
+            try { t.enabled = false; t.stop(); } catch (_) {}
+          });
           activeStream = null;
         }
         if (audioCtx) {
           try { audioCtx.close(); } catch (_) {}
           audioCtx = null;
         }
+        // Chuyển ngay về playback + reset AudioContext trên iPad, chờ 360ms cho iOS nhả hẳn phần cứng mic về loa ngoài!
         restoreLoudSpeakerForIOS();
-        // Chờ 180ms để iPad kịp chuyển từ chế độ gọi thoại (loa nhỏ) về lại loa ngoài to rõ trước khi phát khen thưởng
         setTimeout(() => {
+          restoreLoudSpeakerForIOS();
           onSuccess({ reasonText, childVoiceUrl });
-        }, 180);
+        }, isIOSDevice ? 380 : 140);
       };
 
       if (recorder && recorder.state === "recording") {
@@ -105,20 +124,32 @@ window.GAME_SPEECH = (function () {
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        }
-      });
+      // QUAN TRỌNG TRÊN iPad/iPhone:
+      // Đặt echoCancellation: false giúp iOS KHÔNG kích hoạt AVAudioSessionModeVoiceChat (chế độ gọi thoại loa trong nhỏ xíu)!
+      if (isIOSDevice) {
+        setAudioSessionType("play-and-record");
+      }
+      const audioConstraints = isIOSDevice
+        ? {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        : {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          };
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
       if (!isRunning) {
         stream.getTracks().forEach((t) => t.stop());
+        restoreLoudSpeakerForIOS();
         return;
       }
       activeStream = stream;
 
-      // 1. Thu lại giọng nói siêu đáng yêu của Dũng để phát lại khen thưởng
+      // 1. Thu lại giọng nói của Dũng để phát lại khen thưởng (trên iPad tắt MediaRecorder song song nếu không cần? Không, vẫn thu ngon vì không bật VoiceChat!)
       if (window.MediaRecorder) {
         try {
           recorder = new MediaRecorder(stream);
@@ -129,7 +160,7 @@ window.GAME_SPEECH = (function () {
         } catch (_) {}
       }
 
-      // 2. Đo sóng âm giọng nói thời gian thực (bé 4 tuổi cực thích nhìn thanh năng lượng vọt lên khi đọc to!)
+      // 2. Đo sóng âm giọng nói thời gian thực
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
       if (audioCtx.state === "suspended") {
@@ -144,18 +175,16 @@ window.GAME_SPEECH = (function () {
       function tickVolume() {
         if (!isRunning || finished) return;
         analyser.getByteFrequencyData(dataArr);
-        // Tập trung dải tần giọng nói trẻ em (150Hz - 3000Hz)
         let sum = 0;
         const bins = Math.min(60, dataArr.length);
         for (let i = 2; i < bins; i++) sum += dataArr[i];
         const avg = sum / (bins - 2);
 
-        // Ngưỡng nói rõ vào mic Laptop
-        if (avg > 26) {
-          const boost = Math.min(3.4, (avg - 22) / 14);
+        const threshold = isIOSDevice ? 20 : 26;
+        if (avg > threshold) {
+          const boost = Math.min(3.8, (avg - (threshold - 4)) / 12);
           energyProgress = Math.min(100, energyProgress + boost);
         } else {
-          // Tụt rất nhẹ để bé lấy hơi không bị mất công sức
           energyProgress = Math.max(0, energyProgress - 0.25);
         }
 
@@ -169,8 +198,8 @@ window.GAME_SPEECH = (function () {
       }
       rafId = requestAnimationFrame(tickVolume);
 
-      // 3. Nhận diện giọng nói Tiếng Việt song song (nếu trình duyệt hỗ trợ)
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      // 3. Nhận diện giọng nói Web Speech API: CHỈ chạy trên Desktop/Android (TRÁNH bật trên iOS/iPadOS vì webkitSpeechRecognition khóa cứng loa trong!)
+      const SR = !isIOSDevice && (window.SpeechRecognition || window.webkitSpeechRecognition);
       if (SR) {
         try {
           recognition = new SR();
@@ -205,6 +234,7 @@ window.GAME_SPEECH = (function () {
 
   return {
     startVoiceMagic,
-    stopAll
+    stopAll,
+    restoreLoudSpeakerForIOS
   };
 })();

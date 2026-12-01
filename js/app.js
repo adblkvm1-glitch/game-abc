@@ -1454,7 +1454,9 @@
         return;
       }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        });
         parentChunks = [];
         parentRec = new MediaRecorder(stream);
         parentRec.ondataavailable = (ev) => {
@@ -1462,6 +1464,7 @@
         };
         parentRec.onstop = async () => {
           stream.getTracks().forEach((t) => t.stop());
+          if (SPEECH.restoreLoudSpeakerForIOS) SPEECH.restoreLoudSpeakerForIOS();
           recBtn.textContent = "⏺️ Bấm thu âm";
           if (parentChunks.length > 0) {
             const mime =

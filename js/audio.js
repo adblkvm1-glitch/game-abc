@@ -59,7 +59,7 @@ window.GAME_AUDIO = (function () {
   });
 
   function ensureCtx() {
-    if (!audioCtx) {
+    if (!audioCtx || audioCtx.state === "closed") {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     }
@@ -67,6 +67,19 @@ window.GAME_AUDIO = (function () {
       audioCtx.resume().catch(() => {});
     }
     return audioCtx;
+  }
+
+  // Khôi phục loa ngoài (Loudspeaker) trên iPadOS/iOS Safari ngay sau khi đóng Micro!
+  function resetOutputRoute() {
+    try {
+      if (navigator.audioSession && "type" in navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (_) {}
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (_) {}
+      audioCtx = null;
+    }
   }
 
   // ================= HIỆU ỨNG ÂM THANH VUI NHỘN (WEB AUDIO SYNTH) =================
@@ -250,6 +263,11 @@ window.GAME_AUDIO = (function () {
 
   function playUrl(url, fallbackText, onEnded, saveReplay = true) {
     stopVoice();
+    try {
+      if (navigator.audioSession && "type" in navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (_) {}
     const myToken = activePlayToken;
     if (saveReplay) {
       lastActionReplay = () => playUrl(url, fallbackText, null, false);
@@ -401,6 +419,7 @@ window.GAME_AUDIO = (function () {
     sfxPowerUp,
     sfxCompanion,
     stopVoice,
+    resetOutputRoute,
     playClip,
     playBossClip,
     playUrl,
