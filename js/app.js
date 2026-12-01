@@ -498,6 +498,22 @@
       if (r.id !== letter.id && !critDistractors.includes(r.lower)) critDistractors.push(r.lower);
     }
 
+    // Nạp sẵn file âm thanh của màn hiện tại vào RAM để iPad phát tức thì 0ms trễ!
+    if (AUDIO.prefetchRawAudio) {
+      [
+        `audio/${letter.id}_intro.mp3`,
+        `audio/${letter.id}_find.mp3`,
+        `audio/${letter.id}_trace.mp3`,
+        `audio/${letter.id}_speak.mp3`,
+        `audio/defend_${letter.id}.mp3`,
+        bossDlg && bossDlg.introClip ? `audio/${bossDlg.introClip}.mp3` : "",
+        bossDlg && bossDlg.readyClip ? `audio/${bossDlg.readyClip}.mp3` : "",
+        bossDlg && bossDlg.critClip ? `audio/${bossDlg.critClip}.mp3` : ""
+      ]
+        .filter(Boolean)
+        .forEach((u) => AUDIO.prefetchRawAudio(u));
+    }
+
     RUNNER.startRunToEncounter({
       heroId: session.heroId,
       tier,
@@ -533,18 +549,19 @@
       },
       onCombatDefeat: () => {
         // Bé chọn sai chữ khi đỡ chưởng (hoặc hết 5s) -> Nhân vật bị hạ, nhắc bé và quay lại học chữ cái của màn này từ đầu!
-        AUDIO.playClip(
-          "defend_fail",
-          () => {
-            if (!document.getElementById("screen-play").classList.contains("active")) return;
-            if (RUNNER.resetToFrozenLesson) RUNNER.resetToFrozenLesson();
-            session.step = "game";
-            session.subStep = "build";
-            session.maxUnlockedStepIdx = 0;
-            openTimeFreezeLessonWindow();
-          },
-          false
-        );
+        let reopened = false;
+        const reopenNow = () => {
+          if (reopened || !document.getElementById("screen-play").classList.contains("active")) return;
+          reopened = true;
+          clearAutoTimer();
+          if (RUNNER.resetToFrozenLesson) RUNNER.resetToFrozenLesson();
+          session.step = "game";
+          session.subStep = "build";
+          session.maxUnlockedStepIdx = 0;
+          openTimeFreezeLessonWindow();
+        };
+        scheduleAutoAdvance(reopenNow, 5200);
+        AUDIO.playClip("defend_fail", reopenNow, false);
       },
       onGrabBonusStar: () => {
         state.stars += 1;
@@ -765,10 +782,22 @@
     burstConfetti(newTier > oldTier ? 85 : 45);
     let animFinished = false;
     let voiceFinished = false;
-    const proceedWhenBothDone = () => {
-      if (!animFinished || !voiceFinished) return;
+    let transitioned = false;
+    const safeProceed = () => {
+      if (transitioned) return;
+      transitioned = true;
       goNextStage();
     };
+    const proceedWhenBothDone = () => {
+      if (!animFinished || !voiceFinished) return;
+      safeProceed();
+    };
+
+    // Bảo hiểm chống kẹt nếu audio bị ngắt giữa chừng
+    scheduleAutoAdvance(() => {
+      voiceFinished = true;
+      proceedWhenBothDone();
+    }, 5500);
 
     AUDIO.playClip(
       finisherClip,
@@ -895,7 +924,10 @@
         </div>
       `;
 
+      let catchMoved = false;
       const goCatch = () => {
+        if (catchMoved || session.step !== "game" || session.subStep !== "build") return;
+        catchMoved = true;
         clearAutoTimer();
         session.subStep = "catch";
         renderLessonStep();
@@ -908,9 +940,11 @@
         draw();
         if (builtCount >= letter.parts.length) {
           AUDIO.sfxWin();
+          // Đặt hẹn giờ độc lập 3.4s bảo hiểm chống kẹt nếu bé bấm Space liên tục!
+          scheduleAutoAdvance(goCatch, 3400);
           AUDIO.playLetterIntro(letter.id, () => {
             if (session.step === "game" && session.subStep === "build") {
-              scheduleAutoAdvance(goCatch, 450);
+              scheduleAutoAdvance(goCatch, 400);
             }
           });
         } else {
@@ -918,7 +952,10 @@
         }
       };
 
-      document.getElementById("box-word-audio").addEventListener("click", () => AUDIO.playLetterIntro(letter.id));
+      document.getElementById("box-word-audio").addEventListener("click", () => {
+        if (builtCount >= letter.parts.length) return;
+        AUDIO.playLetterIntro(letter.id);
+      });
       document.getElementById("build-main-svg").addEventListener("click", () => {
         if (builtCount < letter.parts.length) snap(builtCount);
       });
@@ -978,11 +1015,17 @@
       </div>
     `;
 
-    document.getElementById("catch-replay").addEventListener("click", () => AUDIO.playLetterFind(target.id));
+    document.getElementById("catch-replay").addEventListener("click", () => {
+      if (locked) return;
+      AUDIO.playLetterFind(target.id);
+    });
 
     board.querySelectorAll(".letter-bubble").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (locked) return;
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
         const oid = btn.dataset.oid;
         if (oid === target.id) {
           locked = true;
@@ -990,43 +1033,52 @@
           document.getElementById(`sub-${oid}`).textContent = target.emoji;
           recordResult(target.id, firstTry, null);
           AUDIO.sfxWin();
-          AUDIO.playRandomPraise(() => advanceLessonStep());
-          } else {
-            locked = true;
-            firstTry = false;
-            const wrongL = DATA.LETTER_MAP[oid];
-            recordResult(target.id, false, oid);
-            AUDIO.sfxGentleNudge();
-            btn.classList.add("wrong-wiggle");
-            document.getElementById(`sub-${oid}`).textContent = wrongL.emoji;
 
-            // Riêng Chiến Binh Rồng Sấm (draco): Chọn sai giữa 3 chữ cái -> Nhắc bé & bắt làm lại từ đầu phần nhận diện chữ cái đó (build), KHÔNG quay lại chỗ đi gặp Quái Vật!
-            if (session.heroId === "draco") {
-              AUDIO.playClip(
-                "catch_retry",
-                () => {
-                  if (session.heroId === "draco" && session.step === "game") {
-                    session.subStep = "build";
-                    renderLessonStep(false);
-                  }
-                },
-                false
-              );
-              return;
-            }
+          // Chuyển bước an toàn 100%: Có hẹn giờ độc lập 2.3s nên dù nhấn Space liên tục cũng KHÔNG BAO GIỜ đơ!
+          let advanced = false;
+          const proceedTrace = () => {
+            if (advanced || session.step !== "game" || session.subStep !== "catch") return;
+            advanced = true;
+            advanceLessonStep();
+          };
+          scheduleAutoAdvance(proceedTrace, 2300);
+          AUDIO.playRandomPraise(proceedTrace);
+        } else {
+          locked = true;
+          firstTry = false;
+          const wrongL = DATA.LETTER_MAP[oid];
+          recordResult(target.id, false, oid);
+          AUDIO.sfxGentleNudge();
+          btn.classList.add("wrong-wiggle");
+          document.getElementById(`sub-${oid}`).textContent = wrongL.emoji;
 
-            const rightBtn = board.querySelector(`[data-oid="${target.id}"]`);
-            if (rightBtn) {
-              rightBtn.classList.add("hint-target");
-              if (!rightBtn.querySelector(".finger-guide")) {
-                rightBtn.insertAdjacentHTML("beforeend", `<span class="finger-guide">👆</span>`);
-              }
-            }
-            AUDIO.playLetterWrong(oid);
-            setTimeout(() => {
-              locked = false;
-            }, 750);
+          // Riêng Chiến Binh Rồng Sấm (draco): Chọn sai giữa 3 chữ cái -> Nhắc bé & bắt làm lại từ đầu phần nhận diện chữ cái đó (build)
+          if (session.heroId === "draco") {
+            let rebuilt = false;
+            const goRebuild = () => {
+              if (rebuilt || session.heroId !== "draco" || session.step !== "game") return;
+              rebuilt = true;
+              clearAutoTimer();
+              session.subStep = "build";
+              renderLessonStep(false);
+            };
+            scheduleAutoAdvance(goRebuild, 4500);
+            AUDIO.playClip("catch_retry", goRebuild, false);
+            return;
           }
+
+          const rightBtn = board.querySelector(`[data-oid="${target.id}"]`);
+          if (rightBtn) {
+            rightBtn.classList.add("hint-target");
+            if (!rightBtn.querySelector(".finger-guide")) {
+              rightBtn.insertAdjacentHTML("beforeend", `<span class="finger-guide">👆</span>`);
+            }
+          }
+          AUDIO.playLetterWrong(oid);
+          setTimeout(() => {
+            locked = false;
+          }, 750);
+        }
       });
     });
 
@@ -1332,9 +1384,13 @@
         finishedAll = true;
         renderStrokeScene();
         AUDIO.sfxWin();
+        const goSpeak = () => {
+          if (session.step === "trace") advanceLessonStep();
+        };
+        scheduleAutoAdvance(goSpeak, 3400);
         AUDIO.playLetterIntro(letter.id, () => {
           if (session.step === "trace") {
-            scheduleAutoAdvance(advanceLessonStep, 500);
+            scheduleAutoAdvance(goSpeak, 450);
           }
         });
       } else {
@@ -1383,7 +1439,10 @@
       userPts = [];
       inkEl.setAttribute("points", "");
     });
-    document.getElementById("trace-audio-box").addEventListener("click", () => AUDIO.playLetterTrace(letter.id));
+    document.getElementById("trace-audio-box").addEventListener("click", () => {
+      if (finishedAll) return;
+      AUDIO.playLetterTrace(letter.id);
+    });
 
     renderStrokeScene();
     AUDIO.playLetterTrace(letter.id);
@@ -1500,9 +1559,13 @@
         finished = true;
         updateTrackView();
         AUDIO.sfxWin();
+        const goSpeakStd = () => {
+          if (session.step === "trace") advanceLessonStep();
+        };
+        scheduleAutoAdvance(goSpeakStd, 3400);
         AUDIO.playLetterIntro(letter.id, () => {
           if (session.step === "trace") {
-            scheduleAutoAdvance(advanceLessonStep, 450);
+            scheduleAutoAdvance(goSpeakStd, 450);
           }
         });
       } else {
@@ -1525,7 +1588,10 @@
       }
     }
 
-    document.getElementById("trace-audio-box").addEventListener("click", () => AUDIO.playLetterTrace(letter.id));
+    document.getElementById("trace-audio-box").addEventListener("click", () => {
+      if (finished) return;
+      AUDIO.playLetterTrace(letter.id);
+    });
 
     starsLayer.addEventListener("click", (ev) => {
       const node = ev.target.closest("[data-wp]");
@@ -1650,6 +1716,11 @@
           AUDIO.sfxWin();
           nextBtn.style.display = "inline-flex";
 
+          const finishSpeakNow = () => {
+            if (session.step === "speak") advanceLessonStep();
+          };
+          scheduleAutoAdvance(finishSpeakNow, 4800);
+
           if (url) {
             childVoiceUrl = url;
             replayChildBtn.style.display = "inline-flex";
@@ -1658,7 +1729,7 @@
                 childVoiceUrl,
                 "",
                 () => {
-                  if (session.step === "speak") scheduleAutoAdvance(advanceLessonStep, 650);
+                  if (session.step === "speak") scheduleAutoAdvance(finishSpeakNow, 550);
                 },
                 false
               );
@@ -1667,7 +1738,7 @@
             AUDIO.playClip(
               "sys_praise_voice",
               () => {
-                if (session.step === "speak") scheduleAutoAdvance(advanceLessonStep, 450);
+                if (session.step === "speak") scheduleAutoAdvance(finishSpeakNow, 450);
               },
               false
             );
@@ -1683,16 +1754,15 @@
             ? `⚠️ Nghe ra <b>"${transcript}"</b> — chưa đúng chữ <b>"${letter.lower}"</b>! Dũng nghe lại rồi phát âm lại nhé!`
             : `⚠️ Chưa nghe rõ chữ <b>"${letter.lower}"</b>! Dũng nghe kỹ cô đọc mẫu rồi phát âm to lại nhé!`;
 
+          let restarted = false;
+          const restartSpeak = () => {
+            if (restarted || won || session.step !== "speak") return;
+            restarted = true;
+            playModelThenListen();
+          };
+          scheduleAutoAdvance(restartSpeak, 5000);
           AUDIO.sfxGentleNudge();
-          AUDIO.playClip(
-            "speak_retry",
-            () => {
-              if (!won && session.step === "speak") {
-                playModelThenListen();
-              }
-            },
-            false
-          );
+          AUDIO.playClip("speak_retry", restartSpeak, false);
         },
         onError: () => {
           micBtn.classList.remove("listening");
@@ -1705,6 +1775,7 @@
     }
 
     function playModelThenListen() {
+      if (won) return;
       clearAutoTimer();
       SPEECH.stopAll();
       micBtn.classList.remove("listening");
@@ -1870,22 +1941,27 @@
       AUDIO.replayLast();
     });
 
-    // Nhấn vào đường chạy 2D hoặc nhấn phím Cách (Space): Nếu đang chạy thì Nhảy, nếu đang Ngưng đọng thời gian thì Nghe đọc lại!
-    document.getElementById("runner-canvas").addEventListener("pointerdown", () => {
-      RUNNER.triggerJump();
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && document.activeElement.tagName !== "SELECT") {
-        e.preventDefault();
-        const freezeOpen = !document.getElementById("freeze-overlay").classList.contains("hidden");
-        if (freezeOpen) {
-          AUDIO.replayLast();
-        } else {
-          RUNNER.triggerJump();
+    // Xử lý phím Space an toàn tuyệt đối (capture: true):
+    // - Chặn auto-repeat khi nhấn giữ hoặc bấm Space liên tục
+    // - Bỏ focus trên nút bấm để Space không kích hoạt lại nút cũ gây đơ/xung đột
+    // - Khi đang mở bài học thì chỉ phát lại âm thanh nếu không đang trong lúc chuyển bước!
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.code === "Space" && (!document.activeElement || document.activeElement.tagName !== "SELECT")) {
+          e.preventDefault();
+          if (document.activeElement && document.activeElement.tagName === "BUTTON") {
+            document.activeElement.blur();
+          }
+          if (e.repeat) return;
+          const freezeOpen = !document.getElementById("freeze-overlay").classList.contains("hidden");
+          if (freezeOpen) {
+            AUDIO.replayLast();
+          }
         }
-      }
-    });
+      },
+      { capture: true }
+    );
 
     document.getElementById("btn-hub-learn").addEventListener("click", () => startHeroAdventure(state.selectedHero, null, false));
     document.getElementById("btn-hub-review").addEventListener("click", () => startHeroAdventure(state.selectedHero, null, true));
@@ -2036,6 +2112,7 @@
 
   bindEvents();
   renderHeroRosterScreen();
+  if (AUDIO.requestInitialWelcome) AUDIO.requestInitialWelcome();
   checkForWebUpdate();
   // Tự động kiểm tra bản mới mỗi khi bé/bố mẹ mở lại tab trên iPad/điện thoại hoặc mỗi 5 phút
   document.addEventListener("visibilitychange", () => {

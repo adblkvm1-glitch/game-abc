@@ -1,89 +1,127 @@
 // Bộ xử lý âm thanh chuẩn Miền Bắc + Hiệu ứng âm thanh vui nhộn + Lưu giọng thu âm Bố/Mẹ (IndexedDB)
+// Đã tối ưu:
+// 1. Mở khóa tức thì Web Audio ngay ở cú chạm đầu tiên trên iPad/iPhone (touchstart/touchend/pointerup/click) + nạp sẵn file âm thanh đầu game -> có tiếng ngay lập tức không cần bấm nút Loa!
+// 2. Phát qua Web Audio API (GainNode + DynamicsCompressorNode) chống nhỏ tiếng / kẹt loa trong sau khi dùng Micro.
+// 3. Chống đơ game tuyệt đối khi bé hoặc Bố/Mẹ nhấn phím Space / nút Loa liên tục trong lúc chuyển bước!
 
 window.GAME_AUDIO = (function () {
   let audioCtx = null;
   let lastActionReplay = null;
   const parentVoiceCache = {}; // letterId -> ObjectURL
 
-  // Kênh phát giọng nói dùng chung 1 thẻ <audio> duy nhất để vượt cơ chế chặn autoplay của iPad/iOS Safari!
+  // Thẻ <audio> dự phòng (TÁCH RIÊNG hoàn toàn với thẻ unlockEl để không bao giờ xung đột mute/src!)
   const voiceEl = new Audio();
   voiceEl.preload = "auto";
   voiceEl.playsInline = true;
   voiceEl.setAttribute("playsinline", "");
   voiceEl.setAttribute("webkit-playsinline", "");
 
-  let voiceUnlocked = false;
+  const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+  const unlockEl = new Audio(SILENT_WAV);
+  unlockEl.playsInline = true;
+  unlockEl.setAttribute("playsinline", "");
+  unlockEl.setAttribute("webkit-playsinline", "");
+
+  let htmlAudioUnlocked = false;
+  let webAudioUnlocked = false;
+  let pendingWelcomeOnFirstTouch = false;
   let activePlayToken = 0;
   let activeSafetyTimer = null;
   let activeBufferSource = null;
-  const decodedBufferCache = {}; // url -> AudioBuffer (tải cực nhanh & phát qua loa ngoài stereo chuẩn trên iPad/iOS!)
+  let activeHasCallback = false; // Đánh dấu đang phát câu chuyển bước/thoại Boss có callback quan trọng -> không cho replayLast() cắt ngang!
+  let lastReplayTs = 0;
+
+  const rawArrayBufferCache = {}; // url -> Promise<ArrayBuffer> (nạp sẵn ngay khi mở trang, không cần đợi chạm!)
+  const decodedBufferCache = {};  // url -> AudioBuffer
 
   const isIOSDevice =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-  const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-
-  function unlockAudioForIOS() {
-    const ctx = ensureCtx();
-    // Mở khóa trực tiếp Web Audio API ngay trong cử chỉ chạm đầu tiên trên iPad/iPhone!
-    if (ctx) {
-      try {
-        const silentBuf = ctx.createBuffer(1, 1, 22050);
-        const s = ctx.createBufferSource();
-        s.buffer = silentBuf;
-        s.connect(ctx.destination);
-        s.start(0);
-      } catch (_) {}
+  // Nạp sẵn các file âm thanh mở đầu vào RAM ngay khi vừa vào web để trên iPad chạm phát kêu ngay (0ms trễ mạng!)
+  function prefetchRawAudio(url) {
+    if (url.startsWith("blob:") || url.startsWith("data:")) return null;
+    if (!rawArrayBufferCache[url]) {
+      rawArrayBufferCache[url] = fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .catch(() => null);
     }
-    if (voiceUnlocked) return;
-    // Nếu đang có clip thật đang phát thì coi như đã mở khóa
-    if (!voiceEl.paused && voiceEl.src && voiceEl.src !== SILENT_WAV) {
-      voiceUnlocked = true;
-      return;
-    }
-    const unlockToken = activePlayToken;
-    try {
-      voiceEl.muted = true;
-      voiceEl.src = SILENT_WAV;
-      const p = voiceEl.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => {
-          voiceUnlocked = true;
-          if (activePlayToken === unlockToken) {
-            voiceEl.pause();
-            voiceEl.currentTime = 0;
-            voiceEl.muted = false;
-          }
-        }).catch(() => {
-          if (activePlayToken === unlockToken) {
-            voiceEl.muted = false;
-          }
-        });
-      } else {
-        voiceEl.muted = false;
-        voiceUnlocked = true;
-      }
-    } catch (_) {
-      voiceEl.muted = false;
-    }
+    return rawArrayBufferCache[url];
   }
 
-  // Mở khóa âm thanh ngay ở cú chạm/click đầu tiên trên iPad, iPhone, Laptop
-  ["touchstart", "pointerdown", "click", "keydown"].forEach((evt) => {
-    window.addEventListener(evt, unlockAudioForIOS, { capture: true, passive: true });
-  });
+  [
+    "audio/sys_welcome.mp3",
+    "audio/story_draco.mp3",
+    "audio/story_spider.mp3",
+    "audio/boss_intro_o.mp3",
+    "audio/o_intro.mp3",
+    "audio/o_find.mp3"
+  ].forEach(prefetchRawAudio);
 
   function ensureCtx() {
     if (!audioCtx || audioCtx.state === "closed") {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
+    if (audioCtx && (audioCtx.state === "suspended" || audioCtx.state === "interrupted")) {
+      try { audioCtx.resume().catch(() => {}); } catch (_) {}
     }
     return audioCtx;
   }
+
+  // Mở khóa ĐỒNG BỘ Web Audio + HTML5 Audio ngay trong cử chỉ chạm thực tế trên iPadOS/iOS Safari!
+  // Đặc biệt lắng nghe cả `touchend`, `pointerup`, `click` vì WebKit yêu cầu các sự kiện này để kích hoạt AudioContext!
+  function unlockAudioForIOS(ev) {
+    try {
+      if (navigator.audioSession && "type" in navigator.audioSession && navigator.audioSession.type !== "play-and-record") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (_) {}
+
+    const ctx = ensureCtx();
+    if (ctx && (ctx.state !== "running" || !webAudioUnlocked)) {
+      try {
+        ctx.resume().catch(() => {});
+        const silentBuf = ctx.createBuffer(1, 1, 22050);
+        const s = ctx.createBufferSource();
+        s.buffer = silentBuf;
+        s.connect(ctx.destination);
+        s.start(0);
+        if (ctx.state === "running") webAudioUnlocked = true;
+      } catch (_) {}
+    }
+
+    if (!htmlAudioUnlocked) {
+      try {
+        unlockEl.volume = 0.01;
+        const p = unlockEl.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            htmlAudioUnlocked = true;
+            unlockEl.pause();
+            unlockEl.currentTime = 0;
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    // Nếu khi mới mở trang trên iPad lời chào bị Safari chặn autoplay -> phát lời chào ngay ở cú chạm đầu tiên trên màn hình chọn tướng
+    // (trừ khi bé chạm thẳng vào nút chọn tướng / nút chức năng thì nhường cho âm thanh của nút đó phát ngay!)
+    if (pendingWelcomeOnFirstTouch && (ev.type === "touchend" || ev.type === "click")) {
+      pendingWelcomeOnFirstTouch = false;
+      const target = ev.target && ev.target.closest
+        ? ev.target.closest("[data-play-hero], [data-review-hero], [data-hub-hero], [data-reset-hero], button")
+        : null;
+      const onHome = document.getElementById("screen-map") && document.getElementById("screen-map").classList.contains("active");
+      if (onHome && !target) {
+        playClip("sys_welcome", null, true);
+      }
+    }
+  }
+
+  ["touchstart", "touchend", "pointerdown", "pointerup", "click", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, unlockAudioForIOS, { capture: true, passive: true });
+  });
 
   // Khôi phục loa ngoài (Loudspeaker) trên iPadOS/iOS Safari ngay sau khi đóng Micro!
   function resetOutputRoute() {
@@ -94,10 +132,10 @@ window.GAME_AUDIO = (function () {
     if (audioCtx) {
       try { audioCtx.close(); } catch (_) {}
       audioCtx = null;
+      webAudioUnlocked = false;
     }
     try {
       if (navigator.audioSession && "type" in navigator.audioSession) {
-        // Đảo nhịp auto -> playback để ép iOS WebKit hủy hoàn toàn route loa trong (earpiece/ducking)!
         navigator.audioSession.type = "auto";
         setTimeout(() => {
           try {
@@ -112,92 +150,104 @@ window.GAME_AUDIO = (function () {
   function playTone(freq, duration, type = "sine", vol = 0.18, delay = 0) {
     const ctx = ensureCtx();
     if (!ctx) return;
-    const start = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, start);
-    gain.gain.setValueAtTime(0.001, start);
-    gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + duration + 0.02);
+    try {
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    } catch (_) {}
   }
 
   function sfxPop() {
     playTone(520, 0.11, "triangle", 0.22, 0);
-    playTone(780, 0.13, "sine", 0.2, 0.05);
+    playTone(760, 0.11, "sine", 0.18, 0.05);
   }
 
-  function sfxStar(stepIndex = 0) {
+  function sfxStar(step = 1) {
     const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5];
-    const f = scale[stepIndex % scale.length];
-    playTone(f, 0.18, "triangle", 0.22, 0);
+    const f = scale[(step - 1) % scale.length];
+    playTone(f, 0.18, "triangle", 0.24, 0);
+    playTone(f * 1.5, 0.18, "sine", 0.14, 0.05);
   }
 
   function sfxWin() {
-    playTone(523.25, 0.14, "triangle", 0.2, 0);
-    playTone(659.25, 0.14, "triangle", 0.2, 0.11);
-    playTone(783.99, 0.16, "triangle", 0.22, 0.22);
-    playTone(1046.5, 0.35, "sine", 0.25, 0.34);
-  }
-
-  function sfxGentleNudge() {
-    // Âm gỗ ấm áp nhẹ nhàng, tuyệt đối không phát tiếng báo lỗi chói tai làm bé sợ sai
-    playTone(330, 0.14, "sine", 0.16, 0);
-    playTone(294, 0.16, "sine", 0.14, 0.1);
-  }
-
-  function sfxJump() {
-    playTone(340, 0.08, "sine", 0.16, 0);
-    playTone(540, 0.12, "triangle", 0.18, 0.05);
-  }
-
-  function sfxTimeFreeze() {
-    playTone(720, 0.12, "sine", 0.18, 0);
-    playTone(480, 0.16, "sine", 0.18, 0.08);
-    playTone(310, 0.28, "triangle", 0.2, 0.16);
-  }
-
-  function sfxAttack(tier = 1) {
-    playTone(220 + tier * 60, 0.12, "sawtooth", 0.16, 0);
-    playTone(620 + tier * 80, 0.22, "triangle", 0.22, 0.06);
-    playTone(150, 0.28, "sine", 0.24, 0.14);
-  }
-
-  function sfxPowerUp() {
-    [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
-      playTone(f, 0.16, "triangle", 0.22, i * 0.08);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      playTone(f, 0.24, "triangle", 0.24, idx * 0.09);
     });
   }
 
-  function sfxCompanion(compId) {
-    if (compId === "firetruck") {
-      playTone(660, 0.16, "triangle", 0.16, 0);
-      playTone(880, 0.18, "triangle", 0.16, 0.15);
-    } else if (compId === "dino") {
-      playTone(220, 0.18, "sawtooth", 0.1, 0);
-      playTone(330, 0.2, "triangle", 0.16, 0.12);
+  function sfxGentleNudge() {
+    playTone(330, 0.18, "sine", 0.15, 0);
+    playTone(293.66, 0.22, "sine", 0.14, 0.12);
+  }
+
+  function sfxJump() {
+    const ctx = ensureCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(260, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+      g.gain.setValueAtTime(0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } catch (_) {}
+  }
+
+  function sfxTimeFreeze() {
+    [880, 659.25, 523.25].forEach((f, i) => {
+      playTone(f, 0.16, "sine", 0.18, i * 0.06);
+    });
+  }
+
+  function sfxAttack(tier = 1) {
+    const base = 220 + tier * 55;
+    playTone(base, 0.12, "sawtooth", 0.16, 0);
+    playTone(base * 2, 0.26, "triangle", 0.24, 0.06);
+    playTone(base * 3, 0.32, "sine", 0.22, 0.14);
+  }
+
+  function sfxPowerUp() {
+    [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      playTone(f, 0.22, "triangle", 0.24, i * 0.07);
+    });
+  }
+
+  function sfxCompanion(companionId) {
+    if (companionId === "firetruck") {
+      playTone(660, 0.2, "triangle", 0.18, 0);
+      playTone(880, 0.2, "triangle", 0.18, 0.2);
+    } else if (companionId === "dino") {
+      playTone(196, 0.25, "sawtooth", 0.14, 0);
+      playTone(261.6, 0.25, "triangle", 0.18, 0.16);
     } else {
-      playTone(740, 0.1, "sine", 0.16, 0);
-      playTone(980, 0.12, "sine", 0.16, 0.09);
-      playTone(1240, 0.16, "sine", 0.16, 0.18);
+      playTone(784, 0.12, "sine", 0.18, 0);
+      playTone(1046, 0.16, "sine", 0.18, 0.12);
     }
   }
 
-  // ================= INDEXED-DB LƯU GIỌNG BỐ/MẸ =================
-  const DB_NAME = "DungAlphabetVoicesDB";
-  const STORE_NAME = "parentVoices";
-
+  // ================= LƯU TRỮ GIỌNG BỐ MẸ BẰNG INDEXEDDB =================
   function openVoiceDB() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1);
+      const req = indexedDB.open("DungGameVoiceDB", 1);
       req.onupgradeneeded = (e) => {
         const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME);
+        if (!db.objectStoreNames.contains("voices")) {
+          db.createObjectStore("voices");
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -208,52 +258,46 @@ window.GAME_AUDIO = (function () {
   async function loadAllParentVoices() {
     try {
       const db = await openVoiceDB();
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const store = tx.objectStore(STORE_NAME);
+      const tx = db.transaction("voices", "readonly");
+      const store = tx.objectStore("voices");
       const keysReq = store.getAllKeys();
       keysReq.onsuccess = () => {
         (keysReq.result || []).forEach((k) => {
           const getReq = store.get(k);
           getReq.onsuccess = () => {
             if (getReq.result instanceof Blob) {
-              if (parentVoiceCache[k]) URL.revokeObjectURL(parentVoiceCache[k]);
               parentVoiceCache[k] = URL.createObjectURL(getReq.result);
             }
           };
         });
       };
-    } catch (e) {
-      console.warn("IndexedDB voice load skipped:", e);
-    }
+    } catch (_) {}
   }
 
   async function saveParentVoice(letterId, blob) {
     const db = await openVoiceDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(blob, letterId);
-      tx.oncomplete = () => {
-        if (parentVoiceCache[letterId]) URL.revokeObjectURL(parentVoiceCache[letterId]);
-        parentVoiceCache[letterId] = URL.createObjectURL(blob);
-        resolve();
-      };
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("voices", "readwrite");
+      tx.objectStore("voices").put(blob, letterId);
+      tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
     });
+    if (parentVoiceCache[letterId]) URL.revokeObjectURL(parentVoiceCache[letterId]);
+    parentVoiceCache[letterId] = URL.createObjectURL(blob);
   }
 
   async function removeParentVoice(letterId) {
     const db = await openVoiceDB();
-    return new Promise((resolve) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).delete(letterId);
-      tx.oncomplete = () => {
-        if (parentVoiceCache[letterId]) {
-          URL.revokeObjectURL(parentVoiceCache[letterId]);
-          delete parentVoiceCache[letterId];
-        }
-        resolve();
-      };
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("voices", "readwrite");
+      tx.objectStore("voices").delete(letterId);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
     });
+    if (parentVoiceCache[letterId]) {
+      URL.revokeObjectURL(parentVoiceCache[letterId]);
+      delete parentVoiceCache[letterId];
+    }
   }
 
   function hasParentVoice(letterId) {
@@ -263,6 +307,7 @@ window.GAME_AUDIO = (function () {
   // ================= PHÁT FILE ÂM THANH CHUẨN MIỀN BẮC =================
   function stopVoice() {
     activePlayToken += 1;
+    activeHasCallback = false;
     if (activeSafetyTimer) {
       clearTimeout(activeSafetyTimer);
       activeSafetyTimer = null;
@@ -286,41 +331,68 @@ window.GAME_AUDIO = (function () {
     }
   }
 
-  // Phát file âm thanh trực tiếp qua Web Audio API (AudioBufferSourceNode + Compressor + GainNode):
-  // Khắc phục TRIỆT ĐỂ lỗi iPadOS/iOS Safari bóp âm lượng hoặc đẩy thẻ <audio> vào loa trong sau khi mở Micro!
+  // Phát file âm thanh trực tiếp qua Web Audio API (AudioBufferSourceNode + Compressor + GainNode)
   async function playViaWebAudio(url, rate, myToken, finishCb) {
     const ctx = ensureCtx();
     if (!ctx) return false;
+
+    // QUAN TRỌNG TRÊN iPAD: Gọi resume() + kích hoạt buffer câm ĐỒNG BỘ ngay đầu hàm (TRƯỚC await fetch)
+    // để Safari ghi nhận cử chỉ chạm của người dùng 100%!
     try {
       if (navigator.audioSession && "type" in navigator.audioSession) {
         navigator.audioSession.type = "playback";
+      }
+      if (ctx.state !== "running") {
+        ctx.resume().catch(() => {});
+        const sb = ctx.createBuffer(1, 1, 22050);
+        const ss = ctx.createBufferSource();
+        ss.buffer = sb;
+        ss.connect(ctx.destination);
+        ss.start(0);
       }
     } catch (_) {}
 
     try {
       let buf = decodedBufferCache[url];
       if (!buf) {
-        const resp = await fetch(url);
-        if (!resp.ok) return false;
-        const arr = await resp.arrayBuffer();
+        let rawArr = null;
+        const pre = prefetchRawAudio(url);
+        if (pre) {
+          rawArr = await pre;
+        } else {
+          const resp = await fetch(url);
+          if (!resp.ok) return false;
+          rawArr = await resp.arrayBuffer();
+        }
+        if (!rawArr) return false;
         if (myToken !== activePlayToken) return true;
-        buf = await ctx.decodeAudioData(arr.slice(0));
-        // Cache các file audio tĩnh (không cache blob URL tạm)
+
+        // Sao chép bản sao ArrayBuffer trước khi decode để cache gốc không bị detached
+        buf = await ctx.decodeAudioData(rawArr.slice(0));
         if (!url.startsWith("blob:")) {
           decodedBufferCache[url] = buf;
         }
       }
       if (myToken !== activePlayToken) return true;
 
-      if (ctx.state === "suspended") {
-        try { await ctx.resume(); } catch (_) {}
+      if (ctx.state !== "running") {
+        try {
+          await Promise.race([
+            ctx.resume(),
+            new Promise((r) => setTimeout(r, 240))
+          ]);
+        } catch (_) {}
       }
+      // Nếu AudioContext vẫn đang bị trình duyệt khóa (ví dụ mới tải trang trên iPad chưa chạm màn hình) -> trả về false để xử lý ngay, KHÔNG treo!
+      if (ctx.state !== "running") {
+        return false;
+      }
+      webAudioUnlocked = true;
 
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.playbackRate.value = rate || 1.0;
 
-      // Bộ nén động + khuếch đại chuẩn giúp loa ngoài iPad luôn to rõ vang dội, không bao giờ nhỏ sau khi dùng mic!
       const gainNode = ctx.createGain();
       gainNode.gain.value = isIOSDevice ? 2.15 : 1.15;
 
@@ -364,6 +436,8 @@ window.GAME_AUDIO = (function () {
       }
     } catch (_) {}
     const myToken = activePlayToken;
+    activeHasCallback = Boolean(onEnded);
+
     if (saveReplay) {
       lastActionReplay = () => playUrl(url, fallbackText, null, false);
     }
@@ -372,6 +446,7 @@ window.GAME_AUDIO = (function () {
     const finish = () => {
       if (done || myToken !== activePlayToken) return;
       done = true;
+      activeHasCallback = false;
       if (activeSafetyTimer) {
         clearTimeout(activeSafetyTimer);
         activeSafetyTimer = null;
@@ -395,12 +470,10 @@ window.GAME_AUDIO = (function () {
       finish();
     };
 
-    activeSafetyTimer = setTimeout(finish, 12000);
+    activeSafetyTimer = setTimeout(finish, 11000);
 
-    // Ưu tiên số 1: Phát qua Web Audio API để loa ngoài iPad/iPhone luôn phát cực to rõ (tránh lỗi bóp tiếng <audio>)!
     playViaWebAudio(url, 1.0, myToken, finish).then((playedOk) => {
       if (playedOk || done || myToken !== activePlayToken) {
-        if (playedOk) voiceUnlocked = true;
         return;
       }
       voiceEl.muted = false;
@@ -413,9 +486,12 @@ window.GAME_AUDIO = (function () {
       const p = voiceEl.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
-          voiceUnlocked = true;
+          htmlAudioUnlocked = true;
         }).catch(() => {
-          if (myToken === activePlayToken) runFallback();
+          if (url.includes("sys_welcome")) {
+            pendingWelcomeOnFirstTouch = true;
+          }
+          if (myToken === activePlayToken) finish();
         });
       }
     });
@@ -425,16 +501,18 @@ window.GAME_AUDIO = (function () {
     playUrl(`audio/${clipKey}.mp3`, "", onEnded, saveReplay);
   }
 
-  // Phát giọng Quái Vật hùng hồn qua Web Audio API (loa ngoài to rõ + hạ trầm ~1 cung uy lực!)
+  // Phát giọng Quái Vật hùng hồn qua Web Audio API
   function playBossClip(clipKey, onEnded) {
     stopVoice();
     const myToken = activePlayToken;
+    activeHasCallback = Boolean(onEnded);
     const url = `audio/${clipKey}.mp3`;
 
     let done = false;
     const finish = () => {
       if (done || myToken !== activePlayToken) return;
       done = true;
+      activeHasCallback = false;
       if (activeSafetyTimer) {
         clearTimeout(activeSafetyTimer);
         activeSafetyTimer = null;
@@ -442,12 +520,10 @@ window.GAME_AUDIO = (function () {
       if (onEnded) onEnded();
     };
 
-    // Dự phòng nếu mạng chậm hoặc treo audio quá 14 giây
-    activeSafetyTimer = setTimeout(finish, 14000);
+    activeSafetyTimer = setTimeout(finish, 12000);
 
     playViaWebAudio(url, 0.93, myToken, finish).then((playedOk) => {
       if (playedOk || done || myToken !== activePlayToken) {
-        if (playedOk) voiceUnlocked = true;
         return;
       }
       voiceEl.muted = false;
@@ -460,7 +536,7 @@ window.GAME_AUDIO = (function () {
       const p = voiceEl.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
-          voiceUnlocked = true;
+          htmlAudioUnlocked = true;
         }).catch(() => {
           if (myToken === activePlayToken) finish();
         });
@@ -518,6 +594,12 @@ window.GAME_AUDIO = (function () {
   }
 
   function replayLast() {
+    // TUYỆT ĐỐI KHÔNG cắt ngang câu thoại chuyển bước / thoại Boss đang có callback chờ chuyển cảnh!
+    if (activeHasCallback) return;
+    const now = performance.now();
+    if (now - lastReplayTs < 420) return;
+    lastReplayTs = now;
+
     if (lastActionReplay) {
       lastActionReplay();
     } else {
@@ -525,7 +607,11 @@ window.GAME_AUDIO = (function () {
     }
   }
 
-  // Khởi tạo tải giọng bố mẹ nếu có
+  function requestInitialWelcome() {
+    pendingWelcomeOnFirstTouch = true;
+    playClip("sys_welcome", null, true);
+  }
+
   loadAllParentVoices();
 
   return {
@@ -540,6 +626,9 @@ window.GAME_AUDIO = (function () {
     sfxCompanion,
     stopVoice,
     resetOutputRoute,
+    prefetchRawAudio,
+    requestInitialWelcome,
+     isCallbackActive: () => activeHasCallback,
     playClip,
     playBossClip,
     playDefendPrompt,

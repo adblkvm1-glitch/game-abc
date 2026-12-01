@@ -245,6 +245,7 @@ window.RUNNER_ENGINE = (function () {
     }
     world.bossSpeechText = cfg.bossCritText || `Hãy tiếp chiêu ${cfg.bossCritSkillName} của ta đây!`;
     world.bossSpeechIsReady = false;
+    world.cutsceneElapsed = 0;
     updateHudUI();
 
     if (cfg.onBossCritStart) {
@@ -409,7 +410,20 @@ window.RUNNER_ENGINE = (function () {
     // 1. Bàn phím Laptop: Trái / Phải / Nhảy / Space đánh
     window.addEventListener("keydown", (e) => {
       if (!document.getElementById("screen-play").classList.contains("active")) return;
-      if (world.phase === "frozen" || world.phase === "freezing" || world.phase === "boss_intro" || world.phase === "boss_ready") return;
+      const freezeEl = document.getElementById("freeze-overlay");
+      if (freezeEl && !freezeEl.classList.contains("hidden")) return;
+      if (
+        world.phase === "frozen" ||
+        world.phase === "freezing" ||
+        world.phase === "boss_intro" ||
+        world.phase === "boss_ready" ||
+        world.phase === "boss_crit_shout" ||
+        world.phase === "boss_crit_flying" ||
+        world.phase === "boss_crit_blocked" ||
+        world.phase === "boss_crit_defeat"
+      ) {
+        return;
+      }
 
       if (e.code === "ArrowRight" || e.code === "KeyD") {
         e.preventDefault();
@@ -421,9 +435,10 @@ window.RUNNER_ENGINE = (function () {
         world.autoApproachAttack = false;
       } else if (e.code === "ArrowUp" || e.code === "KeyW") {
         e.preventDefault();
-        triggerJump();
+        if (!e.repeat) triggerJump();
       } else if (e.code === "Space") {
         e.preventDefault();
+        if (e.repeat) return;
         if (world.phase === "combat") triggerHeroAttack(true);
         else if (world.phase === "running") triggerJump();
         else if (world.phase === "celebrating" && world.celebrateTimer >= 2.0) finishCelebrationNow();
@@ -687,6 +702,7 @@ window.RUNNER_ENGINE = (function () {
         world.phase = "boss_ready";
         world.bossSpeechText = readySpeechText;
         world.bossSpeechIsReady = true;
+        world.cutsceneElapsed = 0;
         world.heroFacing = 1;
         world.heroYOffset = 0;
         world.heroVy = 0;
@@ -803,6 +819,7 @@ window.RUNNER_ENGINE = (function () {
           world.phase = "boss_intro";
           world.bossSpeechText = cfg.bossIntroText;
           world.bossSpeechIsReady = false;
+          world.cutsceneElapsed = 0;
           updateHudUI();
           cfg.onBossIntroStart(() => openLessonAfterBossIntro());
         } else {
@@ -814,9 +831,15 @@ window.RUNNER_ENGINE = (function () {
       }
     }
 
-    // 1B. PHA QUÁI VẬT NÓI THOẠI THÁCH ĐẤU / KHIÊU CHIẾN (Nhân vật thủ thế sẵn sàng chiến đấu!)
+    // 1B. PHA QUÁI VẬT NÓI THOẠI THÁCH ĐẤU / KHIÊU CHIẾN (Có bảo hiểm chống kẹt 9.5s!)
     else if (world.phase === "boss_intro" || world.phase === "boss_ready") {
       world.animTime += dt * 1.05;
+      world.cutsceneElapsed = (world.cutsceneElapsed || 0) + dt;
+      if (world.phase === "boss_intro" && world.cutsceneElapsed >= 9.5) {
+        openLessonAfterBossIntro();
+      } else if (world.phase === "boss_ready" && world.cutsceneElapsed >= 9.0) {
+        beginCombatAfterBossReady();
+      }
     }
 
     // 2. PHA NGƯNG ĐỌNG & CẢNH CHỜ CHIẾN ĐẤU SỐNG ĐỘNG NGAY TRONG BÀI HỌC!
@@ -949,8 +972,12 @@ window.RUNNER_ENGINE = (function () {
     // 3B. QUÁI VẬT HÔ TÊN TUYỆT CHIÊU & VẬN CHƯỞNG LỰC BẠO KÍCH!
     else if (world.phase === "boss_crit_shout") {
       world.animTime += dt * 1.2;
+      world.cutsceneElapsed = (world.cutsceneElapsed || 0) + dt;
       if (world.monsterHitFlash > 0) world.monsterHitFlash = Math.max(0, world.monsterHitFlash - dt);
       if (world.screenShake > 0) world.screenShake = Math.max(0, world.screenShake - dt * 24);
+      if (world.cutsceneElapsed >= 7.5) {
+        launchBossCritProjectile();
+      }
     }
 
     // 3C. CHƯỞNG LỰC BẠO KÍCH BAY TỪ TỪ TRONG ĐÚNG 5.0 GIÂY TỚI NHÂN VẬT CHÍNH + ĐẾM NGƯỢC BẢNG 3 CHỮ CÁI!
