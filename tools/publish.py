@@ -51,7 +51,11 @@ def bump_version(note: str) -> str:
 
 
 def run_git(git_exe: str, args: list, check: bool = True):
-    proc = subprocess.run([git_exe] + args, cwd=ROOT_DIR, text=True, capture_output=True)
+    env = os.environ.copy()
+    gh_bin = os.path.join(os.path.expanduser("~"), "tools", "gh", "bin")
+    git_cmd = os.path.dirname(git_exe)
+    env["PATH"] = f"{git_cmd};{gh_bin};{env.get('PATH', '')}"
+    proc = subprocess.run([git_exe] + args, cwd=ROOT_DIR, env=env, text=True, capture_output=True)
     if proc.stdout.strip():
         print(proc.stdout.strip())
     if proc.stderr.strip():

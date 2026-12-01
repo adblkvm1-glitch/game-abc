@@ -11,6 +11,16 @@ window.GAME_SPEECH = (function () {
   let recordedChunks = [];
   let isRunning = false;
 
+  function restoreLoudSpeakerForIOS() {
+    // Trên iPadOS / iOS Safari 17+, gọi getUserMedia sẽ chuyển máy sang chế độ gọi thoại (loa nhỏ).
+    // Đưa AudioSession về lại "playback" giúp loa ngoài phát to rõ trở lại ngay sau khi tắt mic!
+    try {
+      if (navigator.audioSession && "type" in navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (_) {}
+  }
+
   function stopAll() {
     isRunning = false;
     if (rafId) {
@@ -33,6 +43,7 @@ window.GAME_SPEECH = (function () {
       try { audioCtx.close(); } catch (_) {}
       audioCtx = null;
     }
+    restoreLoudSpeakerForIOS();
   }
 
   async function startVoiceMagic({ letter, onEnergy, onTranscript, onSuccess, onError }) {
@@ -58,7 +69,15 @@ window.GAME_SPEECH = (function () {
           activeStream.getTracks().forEach((t) => t.stop());
           activeStream = null;
         }
-        onSuccess({ reasonText, childVoiceUrl });
+        if (audioCtx) {
+          try { audioCtx.close(); } catch (_) {}
+          audioCtx = null;
+        }
+        restoreLoudSpeakerForIOS();
+        // Chờ 180ms để iPad kịp chuyển từ chế độ gọi thoại (loa nhỏ) về lại loa ngoài to rõ trước khi phát khen thưởng
+        setTimeout(() => {
+          onSuccess({ reasonText, childVoiceUrl });
+        }, 180);
       };
 
       if (recorder && recorder.state === "recording") {
