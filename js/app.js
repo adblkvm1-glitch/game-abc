@@ -427,8 +427,8 @@
     const hMeta = RENDERER.HERO_ROSTER.find((h) => h.id === heroId) || RENDERER.HERO_ROSTER[0];
     if (isReview) {
       AUDIO.playClip("hero_review_start");
-    } else if (hMeta.storyClip) {
-      // Phát lời dẫn chuyện mở màn đầy hào hứng ngay trong lúc Siêu Anh Hùng chạy xuất phát!
+    } else if (hMeta.storyClip && hp.completed.length === 0 && !specificLetterId) {
+      // Phát lời dẫn chuyện mở màn đầy hào hứng ở màn khởi đầu hành trình mới!
       AUDIO.playClip(hMeta.storyClip, null, false);
     }
     launchNextRunnerSegment();
@@ -560,8 +560,14 @@
           session.maxUnlockedStepIdx = 0;
           openTimeFreezeLessonWindow();
         };
-        scheduleAutoAdvance(reopenNow, 5200);
-        AUDIO.playClip("defend_fail", reopenNow, false);
+        scheduleAutoAdvance(reopenNow, 22000);
+        AUDIO.playClip(
+          "defend_fail",
+          () => {
+            scheduleAutoAdvance(reopenNow, 380);
+          },
+          false
+        );
       },
       onGrabBonusStar: () => {
         state.stars += 1;
@@ -793,11 +799,11 @@
       safeProceed();
     };
 
-    // Bảo hiểm chống kẹt nếu audio bị ngắt giữa chừng
+    // Bảo hiểm chống kẹt khẩn cấp 22s (không bao giờ cắt ngang giọng nói dài!)
     scheduleAutoAdvance(() => {
       voiceFinished = true;
       proceedWhenBothDone();
-    }, 5500);
+    }, 22000);
 
     AUDIO.playClip(
       finisherClip,
@@ -940,11 +946,11 @@
         draw();
         if (builtCount >= letter.parts.length) {
           AUDIO.sfxWin();
-          // Đặt hẹn giờ độc lập 3.4s bảo hiểm chống kẹt nếu bé bấm Space liên tục!
-          scheduleAutoAdvance(goCatch, 3400);
+          // Đợi đọc HẾT TRỌN VẸN câu giới thiệu chữ cái (+ 380ms nghỉ nhịp tự nhiên) rồi mới chuyển sang bước Chọn 3 chữ!
+          scheduleAutoAdvance(goCatch, 22000);
           AUDIO.playLetterIntro(letter.id, () => {
             if (session.step === "game" && session.subStep === "build") {
-              scheduleAutoAdvance(goCatch, 400);
+              scheduleAutoAdvance(goCatch, 380);
             }
           });
         } else {
@@ -1034,15 +1040,17 @@
           recordResult(target.id, firstTry, null);
           AUDIO.sfxWin();
 
-          // Chuyển bước an toàn 100%: Có hẹn giờ độc lập 2.3s nên dù nhấn Space liên tục cũng KHÔNG BAO GIỜ đơ!
+          // Đợi câu khen phát HẾT TRỌN VẸN (+ 350ms nghỉ nhịp) rồi mới chuyển sang bước Tập Viết!
           let advanced = false;
           const proceedTrace = () => {
             if (advanced || session.step !== "game" || session.subStep !== "catch") return;
             advanced = true;
             advanceLessonStep();
           };
-          scheduleAutoAdvance(proceedTrace, 2300);
-          AUDIO.playRandomPraise(proceedTrace);
+          scheduleAutoAdvance(proceedTrace, 18000);
+          AUDIO.playRandomPraise(() => {
+            scheduleAutoAdvance(proceedTrace, 350);
+          });
         } else {
           locked = true;
           firstTry = false;
@@ -1052,7 +1060,7 @@
           btn.classList.add("wrong-wiggle");
           document.getElementById(`sub-${oid}`).textContent = wrongL.emoji;
 
-          // Riêng Chiến Binh Rồng Sấm (draco): Chọn sai giữa 3 chữ cái -> Nhắc bé & bắt làm lại từ đầu phần nhận diện chữ cái đó (build)
+          // Riêng Chiến Binh Rồng Sấm (draco): Đợi đọc HẾT câu nhắc catch_retry rồi mới quay lại phần nhận diện ban đầu (build)!
           if (session.heroId === "draco") {
             let rebuilt = false;
             const goRebuild = () => {
@@ -1062,8 +1070,14 @@
               session.subStep = "build";
               renderLessonStep(false);
             };
-            scheduleAutoAdvance(goRebuild, 4500);
-            AUDIO.playClip("catch_retry", goRebuild, false);
+            scheduleAutoAdvance(goRebuild, 20000);
+            AUDIO.playClip(
+              "catch_retry",
+              () => {
+                scheduleAutoAdvance(goRebuild, 380);
+              },
+              false
+            );
             return;
           }
 
@@ -1387,10 +1401,10 @@
         const goSpeak = () => {
           if (session.step === "trace") advanceLessonStep();
         };
-        scheduleAutoAdvance(goSpeak, 3400);
+        scheduleAutoAdvance(goSpeak, 22000);
         AUDIO.playLetterIntro(letter.id, () => {
           if (session.step === "trace") {
-            scheduleAutoAdvance(goSpeak, 450);
+            scheduleAutoAdvance(goSpeak, 420);
           }
         });
       } else {
@@ -1562,10 +1576,10 @@
         const goSpeakStd = () => {
           if (session.step === "trace") advanceLessonStep();
         };
-        scheduleAutoAdvance(goSpeakStd, 3400);
+        scheduleAutoAdvance(goSpeakStd, 22000);
         AUDIO.playLetterIntro(letter.id, () => {
           if (session.step === "trace") {
-            scheduleAutoAdvance(goSpeakStd, 450);
+            scheduleAutoAdvance(goSpeakStd, 420);
           }
         });
       } else {
@@ -1719,7 +1733,7 @@
           const finishSpeakNow = () => {
             if (session.step === "speak") advanceLessonStep();
           };
-          scheduleAutoAdvance(finishSpeakNow, 4800);
+          scheduleAutoAdvance(finishSpeakNow, 24000);
 
           if (url) {
             childVoiceUrl = url;
@@ -1760,9 +1774,15 @@
             restarted = true;
             playModelThenListen();
           };
-          scheduleAutoAdvance(restartSpeak, 5000);
+          scheduleAutoAdvance(restartSpeak, 22000);
           AUDIO.sfxGentleNudge();
-          AUDIO.playClip("speak_retry", restartSpeak, false);
+          AUDIO.playClip(
+            "speak_retry",
+            () => {
+              scheduleAutoAdvance(restartSpeak, 380);
+            },
+            false
+          );
         },
         onError: () => {
           micBtn.classList.remove("listening");
@@ -1783,7 +1803,10 @@
       cueBadge.innerHTML = `<span>👂</span><span>🔊</span>`;
       AUDIO.playLetterSpeak(letter.id, () => {
         if (!won && session.step === "speak") {
-          startMicListening();
+          // Nghỉ nhịp 260ms sau khi câu mẫu đọc xong trọn vẹn âm cuối rồi mới mở Micro lắng nghe!
+          scheduleAutoAdvance(() => {
+            if (!won && session.step === "speak") startMicListening();
+          }, 260);
         }
       });
     }

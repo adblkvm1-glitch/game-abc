@@ -831,13 +831,13 @@ window.RUNNER_ENGINE = (function () {
       }
     }
 
-    // 1B. PHA QUÁI VẬT NÓI THOẠI THÁCH ĐẤU / KHIÊU CHIẾN (Có bảo hiểm chống kẹt 9.5s!)
+    // 1B. PHA QUÁI VẬT NÓI THOẠI THÁCH ĐẤU / KHIÊU CHIẾN (Đợi nói HẾT câu mới chuyển, bảo hiểm khẩn cấp 26s!)
     else if (world.phase === "boss_intro" || world.phase === "boss_ready") {
       world.animTime += dt * 1.05;
       world.cutsceneElapsed = (world.cutsceneElapsed || 0) + dt;
-      if (world.phase === "boss_intro" && world.cutsceneElapsed >= 9.5) {
+      if (world.phase === "boss_intro" && world.cutsceneElapsed >= 26.0) {
         openLessonAfterBossIntro();
-      } else if (world.phase === "boss_ready" && world.cutsceneElapsed >= 9.0) {
+      } else if (world.phase === "boss_ready" && world.cutsceneElapsed >= 26.0) {
         beginCombatAfterBossReady();
       }
     }
@@ -975,7 +975,7 @@ window.RUNNER_ENGINE = (function () {
       world.cutsceneElapsed = (world.cutsceneElapsed || 0) + dt;
       if (world.monsterHitFlash > 0) world.monsterHitFlash = Math.max(0, world.monsterHitFlash - dt);
       if (world.screenShake > 0) world.screenShake = Math.max(0, world.screenShake - dt * 24);
-      if (world.cutsceneElapsed >= 7.5) {
+      if (world.cutsceneElapsed >= 24.0) {
         launchBossCritProjectile();
       }
     }
@@ -1100,7 +1100,9 @@ window.RUNNER_ENGINE = (function () {
         sd.alpha = Math.max(0, sd.alpha - dt * 0.65);
       });
 
-      if (world.celebrateTimer >= CELEBRATE_DURATION) {
+      // Đợi cả hiệu ứng ăn mừng >= 5.8s LẪN giọng đọc nhận trang bị nói xong hoàn toàn mới tự chuyển màn!
+      const voiceBusy = AUDIO.isVoicePlaying && AUDIO.isVoicePlaying();
+      if (world.celebrateTimer >= CELEBRATE_DURATION && (!voiceBusy || world.celebrateTimer >= 12.5)) {
         finishCelebrationNow();
       }
     }

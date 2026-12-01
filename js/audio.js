@@ -391,7 +391,13 @@ window.GAME_AUDIO = (function () {
 
       const src = ctx.createBufferSource();
       src.buffer = buf;
-      src.playbackRate.value = rate || 1.0;
+      const playRate = rate || 1.0;
+      src.playbackRate.value = playRate;
+
+      // Đặt lại hẹn giờ an toàn khớp CHÍNH XÁC thời lượng thực của file MP3 (+ 900ms dự phòng) -> KHÔNG BAO GIỜ ngắt sớm lời hướng dẫn dài 12-20s!
+      const exactMs = Math.ceil((buf.duration / playRate) * 1000) + 900;
+      if (activeSafetyTimer) clearTimeout(activeSafetyTimer);
+      activeSafetyTimer = setTimeout(finishCb, Math.max(2500, exactMs));
 
       const gainNode = ctx.createGain();
       gainNode.gain.value = isIOSDevice ? 2.15 : 1.15;
@@ -470,7 +476,8 @@ window.GAME_AUDIO = (function () {
       finish();
     };
 
-    activeSafetyTimer = setTimeout(finish, 11000);
+    // Dự phòng mạng chậm ban đầu 26s (ngay khi giải mã xong file MP3 sẽ tự cập nhật khít theo buf.duration + 0.9s!)
+    activeSafetyTimer = setTimeout(finish, 26000);
 
     playViaWebAudio(url, 1.0, myToken, finish).then((playedOk) => {
       if (playedOk || done || myToken !== activePlayToken) {
@@ -478,6 +485,13 @@ window.GAME_AUDIO = (function () {
       }
       voiceEl.muted = false;
       setVoicePitch(1.0, true);
+      voiceEl.onloadedmetadata = () => {
+        if (myToken !== activePlayToken || done) return;
+        if (Number.isFinite(voiceEl.duration) && voiceEl.duration > 0) {
+          if (activeSafetyTimer) clearTimeout(activeSafetyTimer);
+          activeSafetyTimer = setTimeout(finish, Math.ceil(voiceEl.duration * 1000) + 900);
+        }
+      };
       voiceEl.onended = finish;
       voiceEl.onerror = runFallback;
       voiceEl.src = url;
@@ -520,7 +534,7 @@ window.GAME_AUDIO = (function () {
       if (onEnded) onEnded();
     };
 
-    activeSafetyTimer = setTimeout(finish, 12000);
+    activeSafetyTimer = setTimeout(finish, 26000);
 
     playViaWebAudio(url, 0.93, myToken, finish).then((playedOk) => {
       if (playedOk || done || myToken !== activePlayToken) {
@@ -528,6 +542,13 @@ window.GAME_AUDIO = (function () {
       }
       voiceEl.muted = false;
       setVoicePitch(0.93, false);
+      voiceEl.onloadedmetadata = () => {
+        if (myToken !== activePlayToken || done) return;
+        if (Number.isFinite(voiceEl.duration) && voiceEl.duration > 0) {
+          if (activeSafetyTimer) clearTimeout(activeSafetyTimer);
+          activeSafetyTimer = setTimeout(finish, Math.ceil((voiceEl.duration / 0.93) * 1000) + 900);
+        }
+      };
       voiceEl.onended = finish;
       voiceEl.onerror = finish;
       voiceEl.src = url;
@@ -628,7 +649,8 @@ window.GAME_AUDIO = (function () {
     resetOutputRoute,
     prefetchRawAudio,
     requestInitialWelcome,
-     isCallbackActive: () => activeHasCallback,
+    isCallbackActive: () => activeHasCallback,
+    isVoicePlaying: () => Boolean(activeBufferSource) || (!voiceEl.paused && !voiceEl.ended),
     playClip,
     playBossClip,
     playDefendPrompt,

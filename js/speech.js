@@ -103,6 +103,7 @@ window.GAME_SPEECH = (function () {
   setAudioSessionType("playback");
 
   function stopAll() {
+    const hadActiveMic = Boolean(isRunning || activeStream || recognition || recorder || audioCtx);
     isRunning = false;
     if (strictTimer) {
       clearTimeout(strictTimer);
@@ -135,7 +136,10 @@ window.GAME_SPEECH = (function () {
       try { audioCtx.close(); } catch (_) {}
       audioCtx = null;
     }
-    restoreLoudSpeakerForIOS();
+    // CHỈ reset đường xuất âm thanh khi thực sự vừa đóng phần cứng Micro (tránh ngắt tiếng hướng dẫn đang phát khi chuyển bước!)
+    if (hadActiveMic) {
+      restoreLoudSpeakerForIOS();
+    }
   }
 
   async function startVoiceMagic({
