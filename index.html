@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Hành Trình Siêu Anh Hùng 29 Chữ Cái – Bé Dũng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261201-175710" />
+</head>
+<body oncontextmenu="return false;">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- THANH TRÊN CÙNG TỐI GIẢN -->
+  <header class="top-bar">
+    <div class="top-left">
+      <button id="btn-home" class="nav-btn primary-nav" title="Chọn Siêu Anh Hùng">
+        🏠
+      </button>
+      <span class="child-tag">🦸‍♂️ <strong>DŨNG</strong></span>
+      <span class="star-tag">⭐ <b id="total-stars">0</b></span>
+    </div>
+
+    <div class="top-right">
+      <button id="btn-repeat" class="nav-btn speak-nav" title="Nghe đọc lại (Phím Cách / Space)">
+        🔊
+      </button>
+      <button id="btn-parent" class="nav-btn subtle-nav" title="Cài đặt dành cho Bố Mẹ">
+        ⚙️ <small>Bố Mẹ</small>
+      </button>
+    </div>
+  </header>
+
+  <!-- MÀN HÌNH 1: CHỌN SIÊU ANH HÙNG (6 SIÊU ANH HÙNG × 29 CHỮ CÁI) -->
+  <main id="screen-map" class="screen active">
+    <div class="hero-roster-header">
+      <h1>Chọn Siêu Anh Hùng Đồng Hành Cùng <span class="hl-name">Dũng</span></h1>
+      <p>Khởi đầu từ tay không — vượt qua <b>29 chữ cái</b> để diệt quái thú, vượt bẫy và thu thập trọn bộ siêu trang bị!</p>
+    </div>
+
+    <section class="heroes-grid" id="heroes-grid"></section>
+  </main>
+
+  <!-- MÀN HÌNH 2: BẢNG 29 CHỮ CÁI CỦA SIÊU ANH HÙNG ĐANG CHỌN -->
+  <section id="screen-week-hub" class="screen">
+    <div class="hub-top-card">
+      <div>
+        <h2 id="hub-week-title">Siêu Nhân Nhện</h2>
+        <p id="hub-week-progress-text">Đã chinh phục: 0 / 29 chữ cái</p>
+      </div>
+      <div class="hub-actions">
+        <button id="btn-hub-learn" class="action-big-btn learn-btn">▶️ Tiếp Tục Hành Trình</button>
+        <button id="btn-hub-review" class="action-big-btn review-btn">🔁 Săn Quái Ôn Bài</button>
+        <button id="btn-hub-reset" class="action-big-btn reset-btn">↺ Reset Về Tay Không</button>
+      </div>
+    </div>
+
+    <div class="alphabet-29-grid" id="hub-29-grid"></div>
+  </section>
+
+  <!-- MÀN HÌNH 3: ĐƯỜNG CHẠY 2D (KIỂU CHROME DINO) + CỬA SỔ NGƯNG ĐỌNG THỜI GIAN -->
+  <section id="screen-play" class="screen play-screen-wrap">
+    <div class="play-subbar">
+      <div class="play-sub-left">
+        <button id="btn-open-hub" class="sub-pill" title="Xem bảng 29 chữ cái">🔤 <b id="week-done-num">0</b>/29</button>
+        <span id="current-stage-chip" class="week-chip">Siêu Nhân Nhện</span>
+      </div>
+
+      <!-- Thanh tiến trình 29 chữ có mốc Rương Trang Bị 🎁 -->
+      <div class="journey-track-bar" id="journey-track-bar">
+        <div class="journey-track-fill" id="journey-track-fill"></div>
+        <span class="journey-gift-dot" style="left:7%" title="Mốc trang bị 1">⚡</span>
+        <span class="journey-gift-dot" style="left:24%" title="Mốc trang bị 2">🛡️</span>
+        <span class="journey-gift-dot" style="left:45%" title="Mốc trang bị 3">⚔️</span>
+        <span class="journey-gift-dot" style="left:65%" title="Mốc trang bị 4">🚀</span>
+        <span class="journey-gift-dot" style="left:90%" title="Sức mạnh tối thượng">👑</span>
+      </div>
+
+      <div class="play-sub-right">
+        <button id="btn-play-review-now" class="sub-pill review-pill" title="Săn quái ôn bài">🔁 <small>Ôn</small></button>
+        <button id="btn-play-reset-week" class="sub-pill reset-pill" title="Chơi lại nhân vật này từ đầu">↺ <small>Reset</small></button>
+      </div>
+    </div>
+
+    <!-- SÂN KHẤU CHẠY NGANG 2D + LỚP NGƯNG ĐỌNG THỜI GIAN -->
+    <div class="runner-arena-box" id="runner-arena-box">
+      <canvas id="runner-canvas"></canvas>
+
+      <!-- Thanh hướng dẫn trực quan theo pha: Di chuyển / Chiến đấu / Ăn mừng -->
+      <div id="run-jump-hint" class="run-jump-hint">⬅️ ➡️ Dùng mũi tên hoặc chạm Trái/Phải để đi tới Quái Vật!</div>
+
+      <!-- Bộ nút cảm ứng to rõ cho iPad / Smartphone / Chuột -->
+      <div id="runner-touch-hud" class="runner-touch-hud">
+        <div class="touch-pad-left">
+          <button id="btn-move-left" class="touch-ctrl-btn" type="button" aria-label="Đi sang trái">⬅️</button>
+          <button id="btn-move-right" class="touch-ctrl-btn" type="button" aria-label="Đi sang phải">➡️</button>
+        </div>
+        <div class="touch-pad-right">
+          <button id="btn-action-main" class="touch-ctrl-btn action-ctrl-btn" type="button" aria-label="Nhảy hoặc Tấn công">⬆️</button>
+        </div>
+      </div>
+
+      <!-- CỬA SỔ NGƯNG ĐỌNG THỜI GIAN: BÀI HỌC 1 CHỮ CÁI KHỔNG LỒ CHÍNH GIỮA -->
+      <div id="freeze-overlay" class="freeze-overlay hidden">
+        <div class="freeze-lesson-card">
+          <div class="freeze-card-top">
+            <span id="freeze-encounter-badge" class="encounter-pill">👾 Tiêu diệt Quái Thú!</span>
+            <div class="mode-stepper" id="mode-stepper">
+              <button class="step-tab active" data-mode="game" title="Nhận diện chữ">🧩</button>
+              <button class="step-tab" data-mode="trace" title="Vẽ năng lượng theo nét chữ">✍️</button>
+              <button class="step-tab" data-mode="speak" title="Hô khẩu lệnh phát âm">🎤</button>
+            </div>
+            <button id="btn-freeze-audio" class="icon-mini-speaker" title="Nghe lại">🔊</button>
+          </div>
+
+          <!-- Nội dung bài học chữ cái cỡ lớn, tối giản, không cần đọc chữ -->
+          <div class="lesson-stage-body" id="game-board"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: NGHỈ MẮT TỰ ĐỘNG -->
+  <div id="modal-rest" class="modal-overlay hidden">
+    <div class="modal-card center-modal">
+      <div style="font-size:3.4rem;margin-bottom:8px;">🦸‍♂️💤</div>
+      <h2>Siêu Anh Hùng Nạp Năng Lượng Nghỉ Mắt!</h2>
+      <p style="margin:10px 0 18px;color:#475569;font-size:1.12rem;">
+        Hôm nay Dũng đã chiến đấu và học chữ siêu giỏi! Con đứng dậy vươn vai, uống nước và mai phiêu lưu tiếp nhé!
+      </p>
+      <button id="btn-rest-replay-voice" class="action-big-btn learn-btn">🔊 Nghe lại</button>
+      <div style="margin-top:14px;">
+        <button id="btn-rest-extend" class="text-link-btn">👨‍👩‍👦 Bố mẹ mở thêm 5 phút</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CỔNG XÁC NHẬN PHỤ HUYNH -->
+  <div id="modal-math-gate" class="modal-overlay hidden">
+    <div class="modal-card center-modal">
+      <h3>🔒 Xác nhận Bố / Mẹ</h3>
+      <div id="math-question-text" class="math-q">3 + 4 = ?</div>
+      <div class="math-options" id="math-options"></div>
+      <button id="btn-close-math" class="sub-pill" style="margin-top:16px;">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL: VINH DANH HOÀN THÀNH SIÊU ANH HÙNG TỐI THƯỢNG 29/29 -->
+  <div id="modal-certificate" class="modal-overlay hidden">
+    <div class="modal-card center-modal">
+      <div class="cert-border">
+        <div style="font-size:2.8rem;">👑⚡🏆</div>
+        <h1>SIÊU ANH HÙNG TỐI THƯỢNG!</h1>
+        <canvas id="cert-hero-canvas" width="200" height="170" style="margin:6px auto;display:block;"></canvas>
+        <div class="cert-name">BÉ DŨNG</div>
+        <p style="font-size:1.08rem;color:#334155;">
+          Đã chinh phục trọn vẹn <b>29/29 chữ cái Tiếng Việt</b> và mở khóa toàn bộ Siêu Trang Bị mạnh nhất!
+        </p>
+        <div style="display:flex;justify-content:center;gap:12px;margin-top:16px;" class="no-print">
+          <button id="btn-print-cert" class="action-big-btn learn-btn">🖨️ In Bằng Khen</button>
+          <button id="btn-close-cert" class="sub-pill">Chọn Siêu Anh Hùng Tiếp Theo ➜</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GÓC BỐ MẸ -->
+  <div id="modal-parent" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>⚙️ Cài Đặt & Theo Dõi Của Bố Mẹ</h2>
+        <button id="btn-close-parent" class="close-btn">✕</button>
+      </div>
+
+      <div class="parent-stats-row" id="parent-stats-row"></div>
+
+      <div class="parent-grid-2">
+        <div class="setting-box">
+          <label for="select-timer"><b>⏰ Thời gian nghỉ mắt tự động:</b></label>
+          <select id="select-timer">
+            <option value="10">10 phút / lần</option>
+            <option value="12">12 phút / lần (Khuyên dùng cho bé 4 tuổi)</option>
+            <option value="15">15 phút / lần</option>
+            <option value="20">20 phút / lần</option>
+            <option value="0">Không giới hạn</option>
+          </select>
+
+          <button id="btn-reset-all-progress" class="rec-btn danger" style="margin-top:10px;">
+            🗑️ Đặt lại toàn bộ tiến độ tất cả 6 Siêu Anh Hùng
+          </button>
+        </div>
+
+        <div class="setting-box">
+          <label><b>🎙️ Thu âm giọng Bố / Mẹ cho từng chữ cái:</b></label>
+          <select id="select-record-letter"></select>
+          <div class="recorder-inline">
+            <button id="btn-record-parent" class="rec-btn">⏺️ Bấm thu âm</button>
+            <button id="btn-test-parent-voice" class="rec-btn secondary">▶️ Nghe thử</button>
+            <button id="btn-clear-parent-voice" class="rec-btn danger">↺ Giọng mặc định</button>
+          </div>
+          <small id="record-status-msg" style="color:#64748B;">Chọn chữ cái rồi bấm thu âm giọng thật của Bố/Mẹ.</small>
+        </div>
+      </div>
+
+      <h3 style="margin:14px 0 8px;">📊 Mức độ ghi nhớ 29 chữ cái (Bấm vào chữ để cho Dũng luyện ngay):</h3>
+      <div class="parent-letter-matrix" id="parent-letter-matrix"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=20261201-175710"></script>
+  <script src="js/audio.js?v=20261201-175710"></script>
+  <script src="js/speech.js?v=20261201-175710"></script>
+  <script src="js/spider_pro.js?v=20261201-175710"></script>
+  <script src="js/draco_rig.js?v=20261201-175710"></script>
+  <script src="js/monster_rig.js?v=20261201-175710"></script>
+  <script src="js/boss_dialogues.js?v=20261201-175710"></script>
+  <script src="js/hero_renderer.js?v=20261201-175710"></script>
+  <script src="js/runner_engine.js?v=20261201-175710"></script>
+  <script src="js/app.js?v=20261201-175710"></script>
+</body>
+</html>
