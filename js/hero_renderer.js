@@ -133,8 +133,8 @@ window.HERO_RENDERER = (function () {
   ];
 
   const VILLAIN_NAMES =
-    window.MONSTER_RIG && window.MONSTER_RIG.MONSTERS_29
-      ? window.MONSTER_RIG.MONSTERS_29.map((m) => m.name)
+    window.MONSTER_RIG && (window.MONSTER_RIG.MONSTERS_ALL || window.MONSTER_RIG.MONSTERS_29)
+      ? (window.MONSTER_RIG.MONSTERS_ALL || window.MONSTER_RIG.MONSTERS_29).map((m) => m.name)
       : [
           "Quái vật Zombie",
           "Rô-bốt Hủy Diệt",

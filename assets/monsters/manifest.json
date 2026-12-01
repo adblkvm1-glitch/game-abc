@@ -1020,5 +1020,1032 @@
         "h": 200
       }
     ]
+  },
+  {
+    "num": 30,
+    "letterId": "o",
+    "name": "Chiến Thần Sói A-nu-bít",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m30/p0.png",
+        "w": 162,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m30/p1.png",
+        "w": 104,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m30/p2.png",
+        "w": 117,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m30/p3.png",
+        "w": 183,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m30/p4.png",
+        "w": 83,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m30/p5.png",
+        "w": 200,
+        "h": 84
+      }
+    ]
+  },
+  {
+    "num": 31,
+    "letterId": "oo",
+    "name": "Võ Sĩ Sa-mu-rai Rô-bốt",
+    "arch": "fullarm_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m31/p0.png",
+        "w": 136,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m31/p1.png",
+        "w": 124,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m31/p2.png",
+        "w": 92,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m31/p3.png",
+        "w": 148,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m31/p4.png",
+        "w": 78,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 32,
+    "letterId": "ow",
+    "name": "Khổng Lồ Tinh Thể Pha Lê",
+    "arch": "fullarm_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m32/p0.png",
+        "w": 157,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m32/p1.png",
+        "w": 175,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m32/p2.png",
+        "w": 98,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m32/p3.png",
+        "w": 176,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m32/p4.png",
+        "w": 96,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 33,
+    "letterId": "a",
+    "name": "Cú Mèo Máy Đồng Hồ Vàng",
+    "arch": "winged_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m33/p0.png",
+        "w": 154,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m33/p1.png",
+        "w": 130,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m33/p2.png",
+        "w": 132,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m33/p3.png",
+        "w": 103,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m33/p4.png",
+        "w": 184,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 34,
+    "letterId": "aw",
+    "name": "Tôm Hùm Pháo Thủy Lôi",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m34/p0.png",
+        "w": 186,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m34/p1.png",
+        "w": 166,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m34/p2.png",
+        "w": 86,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m34/p3.png",
+        "w": 85,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m34/p4.png",
+        "w": 85,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m34/p5.png",
+        "w": 200,
+        "h": 138
+      }
+    ]
+  },
+  {
+    "num": 35,
+    "letterId": "aa",
+    "name": "Bọ Hung Thiết Giáp Vàng",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m35/p0.png",
+        "w": 138,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m35/p1.png",
+        "w": 160,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m35/p2.png",
+        "w": 86,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m35/p3.png",
+        "w": 90,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m35/p4.png",
+        "w": 86,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m35/p5.png",
+        "w": 200,
+        "h": 181
+      }
+    ]
+  },
+  {
+    "num": 36,
+    "letterId": "c",
+    "name": "Sói Băng Bắc Cực Giáp Bạc",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m36/p0.png",
+        "w": 200,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m36/p1.png",
+        "w": 147,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m36/p2.png",
+        "w": 136,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m36/p3.png",
+        "w": 175,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m36/p4.png",
+        "w": 83,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m36/p5.png",
+        "w": 130,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 37,
+    "letterId": "e",
+    "name": "Ong Bắp Cày Cơ Khí",
+    "arch": "winged_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m37/p0.png",
+        "w": 200,
+        "h": 195
+      },
+      {
+        "file": "assets/monsters/m37/p1.png",
+        "w": 120,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m37/p2.png",
+        "w": 175,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m37/p3.png",
+        "w": 89,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m37/p4.png",
+        "w": 200,
+        "h": 103
+      }
+    ]
+  },
+  {
+    "num": 38,
+    "letterId": "ee",
+    "name": "Thần Đèn Vũ Trụ Ánh Sao",
+    "arch": "hover_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m38/p0.png",
+        "w": 140,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m38/p1.png",
+        "w": 119,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m38/p2.png",
+        "w": 89,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m38/p3.png",
+        "w": 200,
+        "h": 174
+      },
+      {
+        "file": "assets/monsters/m38/p4.png",
+        "w": 102,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 39,
+    "letterId": "i",
+    "name": "Thuyền Trưởng Bạch Tuộc Đỏ",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m39/p0.png",
+        "w": 136,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m39/p1.png",
+        "w": 110,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m39/p2.png",
+        "w": 90,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m39/p3.png",
+        "w": 167,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m39/p4.png",
+        "w": 86,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m39/p5.png",
+        "w": 140,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 40,
+    "letterId": "u",
+    "name": "Sứa Điện Ngân Hà Tím",
+    "arch": "hover_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m40/p0.png",
+        "w": 200,
+        "h": 155
+      },
+      {
+        "file": "assets/monsters/m40/p1.png",
+        "w": 124,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m40/p2.png",
+        "w": 61,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m40/p3.png",
+        "w": 100,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m40/p4.png",
+        "w": 85,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 41,
+    "letterId": "uw",
+    "name": "Khủng Long Ba Sừng Giáp Lửa",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m41/p0.png",
+        "w": 200,
+        "h": 189
+      },
+      {
+        "file": "assets/monsters/m41/p1.png",
+        "w": 188,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m41/p2.png",
+        "w": 97,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m41/p3.png",
+        "w": 159,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m41/p4.png",
+        "w": 98,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m41/p5.png",
+        "w": 200,
+        "h": 110
+      }
+    ]
+  },
+  {
+    "num": 42,
+    "letterId": "b",
+    "name": "Gấu Trúc Võ Sư Giáp Vàng",
+    "arch": "fullarm_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m42/p0.png",
+        "w": 200,
+        "h": 182
+      },
+      {
+        "file": "assets/monsters/m42/p1.png",
+        "w": 125,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m42/p2.png",
+        "w": 96,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m42/p3.png",
+        "w": 104,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m42/p4.png",
+        "w": 87,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 43,
+    "letterId": "d",
+    "name": "Cá Đuối Điện Ngầm Cơ Khí",
+    "arch": "winged_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m43/p0.png",
+        "w": 200,
+        "h": 133
+      },
+      {
+        "file": "assets/monsters/m43/p1.png",
+        "w": 140,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m43/p2.png",
+        "w": 198,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m43/p3.png",
+        "w": 126,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m43/p4.png",
+        "w": 200,
+        "h": 51
+      }
+    ]
+  },
+  {
+    "num": 44,
+    "letterId": "dd",
+    "name": "Rồng Băng Pha Lê Xanh",
+    "arch": "dragon_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m44/p0.png",
+        "w": 185,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m44/p1.png",
+        "w": 120,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m44/p2.png",
+        "w": 170,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m44/p3.png",
+        "w": 106,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m44/p4.png",
+        "w": 94,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m44/p5.png",
+        "w": 200,
+        "h": 128
+      }
+    ]
+  },
+  {
+    "num": 45,
+    "letterId": "m",
+    "name": "Rô-bốt Mũi Khoan Lòng Đất",
+    "arch": "tank_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m45/p0.png",
+        "w": 200,
+        "h": 178
+      },
+      {
+        "file": "assets/monsters/m45/p1.png",
+        "w": 144,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m45/p2.png",
+        "w": 200,
+        "h": 99
+      },
+      {
+        "file": "assets/monsters/m45/p3.png",
+        "w": 200,
+        "h": 86
+      },
+      {
+        "file": "assets/monsters/m45/p4.png",
+        "w": 119,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 46,
+    "letterId": "n",
+    "name": "Quạ Đen Phù Thủy Lửa Tím",
+    "arch": "winged_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m46/p0.png",
+        "w": 142,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m46/p1.png",
+        "w": 131,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m46/p2.png",
+        "w": 121,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m46/p3.png",
+        "w": 100,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m46/p4.png",
+        "w": 200,
+        "h": 171
+      }
+    ]
+  },
+  {
+    "num": 47,
+    "letterId": "l",
+    "name": "Voi Ma-Mút Băng Giá Cổ Đại",
+    "arch": "fullarm_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m47/p0.png",
+        "w": 155,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m47/p1.png",
+        "w": 149,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m47/p2.png",
+        "w": 97,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m47/p3.png",
+        "w": 153,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m47/p4.png",
+        "w": 90,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 48,
+    "letterId": "t",
+    "name": "Tinh Tinh Rô-bốt Phản Lực",
+    "arch": "fullarm_pack_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m48/p0.png",
+        "w": 181,
+        "h": 198
+      },
+      {
+        "file": "assets/monsters/m48/p1.png",
+        "w": 138,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m48/p2.png",
+        "w": 73,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m48/p3.png",
+        "w": 81,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m48/p4.png",
+        "w": 96,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m48/p5.png",
+        "w": 189,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 49,
+    "letterId": "h",
+    "name": "Báo Đen Tia Chớp Tím",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m49/p0.png",
+        "w": 200,
+        "h": 163
+      },
+      {
+        "file": "assets/monsters/m49/p1.png",
+        "w": 99,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m49/p2.png",
+        "w": 93,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m49/p3.png",
+        "w": 91,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m49/p4.png",
+        "w": 79,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m49/p5.png",
+        "w": 200,
+        "h": 148
+      }
+    ]
+  },
+  {
+    "num": 50,
+    "letterId": "v",
+    "name": "Hà Mã Thiết Giáp Khổng Lồ",
+    "arch": "fullarm_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m50/p0.png",
+        "w": 200,
+        "h": 164
+      },
+      {
+        "file": "assets/monsters/m50/p1.png",
+        "w": 138,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m50/p2.png",
+        "w": 112,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m50/p3.png",
+        "w": 200,
+        "h": 189
+      },
+      {
+        "file": "assets/monsters/m50/p4.png",
+        "w": 100,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 51,
+    "letterId": "k",
+    "name": "Đấu Sĩ La Mã Giáp Vàng",
+    "arch": "fullarm_cape_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m51/p0.png",
+        "w": 150,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m51/p1.png",
+        "w": 166,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m51/p2.png",
+        "w": 101,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m51/p3.png",
+        "w": 148,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m51/p4.png",
+        "w": 65,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m51/p5.png",
+        "w": 189,
+        "h": 199
+      }
+    ]
+  },
+  {
+    "num": 52,
+    "letterId": "g",
+    "name": "Điểu Sư Sấm Sét Hoàng Kim",
+    "arch": "winged_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m52/p0.png",
+        "w": 120,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m52/p1.png",
+        "w": 163,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m52/p2.png",
+        "w": 154,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m52/p3.png",
+        "w": 97,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m52/p4.png",
+        "w": 200,
+        "h": 104
+      }
+    ]
+  },
+  {
+    "num": 53,
+    "letterId": "p",
+    "name": "Kỳ Lân Lửa Đỏ Giáp Ngọc",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m53/p0.png",
+        "w": 143,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m53/p1.png",
+        "w": 140,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m53/p2.png",
+        "w": 95,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m53/p3.png",
+        "w": 110,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m53/p4.png",
+        "w": 87,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m53/p5.png",
+        "w": 200,
+        "h": 125
+      }
+    ]
+  },
+  {
+    "num": 54,
+    "letterId": "q",
+    "name": "Mãng Xà Vương Giáp Vàng",
+    "arch": "hover_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m54/p0.png",
+        "w": 162,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m54/p1.png",
+        "w": 136,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m54/p2.png",
+        "w": 101,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m54/p3.png",
+        "w": 137,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m54/p4.png",
+        "w": 178,
+        "h": 199
+      }
+    ]
+  },
+  {
+    "num": 55,
+    "letterId": "r",
+    "name": "Bạo Chúa Khủng Long Máy",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m55/p0.png",
+        "w": 200,
+        "h": 145
+      },
+      {
+        "file": "assets/monsters/m55/p1.png",
+        "w": 158,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m55/p2.png",
+        "w": 143,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m55/p3.png",
+        "w": 191,
+        "h": 149
+      },
+      {
+        "file": "assets/monsters/m55/p4.png",
+        "w": 110,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m55/p5.png",
+        "w": 200,
+        "h": 62
+      }
+    ]
+  },
+  {
+    "num": 56,
+    "letterId": "s",
+    "name": "Kiếm Sĩ Bọ Ngựa Ánh Sao",
+    "arch": "fullarm_tail_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m56/p0.png",
+        "w": 121,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m56/p1.png",
+        "w": 119,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m56/p2.png",
+        "w": 113,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m56/p3.png",
+        "w": 84,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m56/p4.png",
+        "w": 78,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m56/p5.png",
+        "w": 171,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 57,
+    "letterId": "x",
+    "name": "Người Khổng Lồ Đá Cổ Ngữ",
+    "arch": "fullarm_5",
+    "parts": [
+      {
+        "file": "assets/monsters/m57/p0.png",
+        "w": 129,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m57/p1.png",
+        "w": 131,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m57/p2.png",
+        "w": 66,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m57/p3.png",
+        "w": 110,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m57/p4.png",
+        "w": 67,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "num": 58,
+    "letterId": "y",
+    "name": "Hoàng Đế Rồng Máy Vũ Trụ",
+    "arch": "dragon_6",
+    "parts": [
+      {
+        "file": "assets/monsters/m58/p0.png",
+        "w": 159,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m58/p1.png",
+        "w": 131,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m58/p2.png",
+        "w": 110,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m58/p3.png",
+        "w": 96,
+        "h": 200
+      },
+      {
+        "file": "assets/monsters/m58/p4.png",
+        "w": 99,
+        "h": 199
+      },
+      {
+        "file": "assets/monsters/m58/p5.png",
+        "w": 109,
+        "h": 200
+      }
+    ]
   }
 ]

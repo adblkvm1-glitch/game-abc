@@ -36,11 +36,47 @@ window.MONSTER_RIG = (function () {
     { num: 29, lid: "y",  name: "Vua Rồng Thiên Hà",           arch: "dragon_29",   count: 6, scale: 1.22 }
   ];
 
+  // Thế hệ Quái Vật Mới (m30..m58): Đã kiểm định trực quan từng khớp nối ở cả tư thế Đứng Thở (idle) & Tấn Công (attack)!
+  const MONSTERS_NEW_29 = [
+    { num: 30, lid: "o",  name: "Chiến Thần Sói A-nu-bít",     arch: "neo_biped",  count: 6, scale: 1.08, headBehind: true,  headX: -7,  headY: -86, headH: 48, headAx: 0.64, headAy: 0.78, shX: 2,    shY: -36, fArmH: 56, fAx: 0.76, fAy: 0.15, bAx: 0.62, bAy: 0.15, hipX: 2, legAx: 0.62, tailKind: "tail",    tailX: 8,  tailY: -4,  tailW: 54, tailAx: 0.12, tailAy: 0.28 },
+    { num: 31, lid: "oo", name: "Võ Sĩ Sa-mu-rai Rô-bốt",      arch: "neo_biped",  count: 5, scale: 1.08, headBehind: true,  headX: -3,  headY: -87, headH: 48, headAx: 0.54, headAy: 0.82, shX: 6,    shY: -35, fArmH: 66, fAx: 0.74, fAy: 0.36, bAx: 0.62, bAy: 0.16, slashDown: true, hipX: 3, legAx: 0.56 },
+    { num: 32, lid: "ow", name: "Khổng Lồ Tinh Thể Pha Lê",    arch: "neo_biped",  count: 5, scale: 1.12, heavy: true, headBehind: false, headX: -5, headY: -86, headH: 47, headAx: 0.56, headAy: 0.80, shX: 12, shY: -34, fArmH: 62, fAx: 0.76, fAy: 0.16, bAx: 0.56, bAy: 0.16, hipX: 5, legAx: 0.58, clipTorsoRight: 0.84 },
+    { num: 33, lid: "a",  name: "Cú Mèo Máy Đồng Hồ Vàng",     arch: "neo_winged", count: 5, scale: 1.08, headX: -8,  headY: -22, headH: 45, headAx: 0.58, headAy: 0.78, wingW: 78, wingAx: 0.16, wingAy: 0.84, tailW: 54, tailAx: 0.14, tailAy: 0.52 },
+    { num: 34, lid: "aw", name: "Tôm Hùm Pháo Thủy Lôi",       arch: "neo_biped",  count: 6, scale: 1.08, headBehind: true,  headX: -4,  headY: -83, headH: 46, headAx: 0.54, headAy: 0.82, shX: 11,   shY: -33, fArmH: 58, fAx: 0.65, fAy: 0.16, bAx: 0.65, bAy: 0.15, hipX: 4, legAx: 0.60, tailKind: "tail",    tailX: 10, tailY: -4,  tailW: 54, tailAx: 0.12, tailAy: 0.50, clipTorsoRight: 0.86 },
+    { num: 35, lid: "aa", name: "Bọ Hung Thiết Giáp Vàng",     arch: "neo_biped",  count: 6, scale: 1.08, headBehind: false, headX: -6,  headY: -85, headH: 50, headAx: 0.62, headAy: 0.84, shX: 12.5, shY: -34, fArmH: 68, fAx: 0.76, fAy: 0.40, fBaseRot: -0.22, slashDown: true, bAx: 0.62, bAy: 0.16, hipX: 4, legAx: 0.58, tailKind: "cape", tailX: 8, tailY: -36, tailW: 58, tailAx: 0.12, tailAy: 0.14 },
+    { num: 36, lid: "c",  name: "Sói Băng Bắc Cực Giáp Bạc",   arch: "neo_biped",  count: 6, scale: 1.10, headBehind: false, headX: -9,  headY: -87, headH: 46, headAx: 0.62, headAy: 0.76, shX: 9.5,  shY: -35, fArmH: 64, fAx: 0.80, fAy: 0.36, fBaseRot: 0.12,  slashDown: true, bAx: 0.74, bAy: 0.16, hipX: 4, legAx: 0.60, tailKind: "tail_up", tailX: 9, tailY: -2, tailH: 56, tailAx: 0.22, tailAy: 0.86 },
+    { num: 37, lid: "e",  name: "Ong Bắp Cày Cơ Khí",          arch: "neo_winged", count: 5, scale: 1.08, headX: -10, headY: -22, headH: 45, headAx: 0.62, headAy: 0.78, wingW: 82, wingAx: 0.12, wingAy: 0.88, tailW: 56, tailAx: 0.12, tailAy: 0.50 },
+    { num: 38, lid: "ee", name: "Thần Đèn Vũ Trụ Ánh Sao",     arch: "neo_hover",  count: 5, scale: 1.08, headX: -3,  headY: -23, headH: 47, headAx: 0.54, headAy: 0.88, shX: 4,    shY: -13, fArmW: 54, fAx: 0.80, fAy: 0.32, bAx: 0.62, bAy: 0.16, baseH: 56 },
+    { num: 39, lid: "i",  name: "Thuyền Trưởng Bạch Tuộc Đỏ",  arch: "neo_biped",  count: 6, scale: 1.08, headBehind: false, headX: -4,  headY: -87, headH: 48, headAx: 0.55, headAy: 0.80, shX: 6,    shY: -35, fArmW: 54, fAx: 0.76, fAy: 0.24, bAx: 0.56, bAy: 0.14, hipX: 4, legAx: 0.58, tailKind: "tail",    tailX: 8,  tailY: -10, tailW: 48, tailAx: 0.22, tailAy: 0.18 },
+    { num: 40, lid: "u",  name: "Sứa Điện Ngân Hà Tím",        arch: "neo_hover",  count: 5, scale: 1.08, headX: -3,  headY: -26, headH: 44, headAx: 0.54, headAy: 0.80, shX: 8.5,  shY: -13, fArmH: 62, fAx: 0.76, fAy: 0.42, fBaseRot: -0.18, slashDown: true, bAx: 0.52, bAy: 0.14, baseH: 58 },
+    { num: 41, lid: "uw", name: "Khủng Long Ba Sừng Giáp Lửa", arch: "neo_biped",  count: 6, scale: 1.12, heavy: true, headBehind: false, headX: -12, headY: -85, headH: 48, headAx: 0.66, headAy: 0.68, shX: 5, shY: -34, fArmH: 56, fAx: 0.72, fAy: 0.16, bAx: 0.58, bAy: 0.16, hipX: 4, legAx: 0.58, tailKind: "tail", tailX: 12, tailY: -4, tailW: 58, tailAx: 0.14, tailAy: 0.36 },
+    { num: 42, lid: "b",  name: "Gấu Trúc Võ Sư Giáp Vàng",    arch: "neo_biped",  count: 5, scale: 1.08, headBehind: false, headX: -6,  headY: -88, headH: 43, headAx: 0.54, headAy: 0.78, shX: 6,    shY: -34, fArmH: 68, fAx: 0.76, fAy: 0.36, fBaseRot: -0.22, slashDown: true, bAx: 0.62, bAy: 0.16, hipX: 4, legAx: 0.60 },
+    { num: 43, lid: "d",  name: "Cá Đuối Điện Ngầm Cơ Khí",    arch: "neo_winged", count: 5, scale: 1.08, headX: -12, headY: -21, headH: 36, headAx: 0.64, headAy: 0.74, wingW: 84, wingAx: 0.12, wingAy: 0.86, tailW: 62, tailAx: 0.08, tailAy: 0.42 },
+    { num: 44, lid: "dd", name: "Rồng Băng Pha Lê Xanh",       arch: "neo_dragon", count: 6, scale: 1.12, headX: -9,  headY: -45, headH: 46, headAx: 0.66, headAy: 0.78, wingW: 82, wingAx: 0.14, wingAy: 0.84, tailW: 64, tailAx: 0.12, tailAy: 0.32 },
+    { num: 45, lid: "m",  name: "Rô-bốt Mũi Khoan Lòng Đất",   arch: "tank_5",     count: 5, scale: 1.10 },
+    { num: 46, lid: "n",  name: "Quạ Đen Phù Thủy Lửa Tím",    arch: "neo_winged", count: 5, scale: 1.08, headX: -6,  headY: -23, headH: 47, headAx: 0.58, headAy: 0.80, wingW: 76, wingAx: 0.18, wingAy: 0.86, tailW: 56, tailAx: 0.12, tailAy: 0.52 },
+    { num: 47, lid: "l",  name: "Voi Ma-Mút Băng Giá Cổ Đại",  arch: "neo_biped",  count: 5, scale: 1.14, heavy: true, headBehind: false, headX: -12, headY: -87, headH: 52, headAx: 0.68, headAy: 0.62, shX: 6, shY: -36, fArmH: 58, fAx: 0.72, fAy: 0.16, bAx: 0.56, bAy: 0.16, hipX: 4, legAx: 0.56 },
+    { num: 48, lid: "t",  name: "Tinh Tinh Rô-bốt Phản Lực",   arch: "neo_biped",  count: 6, scale: 1.12, heavy: true, headBehind: true,  headX: -8,  headY: -87, headH: 45, headAx: 0.58, headAy: 0.78, shX: 7.5, shY: -34, fArmH: 56, fAx: 0.56, fAy: 0.16, bAx: 0.56, bAy: 0.16, hipX: 4, legAx: 0.58, tailKind: "pack", tailX: 15, tailY: -30, tailH: 52, tailAx: 0.32, tailAy: 0.55 },
+    { num: 49, lid: "h",  name: "Báo Đen Tia Chớp Tím",        arch: "neo_biped",  count: 6, scale: 1.08, headBehind: true,  headX: -9,  headY: -87, headH: 42, headAx: 0.66, headAy: 0.72, shX: 4,    shY: -35, fArmH: 54, fAx: 0.58, fAy: 0.15, bAx: 0.58, bAy: 0.15, hipX: 3, legAx: 0.58, tailKind: "tail",    tailX: 8,  tailY: -6,  tailW: 54, tailAx: 0.10, tailAy: 0.16 },
+    { num: 50, lid: "v",  name: "Hà Mã Thiết Giáp Khổng Lồ",   arch: "neo_biped",  count: 5, scale: 1.14, heavy: true, headBehind: false, headX: -13, headY: -86, headH: 44, headAx: 0.68, headAy: 0.64, shX: 7, shY: -35, fArmW: 60, fAx: 0.80, fAy: 0.38, slashDown: true, bAx: 0.62, bAy: 0.16, hipX: 4, legAx: 0.56 },
+    { num: 51, lid: "k",  name: "Đấu Sĩ La Mã Giáp Vàng",      arch: "neo_biped",  count: 6, scale: 1.10, headBehind: false, headX: -4,  headY: -86, headH: 48, headAx: 0.54, headAy: 0.84, shX: 12,   shY: -35, fArmH: 64, fAx: 0.80, fAy: 0.56, fBaseRot: -0.18, slashDown: true, bAx: 0.64, bAy: 0.18, hipX: 4, legAx: 0.56, tailKind: "cape", tailX: 6, tailY: -40, tailW: 58, tailAx: 0.14, tailAy: 0.12 },
+    { num: 52, lid: "g",  name: "Điểu Sư Sấm Sét Hoàng Kim",   arch: "neo_winged", count: 5, scale: 1.10, headX: -13, headY: -18, headH: 46, headAx: 0.64, headAy: 0.78, wingW: 80, wingAx: 0.18, wingAy: 0.86, tailW: 56, tailAx: 0.08, tailAy: 0.35 },
+    { num: 53, lid: "p",  name: "Kỳ Lân Lửa Đỏ Giáp Ngọc",     arch: "neo_biped",  count: 6, scale: 1.10, headBehind: false, headX: -5,  headY: -86, headH: 48, headAx: 0.58, headAy: 0.82, shX: 10.5, shY: -35, fArmH: 68, fAx: 0.82, fAy: 0.50, fBaseRot: -0.18, slashDown: true, bAx: 0.60, bAy: 0.16, hipX: 4, legAx: 0.58, tailKind: "tail_up", tailX: 8, tailY: -4, tailH: 52, tailAx: 0.16, tailAy: 0.82 },
+    { num: 54, lid: "q",  name: "Mãng Xà Vương Giáp Vàng",     arch: "neo_cobra",  count: 5, scale: 1.10, headX: -4,  headY: -82, headH: 46, headAx: 0.54, headAy: 0.82, shX: 10,   shY: -34, fArmH: 64, fAx: 0.78, fAy: 0.20, bAx: 0.62, bAy: 0.16 },
+    { num: 55, lid: "r",  name: "Bạo Chúa Khủng Long Máy",     arch: "neo_biped",  count: 6, scale: 1.14, heavy: true, headBehind: false, headX: -15, headY: -85, headH: 43, headAx: 0.72, headAy: 0.66, shX: 6, shY: -34, fArmW: 58, fAx: 0.82, fAy: 0.28, bAx: 0.70, bAy: 0.16, hipX: 4, legAx: 0.62, tailKind: "tail", tailX: 12, tailY: -4, tailW: 64, tailAx: 0.08, tailAy: 0.50 },
+    { num: 56, lid: "s",  name: "Kiếm Sĩ Bọ Ngựa Ánh Sao",     arch: "neo_biped",  count: 6, scale: 1.10, headBehind: false, headX: -5,  headY: -86, headH: 46, headAx: 0.56, headAy: 0.82, shX: 8.5,  shY: -35, fArmH: 58, fAx: 0.62, fAy: 0.15, bAx: 0.62, bAy: 0.15, hipX: 3, legAx: 0.58, tailKind: "cape",    tailX: 7,  tailY: -36, tailW: 56, tailAx: 0.14, tailAy: 0.14 },
+    { num: 57, lid: "x",  name: "Người Khổng Lồ Đá Cổ Ngữ",    arch: "neo_biped",  count: 5, scale: 1.15, heavy: true, headBehind: true,  headX: -5,  headY: -88, headH: 46, headAx: 0.56, headAy: 0.80, shX: 7,   shY: -36, fArmH: 58, fAx: 0.70, fAy: 0.16, bAx: 0.56, bAy: 0.16, hipX: 4, legAx: 0.56 },
+    { num: 58, lid: "y",  name: "Hoàng Đế Rồng Máy Vũ Trụ",    arch: "neo_dragon", count: 6, scale: 1.18, headX: -7,  headY: -43, headH: 48, headAx: 0.62, headAy: 0.80, wingH: 86, wingByH: true, wingAx: 0.16, wingAy: 0.86, tailByH: true, tailH: 68, tailAx: 0.20, tailAy: 0.14 }
+  ];
+
+  const MONSTERS_ALL = [...MONSTERS_29, ...MONSTERS_NEW_29];
+
   const CACHE = {};
 
   function getParts(index0) {
-    const idx = ((index0 % 29) + 29) % 29;
-    const spec = MONSTERS_29[idx];
+    const total = MONSTERS_ALL.length;
+    const idx = ((index0 % total) + total) % total;
+    const spec = MONSTERS_ALL[idx];
     if (!CACHE[idx]) {
       const folder = `assets/monsters/m${String(spec.num).padStart(2, "0")}`;
       const arr = [];
@@ -132,8 +168,8 @@ window.MONSTER_RIG = (function () {
     }
 
     const arch = spec.arch;
-    const isFlyer = arch === "bat_5" || arch === "eagle_5" || arch === "phoenix_5";
-    const isHover = arch === "octopus_5";
+    const isFlyer = arch === "bat_5" || arch === "eagle_5" || arch === "phoenix_5" || arch === "neo_winged";
+    const isHover = arch === "octopus_5" || arch === "neo_hover";
 
     const shadowScale = isFlyer ? 0.78 : isHover ? 0.88 : 1.0;
     ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
@@ -153,7 +189,7 @@ window.MONSTER_RIG = (function () {
       ctx.fill();
     }
 
-    if (spec.num === 29 && hitProgress === 0) {
+    if ((spec.num === 29 || spec.num === 58) && hitProgress === 0) {
       const aura = ctx.createRadialGradient(0, -76, 12, 0, -76, 95);
       aura.addColorStop(0, "rgba(232, 121, 249, 0.45)");
       aura.addColorStop(0.6, "rgba(250, 204, 21, 0.25)");
@@ -684,6 +720,127 @@ window.MONSTER_RIG = (function () {
       ctx.restore();
     }
 
+    // ---------------- 17. THẾ HỆ QUÁI VẬT CHIẾN BINH 2 CHÂN MỚI (m30..m57: Tay liền khối cầm Vũ Khí / Càng / Đuôi / Áo Choàng / Phản Lực!) ----------------
+    else if (arch === "neo_biped") {
+      const isHeavy = !!spec.heavy;
+      const legH = isHeavy ? 56 : 54;
+      const hipY = -(legH * 0.86);
+      const torsoH = isHeavy ? 62 : 58;
+
+      // 1. Đuôi / Áo choàng cánh / Ba-lô phản lực phía sau lưng
+      if (p5) {
+        const tk = spec.tailKind || "tail";
+        if (tk === "pack") {
+          drawImgH(ctx, p5, spec.tailX || 14, hipY + (spec.tailY || -30) + bodyBob, spec.tailH || 50, spec.tailAx || 0.3, spec.tailAy || 0.55, bodyLean, false);
+        } else if (tk === "cape") {
+          drawImgW(ctx, p5, spec.tailX || 7, hipY + (spec.tailY || -38) + bodyBob, spec.tailW || 56, spec.tailAx || 0.14, spec.tailAy || 0.14, -0.05 + Math.sin(t * 6.5) * 0.12, false);
+        } else if (tk === "tail_up") {
+          drawImgH(ctx, p5, spec.tailX || 8, hipY + (spec.tailY || -4) + bodyBob, spec.tailH || 54, spec.tailAx || 0.20, spec.tailAy || 0.84, 0.10 + Math.sin(t * 6) * 0.16, false);
+        } else {
+          drawImgW(ctx, p5, spec.tailX || 9, hipY + (spec.tailY || -4) + bodyBob, spec.tailW || 54, spec.tailAx || 0.12, spec.tailAy || 0.35, 0.08 + Math.sin(t * 6) * 0.18, false);
+        }
+      }
+
+      // 2. Chân sau & Tay sau
+      drawImgH(ctx, p4, -6, hipY, legH, spec.legAx || 0.58, 0.14, isAttack ? -0.10 : 0.03, true);
+      drawImgH(ctx, p2, -7, hipY - 35 + bodyBob, 49, spec.bAx || 0.60, spec.bAy || 0.16, 0.32 + swing * 0.14 + armFwdBoost * 0.75, true);
+
+      // 3. Đầu lồng trước thân (nếu có bầu cổ tròn ở đáy)
+      if (spec.headBehind) {
+        drawImgH(ctx, p0, spec.headX, spec.headY + bodyBob, spec.headH || 46, spec.headAx || 0.58, spec.headAy || 0.80, bodyLean * 0.8 + Math.sin(t * 5.2) * 0.08, false);
+      }
+
+      // 4. Thân giáp & Chân trước
+      drawImgH(ctx, p1, 0, hipY - 23 + bodyBob, torsoH, 0.5, 0.54, bodyLean, false, false, 0, spec.clipTorsoRight || 0);
+      drawImgH(ctx, p4, spec.hipX !== undefined ? spec.hipX : 4, hipY + 1, legH, spec.legAx || 0.58, 0.14, isAttack ? 0.08 : -0.02, false);
+
+      // 5. Đầu vẽ sau thân (nếu cổ phủ lên cổ giáp)
+      if (!spec.headBehind) {
+        drawImgH(ctx, p0, spec.headX, spec.headY + bodyBob, spec.headH || 46, spec.headAx || 0.58, spec.headAy || 0.80, bodyLean * 0.8 + Math.sin(t * 5.2) * 0.08, false);
+      }
+
+      // 6. Tay vũ khí trước (Hỗ trợ cả vung chém từ trên xuống slashDown lẫn vung đấm/bắn về phía trước!)
+      const baseR = spec.fBaseRot !== undefined ? spec.fBaseRot : 0.14;
+      const atkDir = spec.slashDown ? -0.82 : 0.85;
+      const fRot = baseR - swing * 0.15 + armFwdBoost * atkDir;
+      if (spec.fArmW) {
+        drawImgW(ctx, p3, spec.shX, hipY + spec.shY + bodyBob, spec.fArmW, spec.fAx || 0.78, spec.fAy || 0.30, fRot, false);
+      } else {
+        drawImgH(ctx, p3, spec.shX, hipY + spec.shY + bodyBob, spec.fArmH || 58, spec.fAx || 0.74, spec.fAy || 0.20, fRot, false);
+      }
+    }
+
+    // ---------------- 18. THẾ HỆ QUÁI VẬT BAY VỖ CÁNH MỚI (m33 Cú Máy, m37 Ong Cơ Khí, m43 Cá Đuối, m46 Quạ Phù Thủy, m52 Điểu Sư) ----------------
+    else if (arch === "neo_winged") {
+      const flyY = -74 + Math.sin(t * 5.6) * 8 + (isCharge ? -8 : 0);
+      const flap = Math.sin(t * (isCharge ? 18 : 10.2)) * 0.38;
+      const lungeX = isAttack ? -14 : 0;
+
+      ctx.translate(lungeX, 0);
+      drawImgW(ctx, p2, -2, flyY - 7, spec.wingW || 78, spec.wingAx || 0.15, spec.wingAy || 0.84, -0.30 - flap * 0.8, true);
+      drawImgW(ctx, p4, 11, flyY + 13, spec.tailW || 54, spec.tailAx || 0.12, spec.tailAy || 0.50, Math.sin(t * 7) * 0.18, false);
+      drawImgH(ctx, p3, -3, flyY + 14, 42, 0.60, 0.15, 0.22 + breathe * 0.1, true);
+      drawImgH(ctx, p1, 0, flyY, 52, 0.5, 0.5, bodyLean, false);
+      drawImgH(ctx, p3, 6, flyY + 15, 44, 0.60, 0.15, 0.05 - breathe * 0.1 + (isAttack ? 0.42 : 0), false);
+      drawImgH(ctx, p0, spec.headX, flyY + spec.headY, spec.headH || 45, spec.headAx || 0.60, spec.headAy || 0.78, Math.sin(t * 6) * 0.10, false);
+      drawImgW(ctx, p2, 2, flyY - 5, (spec.wingW || 78) + 6, spec.wingAx || 0.15, spec.wingAy || 0.84, -0.06 + flap, false);
+    }
+
+    // ---------------- 19. THẾ HỆ RỒNG 6 KHỚP MỚI (m44 Rồng Băng Pha Lê & m58 Hoàng Đế Rồng Máy Vũ Trụ) ----------------
+    else if (arch === "neo_dragon") {
+      const hipY = -46;
+      const flap = Math.sin(t * (isCharge ? 15 : 8.4)) * 0.28;
+
+      if (spec.wingByH) {
+        drawImgH(ctx, p2, 1, hipY - 34 + bodyBob, (spec.wingH || 86) - 6, spec.wingAx || 0.16, spec.wingAy || 0.86, -0.28 - flap * 0.7, true);
+        drawImgH(ctx, p2, 4, hipY - 31 + bodyBob, spec.wingH || 86, spec.wingAx || 0.16, spec.wingAy || 0.86, -0.05 + flap, false);
+      } else {
+        drawImgW(ctx, p2, 1, hipY - 35 + bodyBob, (spec.wingW || 82) - 6, spec.wingAx || 0.14, spec.wingAy || 0.84, -0.28 - flap * 0.7, true);
+        drawImgW(ctx, p2, 4, hipY - 32 + bodyBob, spec.wingW || 82, spec.wingAx || 0.14, spec.wingAy || 0.84, -0.05 + flap, false);
+      }
+
+      if (spec.tailByH) {
+        drawImgH(ctx, p5, 8, hipY - 6 + bodyBob, spec.tailH || 68, spec.tailAx || 0.20, spec.tailAy || 0.14, -0.15 + Math.sin(t * 5.8) * 0.15, false);
+      } else {
+        drawImgW(ctx, p5, 7, hipY - 4 + bodyBob, spec.tailW || 64, spec.tailAx || 0.12, spec.tailAy || 0.32, 0.08 + Math.sin(t * 6) * 0.16, false);
+      }
+
+      drawImgH(ctx, p4, -6, hipY, 54, 0.58, 0.16, 0.04, true);
+      drawImgH(ctx, p3, -7, hipY - 34 + bodyBob, 46, 0.58, 0.16, 0.34 + swing * 0.16 + armFwdBoost * 0.8, true);
+      drawImgH(ctx, p1, 0, hipY - 24 + bodyBob, 58, 0.5, 0.54, bodyLean, false);
+      drawImgH(ctx, p4, 5, hipY + 1, 55, 0.58, 0.16, -0.02, false);
+      drawImgH(ctx, p0, spec.headX, hipY + spec.headY + bodyBob, spec.headH || 47, spec.headAx || 0.64, spec.headAy || 0.80, bodyLean + Math.sin(t * 5.8) * 0.10, false);
+      drawImgH(ctx, p3, 5, hipY - 35 + bodyBob, 48, 0.58, 0.16, 0.18 - swing * 0.20 + armFwdBoost, false);
+    }
+
+    // ---------------- 20. THẾ HỆ QUÁI LƠ LỬNG PHÉP THUẬT / NGÂN HÀ (m38 Thần Đèn Vũ Trụ & m40 Sứa Điện Ngân Hà) ----------------
+    else if (arch === "neo_hover") {
+      const hoverY = -62 + Math.sin(t * 4.8) * 6 + (isCharge ? -6 : 0);
+      drawImgH(ctx, p4, 0, hoverY + 20, spec.baseH || 56, 0.5, 0.14, Math.sin(t * 6) * 0.09, false);
+      drawImgH(ctx, p2, -8, hoverY - 14, 46, spec.bAx || 0.58, spec.bAy || 0.15, 0.28 + swing * 0.16 + armFwdBoost * 0.7, true);
+      drawImgH(ctx, p1, 0, hoverY - 2, 52, 0.5, 0.52, bodyLean, false);
+      drawImgH(ctx, p0, spec.headX, hoverY + spec.headY, spec.headH || 45, spec.headAx || 0.54, spec.headAy || 0.84, Math.sin(t * 4.5) * 0.08, false);
+      const baseR = spec.fBaseRot !== undefined ? spec.fBaseRot : 0.12;
+      const atkDir = spec.slashDown ? -0.75 : 0.75;
+      const fRot = baseR - swing * 0.14 + armFwdBoost * atkDir;
+      if (spec.fArmW) {
+        drawImgW(ctx, p3, spec.shX, hoverY + spec.shY, spec.fArmW, spec.fAx || 0.80, spec.fAy || 0.32, fRot, false);
+      } else {
+        drawImgH(ctx, p3, spec.shX, hoverY + spec.shY, spec.fArmH || 58, spec.fAx || 0.76, spec.fAy || 0.42, fRot, false);
+      }
+    }
+
+    // ---------------- 21. MÃNG XÀ VƯƠNG CUỘN ĐUÔI (m54) ----------------
+    else if (arch === "neo_cobra") {
+      const hipY = -38;
+      const sway = Math.sin(t * 5.2) * 1.8;
+      drawImgH(ctx, p2, -7 + sway, hipY - 34 + bodyBob, 48, spec.bAx || 0.62, spec.bAy || 0.16, 0.30 + swing * 0.15 + armFwdBoost * 0.7, true);
+      drawImgH(ctx, p1, sway, hipY - 22 + bodyBob, 56, 0.5, 0.54, bodyLean, false);
+      drawImgH(ctx, p4, 3, 2, 55, 0.45, 0.96, Math.sin(t * 4.5) * 0.03, false);
+      drawImgH(ctx, p0, spec.headX + sway, spec.headY + bodyBob, spec.headH || 46, spec.headAx || 0.54, spec.headAy || 0.82, Math.sin(t * 5.5) * 0.09, false);
+      drawImgH(ctx, p3, spec.shX + sway, hipY + spec.shY + bodyBob, spec.fArmH || 64, spec.fAx || 0.78, spec.fAy || 0.20, 0.14 - swing * 0.16 + armFwdBoost * 0.8, false);
+    }
+
     if (isHurt && hitProgress === 0) {
       ctx.fillStyle = "rgba(254, 240, 138, 0.55)";
       ctx.beginPath();
@@ -710,10 +867,21 @@ window.MONSTER_RIG = (function () {
     return idx >= 0 ? idx : 0;
   }
 
+  function getMonsterIndicesByLetterId(letterId) {
+    const out = [];
+    MONSTERS_ALL.forEach((m, idx) => {
+      if (m.lid === letterId) out.push(idx);
+    });
+    return out.length > 0 ? out : [0];
+  }
+
   return {
     MONSTERS_29,
+    MONSTERS_NEW_29,
+    MONSTERS_ALL,
     getMonsterIdxByLetterId,
-    getMonsterName: (idx) => MONSTERS_29[((idx % 29) + 29) % 29].name,
+    getMonsterIndicesByLetterId,
+    getMonsterName: (idx) => MONSTERS_ALL[((idx % MONSTERS_ALL.length) + MONSTERS_ALL.length) % MONSTERS_ALL.length].name,
     drawMonster
   };
 })();

@@ -377,37 +377,60 @@
   }
 
   // ================= BẮT ĐẦU HÀNH TRÌNH CHẠY 2D + NGƯNG ĐỌNG THỜI GIAN =================
+  // Hàm xáo trộn ngẫu nhiên chuẩn Fisher-Yates giúp mỗi lần chơi là một lộ trình chữ cái & quái thú mới mẻ!
+  function shuffleList(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
   function startHeroAdventure(heroId, specificLetterId = null, isReview = false) {
     clearAutoTimer();
     state.selectedHero = heroId;
     saveState();
     const hp = getHeroProg(heroId);
 
-    let queue = [...DATA.PEDAGOGICAL_29_ORDER];
+    let queue = [];
     let startIdx = 0;
 
     if (isReview) {
       const pool = [];
-      hp.reviewNeeded.forEach((id) => {
+      shuffleList(hp.reviewNeeded).forEach((id) => {
         if (!pool.includes(id)) pool.push(id);
       });
-      [...hp.completed]
-        .sort(() => Math.random() - 0.5)
-        .forEach((id) => {
-          if (!pool.includes(id)) pool.push(id);
-        });
-      if (pool.length < 4) {
-        ["o", "oo", "ow", "a", "b", "d", "dd"].forEach((id) => {
-          if (pool.length < 6 && !pool.includes(id)) pool.push(id);
+      shuffleList(hp.completed).forEach((id) => {
+        if (!pool.includes(id)) pool.push(id);
+      });
+      if (pool.length < 6) {
+        shuffleList(DATA.PEDAGOGICAL_29_ORDER).forEach((id) => {
+          if (pool.length < 8 && !pool.includes(id)) pool.push(id);
         });
       }
       queue = pool.slice(0, 8);
       startIdx = 0;
     } else if (specificLetterId) {
-      startIdx = Math.max(0, queue.indexOf(specificLetterId));
+      // Bắt đầu ngay tại chữ được chọn, sau đó nối tiếp ngẫu nhiên toàn bộ các chữ chưa học (và các chữ còn lại)!
+      const unlearnedOthers = shuffleList(
+        DATA.PEDAGOGICAL_29_ORDER.filter((id) => id !== specificLetterId && !hp.completed.includes(id))
+      );
+      const learnedOthers = shuffleList(
+        DATA.PEDAGOGICAL_29_ORDER.filter((id) => id !== specificLetterId && hp.completed.includes(id))
+      );
+      queue = [specificLetterId, ...unlearnedOthers, ...learnedOthers];
+      startIdx = 0;
     } else {
-      const firstUnlearned = queue.findIndex((id) => !hp.completed.includes(id));
-      startIdx = firstUnlearned >= 0 ? firstUnlearned : 0;
+      // Lộ trình học NGẪU NHIÊN 100% các chữ chưa chinh phục để bé 4 tuổi chơi lại nhiều lần luôn hào hứng!
+      const unlearned = shuffleList(DATA.PEDAGOGICAL_29_ORDER.filter((id) => !hp.completed.includes(id)));
+      if (unlearned.length > 0) {
+        queue = unlearned;
+      } else {
+        // Nếu đã hoàn thành đủ 29/29 mà bé bấm chơi tiếp -> xáo trộn mới toàn bộ 29 chữ!
+        queue = shuffleList(DATA.PEDAGOGICAL_29_ORDER);
+      }
+      startIdx = 0;
     }
 
     session = {
@@ -416,6 +439,7 @@
       queue,
       letterIdx: startIdx,
       encounterType: "monster",
+      currentBoss: null,
       step: "game",
       subStep: isReview && heroId !== "draco" ? "catch" : "build",
       maxUnlockedStepIdx: 0
@@ -463,6 +487,8 @@
     const globalIdx = DATA.PEDAGOGICAL_29_ORDER.indexOf(letter.id);
 
     // Với Chiến Binh Rồng Sấm (draco): MỖI CHỮ CÁI đều là 1 trận diệt Quái Vật để rơi ra 1 món trang bị lắp thẳng lên người!
+    // Với các Siêu Nhân khác: tính nhịp Rương Trang Bị / Chướng Ngại theo số chữ đã chinh phục thực tế để thứ tự chữ ngẫu nhiên vẫn mượt!
+    const progressSlot = hp.completed.length < 29 ? hp.completed.length : session.letterIdx;
     const encType =
       session.heroId === "draco"
         ? "monster"
@@ -470,16 +496,26 @@
         ? session.letterIdx % 3 === 1
           ? "obstacle"
           : "monster"
-        : RENDERER.getEncounterType(globalIdx >= 0 ? globalIdx : session.letterIdx);
+        : RENDERER.getEncounterType(progressSlot);
 
     session.encounterType = encType;
     session.step = "game";
     session.subStep = session.isReview && session.heroId !== "draco" ? "catch" : "build";
     session.maxUnlockedStepIdx = 0;
 
-    const bossDlg = window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id] ? window.BOSS_DIALOGUES[letter.id] : null;
+    // Chọn NGẪU NHIÊN Quái Vật (kèm Background, Lời Thoại & Chưởng Lực đồng bộ) cho màn chữ cái hiện tại!
+    const bossDlg =
+      window.pickRandomBossVariant
+        ? window.pickRandomBossVariant(letter.id)
+        : window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id]
+        ? window.BOSS_DIALOGUES[letter.id]
+        : null;
+    session.currentBoss = bossDlg;
+
     const monsterIdx =
-      window.MONSTER_RIG && window.MONSTER_RIG.getMonsterIdxByLetterId
+      bossDlg && typeof bossDlg.monsterIdx === "number"
+        ? bossDlg.monsterIdx
+        : window.MONSTER_RIG && window.MONSTER_RIG.getMonsterIdxByLetterId
         ? window.MONSTER_RIG.getMonsterIdxByLetterId(letter.id)
         : globalIdx >= 0
         ? globalIdx
@@ -498,14 +534,19 @@
       if (r.id !== letter.id && !critDistractors.includes(r.lower)) critDistractors.push(r.lower);
     }
 
-    // Nạp sẵn file âm thanh của màn hiện tại vào RAM để iPad phát tức thì 0ms trễ!
+    // Nạp sẵn file âm thanh của màn hiện tại (cả biến thể gốc & biến thể mới) vào RAM để iPad phát tức thì 0ms trễ!
     if (AUDIO.prefetchRawAudio) {
       [
         `audio/${letter.id}_intro.mp3`,
+        `audio/${letter.id}_intro_v2.mp3`,
         `audio/${letter.id}_find.mp3`,
+        `audio/${letter.id}_find_v2.mp3`,
         `audio/${letter.id}_trace.mp3`,
+        `audio/${letter.id}_trace_v2.mp3`,
         `audio/${letter.id}_speak.mp3`,
+        `audio/${letter.id}_speak_v2.mp3`,
         `audio/defend_${letter.id}.mp3`,
+        `audio/defend_${letter.id}_v2.mp3`,
         bossDlg && bossDlg.introClip ? `audio/${bossDlg.introClip}.mp3` : "",
         bossDlg && bossDlg.readyClip ? `audio/${bossDlg.readyClip}.mp3` : "",
         bossDlg && bossDlg.critClip ? `audio/${bossDlg.critClip}.mp3` : ""
@@ -545,7 +586,8 @@
         if (AUDIO.playDefendPrompt) AUDIO.playDefendPrompt(letter.id);
       },
       onDefendBlockSuccess: () => {
-        AUDIO.playClip("defend_block_ok", null, false);
+        if (AUDIO.playRandomDefendOk) AUDIO.playRandomDefendOk();
+        else AUDIO.playClip("defend_block_ok", null, false);
       },
       onCombatDefeat: () => {
         // Bé chọn sai chữ khi đỡ chưởng (hoặc hết 5s) -> Nhân vật bị hạ, nhắc bé và quay lại học chữ cái của màn này từ đầu!
@@ -561,13 +603,19 @@
           openTimeFreezeLessonWindow();
         };
         scheduleAutoAdvance(reopenNow, 22000);
-        AUDIO.playClip(
-          "defend_fail",
-          () => {
+        if (AUDIO.playRandomDefendFail) {
+          AUDIO.playRandomDefendFail(() => {
             scheduleAutoAdvance(reopenNow, 380);
-          },
-          false
-        );
+          });
+        } else {
+          AUDIO.playClip(
+            "defend_fail",
+            () => {
+              scheduleAutoAdvance(reopenNow, 380);
+            },
+            false
+          );
+        }
       },
       onGrabBonusStar: () => {
         state.stars += 1;
@@ -627,7 +675,7 @@
       badge.style.borderColor = "#FB923C";
       sitClip = `sit_obs_${globalIdx % 3}`;
     } else {
-      const bossDlg = window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id] ? window.BOSS_DIALOGUES[letter.id] : null;
+      const bossDlg = session.currentBoss || (window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id] ? window.BOSS_DIALOGUES[letter.id] : null);
       const vName = bossDlg ? bossDlg.monsterName : RENDERER.VILLAIN_NAMES[globalIdx % RENDERER.VILLAIN_NAMES.length];
       if (session.heroId === "draco" && window.DRACO_RIG) {
         const hp = getHeroProg("draco");
@@ -641,11 +689,11 @@
         badge.style.background = "#EFF6FF";
         badge.style.borderColor = "#60A5FA";
       }
-      sitClip = `sit_monster_${globalIdx % 6}`;
+      sitClip = `sit_monster_${Math.floor(Math.random() * 12)}`;
     }
 
     // Với Quái Vật đã nói lời thách đấu hùng hồn trước đó -> vào thẳng giọng cô giáo đọc hướng dẫn chữ cái ngay!
-    if (session.encounterType === "monster" && window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id]) {
+    if (session.encounterType === "monster" && (session.currentBoss || (window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id]))) {
       renderLessonStep(false);
     } else {
       renderLessonStep(true);
@@ -705,7 +753,11 @@
     const hp = getHeroProg(session.heroId);
     const oldTier = RENDERER.getTierFromCount(hp.completed.length);
     const globalIdx = Math.max(0, DATA.PEDAGOGICAL_29_ORDER.indexOf(letter.id));
-    const quoteText = buildBattleQuoteText(session.heroId, letter, session.encounterType, globalIdx);
+    const activeMonsterIdx =
+      session.currentBoss && typeof session.currentBoss.monsterIdx === "number"
+        ? session.currentBoss.monsterIdx
+        : globalIdx;
+    const quoteText = buildBattleQuoteText(session.heroId, letter, session.encounterType, activeMonsterIdx);
 
     const goNextStage = () => {
       if (!document.getElementById("screen-play").classList.contains("active")) return;
@@ -725,7 +777,7 @@
       // CHỈ cộng tiến độ & rơi trang bị KHI ĐÁNH HẠ XONG QUÁI VẬT (để nếu trúng bạo kích thua trận thì bé học lại màn này chuẩn xác!)
       const previewCountAfterWin = hp.completed.includes(letter.id) ? hp.completed.length : hp.completed.length + 1;
       const previewTierAfterWin = RENDERER.getTierFromCount(previewCountAfterWin);
-      const bossDlg = window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id] ? window.BOSS_DIALOGUES[letter.id] : null;
+      const bossDlg = session.currentBoss || (window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letter.id] ? window.BOSS_DIALOGUES[letter.id] : null);
 
       RUNNER.resolveEncounter(
         previewTierAfterWin,
@@ -1071,13 +1123,19 @@
               renderLessonStep(false);
             };
             scheduleAutoAdvance(goRebuild, 20000);
-            AUDIO.playClip(
-              "catch_retry",
-              () => {
+            if (AUDIO.playRandomRetry) {
+              AUDIO.playRandomRetry("catch_retry", () => {
                 scheduleAutoAdvance(goRebuild, 380);
-              },
-              false
-            );
+              });
+            } else {
+              AUDIO.playClip(
+                "catch_retry",
+                () => {
+                  scheduleAutoAdvance(goRebuild, 380);
+                },
+                false
+              );
+            }
             return;
           }
 
@@ -1296,7 +1354,8 @@
       statusPill.className = "write-status-pill fail";
       statusPill.innerHTML = msgHtml;
       AUDIO.sfxGentleNudge();
-      AUDIO.playClip("trace_retry", null, false);
+      if (AUDIO.playRandomRetry) AUDIO.playRandomRetry("trace_retry");
+      else AUDIO.playClip("trace_retry", null, false);
       setTimeout(() => {
         userPts = [];
         inkEl.setAttribute("points", "");
@@ -1402,7 +1461,10 @@
           if (session.step === "trace") advanceLessonStep();
         };
         scheduleAutoAdvance(goSpeak, 22000);
-        AUDIO.playLetterIntro(letter.id, () => {
+        const playWriteDone = AUDIO.playRandomTracePraise
+          ? (cb) => AUDIO.playRandomTracePraise(cb)
+          : (cb) => AUDIO.playLetterIntro(letter.id, cb);
+        playWriteDone(() => {
           if (session.step === "trace") {
             scheduleAutoAdvance(goSpeak, 420);
           }
@@ -1577,7 +1639,10 @@
           if (session.step === "trace") advanceLessonStep();
         };
         scheduleAutoAdvance(goSpeakStd, 22000);
-        AUDIO.playLetterIntro(letter.id, () => {
+        const playTraceDone = AUDIO.playRandomTracePraise
+          ? (cb) => AUDIO.playRandomTracePraise(cb)
+          : (cb) => AUDIO.playLetterIntro(letter.id, cb);
+        playTraceDone(() => {
           if (session.step === "trace") {
             scheduleAutoAdvance(goSpeakStd, 420);
           }
@@ -1738,7 +1803,8 @@
           if (url) {
             childVoiceUrl = url;
             replayChildBtn.style.display = "inline-flex";
-            AUDIO.playClip("sys_praise_voice", () => {
+            const praiseFn = AUDIO.playRandomVoicePraise || ((cb) => AUDIO.playClip("sys_praise_voice", cb, false));
+            praiseFn(() => {
               AUDIO.playUrl(
                 childVoiceUrl,
                 "",
@@ -1749,13 +1815,10 @@
               );
             });
           } else {
-            AUDIO.playClip(
-              "sys_praise_voice",
-              () => {
-                if (session.step === "speak") scheduleAutoAdvance(finishSpeakNow, 450);
-              },
-              false
-            );
+            const praiseFn = AUDIO.playRandomVoicePraise || ((cb) => AUDIO.playClip("sys_praise_voice", cb, false));
+            praiseFn(() => {
+              if (session.step === "speak") scheduleAutoAdvance(finishSpeakNow, 450);
+            });
           }
         },
         onMismatch: ({ transcript }) => {
@@ -1776,13 +1839,19 @@
           };
           scheduleAutoAdvance(restartSpeak, 22000);
           AUDIO.sfxGentleNudge();
-          AUDIO.playClip(
-            "speak_retry",
-            () => {
+          if (AUDIO.playRandomRetry) {
+            AUDIO.playRandomRetry("speak_retry", () => {
               scheduleAutoAdvance(restartSpeak, 380);
-            },
-            false
-          );
+            });
+          } else {
+            AUDIO.playClip(
+              "speak_retry",
+              () => {
+                scheduleAutoAdvance(restartSpeak, 380);
+              },
+              false
+            );
+          }
         },
         onError: () => {
           micBtn.classList.remove("listening");

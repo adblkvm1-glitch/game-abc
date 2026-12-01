@@ -17,17 +17,25 @@ window.RUNNER_ENGINE = (function () {
   const CELEBRATE_DURATION = 5.8;   // Kéo dài thời gian ăn mừng & chữ cái nổ để bé ghi nhớ lâu!
   const ATTACK_STYLES = ["slash", "gun", "energy", "shield"];
 
-  // Tự động nạp lười 29 ảnh bối cảnh phù hợp từng Quái Vật (assets/backgrounds/bg_01.jpg .. bg_29.jpg)
+  // Tự động nạp lười trọn bộ 58 ảnh bối cảnh phù hợp từng Quái Vật (assets/backgrounds/bg_01.jpg .. bg_58.jpg)
   const BG_CACHE = {};
-  function getStageBg(variantIdx) {
-    const num = ((variantIdx % 29) + 29) % 29 + 1;
+  function loadBgByNum(num) {
     if (!BG_CACHE[num]) {
       const im = new Image();
       im.src = `assets/backgrounds/bg_${String(num).padStart(2, "0")}.jpg`;
       BG_CACHE[num] = im;
     }
-    const img = BG_CACHE[num];
-    return img && img.complete && img.naturalWidth > 0 ? img : null;
+    return BG_CACHE[num];
+  }
+  function getStageBg(variantIdx) {
+    const total = window.MONSTER_RIG && window.MONSTER_RIG.MONSTERS_ALL ? window.MONSTER_RIG.MONSTERS_ALL.length : 58;
+    const num = ((variantIdx % total) + total) % total + 1;
+    const img = loadBgByNum(num);
+    if (img && img.complete && img.naturalWidth > 0) return img;
+    // Dự phòng tức thì sang bối cảnh gốc cùng màn trong tích tắc đầu đang tải ảnh mới
+    const fallbackNum = ((num - 1) % 29) + 1;
+    const fb = loadBgByNum(fallbackNum);
+    return fb && fb.complete && fb.naturalWidth > 0 ? fb : null;
   }
 
   let canvas = null;
@@ -143,8 +151,9 @@ window.RUNNER_ENGINE = (function () {
       // Riêng Chiến Binh Rồng Sấm: Quái vật có ngẫu nhiên từ 10 đến 15 máu!
       return 10 + Math.floor(Math.random() * 6);
     }
-    if (variantIdx >= 20) return 6;
-    if (variantIdx >= 10) return 5;
+    const stageRank = ((variantIdx % 29) + 29) % 29;
+    if (stageRank >= 20) return 6;
+    if (stageRank >= 10) return 5;
     return 4;
   }
 
@@ -1236,7 +1245,7 @@ window.RUNNER_ENGINE = (function () {
     ctx.restore();
   }
 
-  // Vẽ Chưởng Lực Bạo Kích Khổng Lồ đặc trưng theo từng loài Quái Vật bay từ từ trong 5 giây!
+  // Vẽ Chưởng Lực Bạo Kích Khổng Lồ đặc trưng theo từng loài Quái Vật (58 quái vật × 16 kiểu đồ họa 60fps riêng biệt!)
   function drawBossCritProjectile(ctx, style, color, skillName, fromX, fromY, toX, toY, prog, animTime) {
     const p = Math.max(0, Math.min(1, prog));
     const cx = fromX + (toX - fromX) * p;
@@ -1246,74 +1255,356 @@ window.RUNNER_ENGINE = (function () {
     ctx.save();
 
     // Đuôi sao chổi năng lượng kéo dài phía sau chưởng lực
-    const tailLen = Math.min(150, Math.abs(cx - fromX));
+    const tailLen = Math.min(165, Math.abs(cx - fromX));
     const tailGrad = ctx.createLinearGradient(cx, cy, cx + tailLen, cy);
     tailGrad.addColorStop(0, color);
+    tailGrad.addColorStop(0.55, color + "66");
     tailGrad.addColorStop(1, "rgba(255,255,255,0)");
     ctx.strokeStyle = tailGrad;
-    ctx.lineWidth = 34;
+    ctx.lineWidth = style === "sonic_rings" || style === "sonic" ? 24 : 34;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + tailLen, cy);
     ctx.stroke();
 
+    // Hạt năng lượng bay lấp lánh dọc theo đuôi chưởng lực
+    for (let k = 0; k < 5; k++) {
+      const kt = ((animTime * 3.2 + k * 0.2) % 1);
+      const px = cx + kt * tailLen * 0.88;
+      const py = cy + Math.sin(animTime * 14 + k * 2.1) * 16 * (1 - kt * 0.5);
+      ctx.fillStyle = k % 2 === 0 ? "#FEF08A" : color;
+      ctx.globalAlpha = 0.85 * (1 - kt);
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5 - kt * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
     // Vầng hào quang ngoài rực cháy
-    const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, r * 1.65);
+    const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, r * 1.7);
     glow.addColorStop(0, "#FFFFFF");
     glow.addColorStop(0.35, "#FEF08A");
     glow.addColorStop(0.7, color);
     glow.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(cx, cy, r * 1.65, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r * 1.7, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.save();
     ctx.translate(cx, cy);
 
-    if (style === "slash") {
-      // Lưỡi trăng lưỡi liềm khổng lồ chém gió!
-      ctx.rotate(Math.sin(animTime * 12) * 0.12);
-      ctx.fillStyle = color;
-      ctx.strokeStyle = "#FEF08A";
-      ctx.lineWidth = 4;
+    if (style === "slash" || style === "katana_wave") {
+      // Kiếm khí trăng khuyết kép sắc lẹm chém gió!
+      ctx.rotate(Math.sin(animTime * 12) * 0.10);
+      [1.28, 0.92].forEach((sc, idx) => {
+        ctx.save();
+        ctx.translate(idx * 10, 0);
+        ctx.fillStyle = idx === 0 ? color : "#FFFFFF";
+        ctx.strokeStyle = "#FEF08A";
+        ctx.lineWidth = idx === 0 ? 4 : 2.5;
+        ctx.beginPath();
+        ctx.arc(8, 0, r * sc, Math.PI * 0.56, Math.PI * 1.44, false);
+        ctx.quadraticCurveTo(-12, 0, 8 + Math.cos(Math.PI * 0.56) * r * sc, Math.sin(Math.PI * 0.56) * r * sc);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+    } else if (style === "crescent_sand") {
+      // Lưỡi liềm vàng Anubis xoay tròn giữa cơn bão cát sa mạc!
+      ctx.rotate(-animTime * 9.5);
+      for (let i = 0; i < 3; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI * 2) / 3);
+        ctx.fillStyle = i === 0 ? "#FACC15" : color;
+        ctx.strokeStyle = "#78350F";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(4, 0, r * 1.05, Math.PI * 0.65, Math.PI * 1.55, false);
+        ctx.quadraticCurveTo(-6, -4, 4 + Math.cos(Math.PI * 0.65) * r * 1.05, Math.sin(Math.PI * 0.65) * r * 1.05);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = "#FEF08A";
       ctx.beginPath();
-      ctx.arc(8, 0, r * 1.25, Math.PI * 0.58, Math.PI * 1.42, false);
-      ctx.quadraticCurveTo(-8, 0, 8 + Math.cos(Math.PI * 0.58) * r * 1.25, Math.sin(Math.PI * 0.58) * r * 1.25);
+      ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
     } else if (style === "lance") {
-      // Mũi khoan năng lượng xoay xoắn ốc!
+      // Mũi khoan cơ khí xoắn ốc xuyên phá kèm vòng xung kích!
+      const wobble = Math.sin(animTime * 28) * 2;
+      ctx.translate(0, wobble);
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(r * 0.45, 0, 8, r * 0.85, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
       ctx.fillStyle = color;
       ctx.strokeStyle = "#FEF08A";
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(-r * 1.45, 0);
+      ctx.moveTo(-r * 1.5, 0);
       ctx.lineTo(r * 0.9, -r * 0.72);
-      ctx.lineTo(r * 0.6, 0);
+      ctx.lineTo(r * 0.58, 0);
       ctx.lineTo(r * 0.9, r * 0.72);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+
+      // Rãnh xoắn mũi khoan
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 3;
+      for (let s = -2; s <= 1; s++) {
+        const sx = s * 14 - ((animTime * 90) % 14);
+        if (sx > -r * 1.1 && sx < r * 0.6) {
+          ctx.beginPath();
+          ctx.moveTo(sx, -12);
+          ctx.lineTo(sx + 8, 12);
+          ctx.stroke();
+        }
+      }
+    } else if (style === "thunder" || style === "thunder_spear") {
+      // Mũi thương sấm sét / Cầu lôi điện phóng tia hồ quang zíc-zắc!
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 3.5;
+      if (style === "thunder_spear") {
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.55, 0);
+        ctx.lineTo(-r * 0.2, -r * 0.48);
+        ctx.lineTo(-r * 0.35, -r * 0.16);
+        ctx.lineTo(r * 1.1, -r * 0.26);
+        ctx.lineTo(r * 0.55, 0);
+        ctx.lineTo(r * 1.1, r * 0.26);
+        ctx.lineTo(-r * 0.35, r * 0.16);
+        ctx.lineTo(-r * 0.2, r * 0.48);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Tia sét zíc-zắc phóng quanh lõi
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 3.2;
+      for (let i = 0; i < 5; i++) {
+        const a = animTime * 11 + i * 1.26;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 10, Math.sin(a) * 10);
+        ctx.lineTo(Math.cos(a + 0.22) * (r * 0.72), Math.sin(a + 0.22) * (r * 0.72));
+        ctx.lineTo(Math.cos(a - 0.12) * (r * 1.22), Math.sin(a - 0.12) * (r * 1.22));
+        ctx.stroke();
+      }
+    } else if (style === "ice" || style === "ice_shard") {
+      // Mũi giáo băng tuyết cực quang + Bông tuyết 6 cánh xoay quanh!
+      if (style === "ice_shard") {
+        ctx.fillStyle = "#E0F2FE";
+        ctx.strokeStyle = "#0284C7";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.5, 0);
+        ctx.lineTo(-r * 0.15, -r * 0.62);
+        ctx.lineTo(r * 0.95, 0);
+        ctx.lineTo(-r * 0.15, r * 0.62);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.save();
+      ctx.rotate(animTime * 4.5);
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -r * 0.96);
+        ctx.moveTo(-7, -r * 0.62);
+        ctx.lineTo(0, -r * 0.78);
+        ctx.lineTo(7, -r * 0.62);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    } else if (style === "crystal_prism") {
+      // Cụm tinh thể pha lê đa diện xoay lấp lánh!
+      ctx.rotate(-animTime * 5.2);
+      for (let i = 0; i < 4; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 2 + 0.3);
+        ctx.fillStyle = i % 2 === 0 ? color : "#38BDF8";
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.15);
+        ctx.lineTo(r * 0.36, -r * 0.2);
+        ctx.lineTo(0, r * 0.25);
+        ctx.lineTo(-r * 0.36, -r * 0.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (style === "gear_saw") {
+      // Bánh răng đồng hồ vàng xoay tít như lưỡi cưa cơ khí!
+      ctx.rotate(-animTime * 10);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#78350F";
+      ctx.lineWidth = 3.5;
+      const teeth = 10;
+      ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const rad = i % 2 === 0 ? r * 1.08 : r * 0.78;
+        const a = (i * Math.PI) / teeth;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FEF08A";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (style === "wave" || style === "water_vortex") {
+      // Xoáy nước thủy lôi đại dương sủi bọt trắng xóa!
+      ctx.rotate(-animTime * 8.5);
+      for (let i = 0; i < 4; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 2);
+        ctx.strokeStyle = i % 2 === 0 ? "#E0F2FE" : color;
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(6, 0, r * 0.85, 0.2, Math.PI * 1.15);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = "#38BDF8";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (style === "fire" || style === "solar_orb") {
+      // Quả cầu mặt trời / Hỏa cầu rực cháy với 8 lưỡi lửa bập bùng!
+      ctx.rotate(-animTime * 6);
+      for (let i = 0; i < 8; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 4);
+        const fl = r * (1.05 + Math.sin(animTime * 20 + i) * 0.18);
+        ctx.fillStyle = i % 2 === 0 ? "#EA580C" : "#FACC15";
+        ctx.beginPath();
+        ctx.moveTo(-10, -r * 0.4);
+        ctx.quadraticCurveTo(0, -fl * 1.2, 10, -r * 0.4);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FEF9C3";
+      ctx.beginPath();
+      ctx.arc(-4, -3, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (style === "meteor" || style === "magma_fist") {
+      // Thiên thạch dung nham / Cú đấm tên lửa nứt mạch lửa đỏ rực!
+      ctx.rotate(style === "meteor" ? -animTime * 4.5 : Math.sin(animTime * 16) * 0.08);
+      ctx.fillStyle = "#44403C";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      const pts = 8;
+      for (let i = 0; i < pts; i++) {
+        const a = (i / pts) * Math.PI * 2;
+        const rad = r * (i % 2 === 0 ? 0.98 : 0.82);
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Mạch dung nham phát sáng
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.55, -8);
+      ctx.lineTo(0, 4);
+      ctx.lineTo(r * 0.48, -12);
+      ctx.moveTo(0, 4);
+      ctx.lineTo(-6, r * 0.52);
+      ctx.stroke();
+    } else if (style === "shadow_claw") {
+      // Ba vệt móng vuốt tia chớp tím xé toạc không gian!
+      [-18, 0, 18].forEach((dy, idx) => {
+        ctx.fillStyle = idx === 1 ? "#FEF08A" : color;
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.35 + Math.abs(dy) * 0.4, dy);
+        ctx.quadraticCurveTo(0, dy - 10, r * 0.95, dy - 3);
+        ctx.quadraticCurveTo(0, dy + 4, -r * 1.35 + Math.abs(dy) * 0.4, dy);
+        ctx.fill();
+        ctx.stroke();
+      });
+    } else if (style === "sonic" || style === "sonic_rings") {
+      // Vòng sóng siêu âm cộng hưởng lan tỏa phía trước!
+      for (let i = 0; i < 3; i++) {
+        const offX = -i * 18;
+        const ry = r * (1.08 - i * 0.22) * (1 + Math.sin(animTime * 16 + i) * 0.08);
+        ctx.strokeStyle = i === 0 ? "#FEF08A" : color;
+        ctx.lineWidth = 5 - i;
+        ctx.beginPath();
+        ctx.ellipse(offX, 0, 11, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (style === "star_nova") {
+      // Ngôi sao phép thuật 5 cánh xoay lấp lánh ngàn sao!
+      ctx.rotate(-animTime * 6.5);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r * 1.15 : r * 0.48;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
     } else {
-      // Lõi cầu xoáy / thiên thạch / băng / sấm sét / siêu tân tinh xoay tròn 60fps!
-      ctx.rotate(-animTime * 7);
+      // galaxy / vortex / plasma: Hố đen xoáy ngân hà & cầu năng lượng đa quỹ đạo!
+      ctx.rotate(-animTime * 7.5);
       ctx.strokeStyle = "#FEF08A";
       ctx.lineWidth = 4.5;
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.95, a, a + 0.75);
+        ctx.arc(0, 0, r * 0.98, a, a + 0.82);
         ctx.stroke();
       }
-      ctx.fillStyle = color;
+      ctx.fillStyle = style === "galaxy" ? "#1E1B4B" : color;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+      ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = "#FFFFFF";
       ctx.beginPath();
-      ctx.arc(-4, -4, r * 0.32, 0, Math.PI * 2);
+      ctx.arc(-4, -4, r * 0.28, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -1505,19 +1796,28 @@ window.RUNNER_ENGINE = (function () {
       );
       ctx.restore();
 
-      // Hiệu ứng tia lửa phản công từ Quái Vật (trong 0.5s phản đòn!)
+      // Hiệu ứng Chưởng lực phản công mang màu sắc đặc trưng của từng Quái Vật (trong 0.5s phản đòn!)
       if (world.phase === "combat" && world.monsterAtkTimer > 0) {
         const mProg = 1 - world.monsterAtkTimer / MONSTER_ATK_DURATION;
         const fx = monsterDrawX - 35 - (monsterDrawX - drawHeroX - 50) * mProg;
         const fy = groundY - 68;
+        const cCol = cfg.bossCritColor || "#F97316";
         ctx.save();
-        ctx.fillStyle = "#F97316";
+        ctx.strokeStyle = cCol;
+        ctx.lineWidth = 10 * (1 - mProg * 0.4);
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.arc(fx, fy, 18 * (1 - mProg * 0.35), 0, Math.PI * 2);
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(Math.min(monsterDrawX - 30, fx + 48), fy);
+        ctx.stroke();
+
+        ctx.fillStyle = cCol;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 20 * (1 - mProg * 0.3), 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#FEF08A";
         ctx.beginPath();
-        ctx.arc(fx, fy, 9, 0, Math.PI * 2);
+        ctx.arc(fx, fy, 10, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }

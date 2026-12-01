@@ -51,11 +51,10 @@ window.GAME_AUDIO = (function () {
 
   [
     "audio/sys_welcome.mp3",
+    "audio/sys_welcome_2.mp3",
+    "audio/sys_welcome_3.mp3",
     "audio/story_draco.mp3",
-    "audio/story_spider.mp3",
-    "audio/boss_intro_o.mp3",
-    "audio/o_intro.mp3",
-    "audio/o_find.mp3"
+    "audio/story_spider.mp3"
   ].forEach(prefetchRawAudio);
 
   function ensureCtx() {
@@ -565,10 +564,26 @@ window.GAME_AUDIO = (function () {
     });
   }
 
+  const lastPoolChoice = {};
+  function pickNonRepeating(poolKey, items) {
+    if (!items || items.length === 0) return "";
+    if (items.length === 1) return items[0];
+    const prev = lastPoolChoice[poolKey];
+    const candidates = prev !== undefined ? items.filter((x) => x !== prev) : items;
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    lastPoolChoice[poolKey] = chosen;
+    return chosen;
+  }
+
+  function pickGuidanceClipUrl(poolKey, baseKey) {
+    const suffix = pickNonRepeating(poolKey, ["", "_v2"]);
+    return `audio/${baseKey}${suffix}.mp3`;
+  }
+
   function playDefendPrompt(letterId, onEnded) {
     const letter = window.GAME_DATA.LETTER_MAP[letterId];
     playUrl(
-      `audio/defend_${letterId}.mp3`,
+      pickGuidanceClipUrl(`defend_${letterId}`, `defend_${letterId}`),
       letter ? `Hãy nhấn chữ ${letter.phonetic} đi Dũng!` : "Hãy nhấn đúng chữ cái đi Dũng!",
       onEnded,
       false
@@ -581,7 +596,12 @@ window.GAME_AUDIO = (function () {
       playUrl(parentVoiceCache[letterId], letter ? letter.word : "", onEnded, true);
       return;
     }
-    playUrl(`audio/${letterId}_intro.mp3`, letter ? `Chữ ${letter.phonetic}, ${letter.word}` : "", onEnded, true);
+    playUrl(
+      pickGuidanceClipUrl(`intro_${letterId}`, `${letterId}_intro`),
+      letter ? `Chữ ${letter.phonetic}, ${letter.word}` : "",
+      onEnded,
+      true
+    );
   }
 
   function playLetterShort(letterId, onEnded) {
@@ -591,17 +611,32 @@ window.GAME_AUDIO = (function () {
 
   function playLetterFind(letterId, onEnded) {
     const letter = window.GAME_DATA.LETTER_MAP[letterId];
-    playUrl(`audio/${letterId}_find.mp3`, letter ? `Dũng hãy chọn chữ ${letter.phonetic}` : "", onEnded, true);
+    playUrl(
+      pickGuidanceClipUrl(`find_${letterId}`, `${letterId}_find`),
+      letter ? `Dũng hãy chọn chữ ${letter.phonetic}` : "",
+      onEnded,
+      true
+    );
   }
 
   function playLetterSpeak(letterId, onEnded) {
     const letter = window.GAME_DATA.LETTER_MAP[letterId];
-    playUrl(`audio/${letterId}_speak.mp3`, letter ? `Dũng đọc to chữ ${letter.phonetic}` : "", onEnded, true);
+    playUrl(
+      pickGuidanceClipUrl(`speak_${letterId}`, `${letterId}_speak`),
+      letter ? `Dũng đọc to chữ ${letter.phonetic}` : "",
+      onEnded,
+      true
+    );
   }
 
   function playLetterTrace(letterId, onEnded) {
     const letter = window.GAME_DATA.LETTER_MAP[letterId];
-    playUrl(`audio/${letterId}_trace.mp3`, letter ? `Dũng viết chữ ${letter.phonetic}` : "", onEnded, true);
+    playUrl(
+      pickGuidanceClipUrl(`trace_${letterId}`, `${letterId}_trace`),
+      letter ? `Dũng viết chữ ${letter.phonetic}` : "",
+      onEnded,
+      true
+    );
   }
 
   function playLetterWrong(clickedId, onEnded) {
@@ -609,9 +644,60 @@ window.GAME_AUDIO = (function () {
     playUrl(`audio/${clickedId}_wrong.mp3`, letter ? `Tớ là chữ ${letter.phonetic}` : "", onEnded, false);
   }
 
+  const PRAISE_POOL_16 = Array.from({ length: 16 }, (_, i) => `sys_praise_${i + 1}`);
+  const VOICE_PRAISE_POOL = [
+    "sys_praise_voice",
+    "sys_praise_voice_2",
+    "sys_praise_voice_3",
+    "sys_praise_voice_4",
+    "sys_praise_voice_5",
+    "sys_praise_voice_6"
+  ];
+  const TRACE_PRAISE_POOL = [
+    "trace_praise_1",
+    "trace_praise_2",
+    "trace_praise_3",
+    "trace_praise_4",
+    "trace_praise_5",
+    "trace_praise_6"
+  ];
+  const DEFEND_OK_POOL = [
+    "defend_block_ok",
+    "defend_block_ok_2",
+    "defend_block_ok_3",
+    "defend_block_ok_4"
+  ];
+  const DEFEND_FAIL_POOL = ["defend_fail", "defend_fail_2", "defend_fail_3"];
+  const WELCOME_POOL = ["sys_welcome", "sys_welcome_2", "sys_welcome_3"];
+
   function playRandomPraise(onEnded) {
-    const idx = 1 + Math.floor(Math.random() * 4);
-    playClip(`sys_praise_${idx}`, onEnded, false);
+    playClip(pickNonRepeating("praise", PRAISE_POOL_16), onEnded, false);
+  }
+
+  function playRandomVoicePraise(onEnded) {
+    playClip(pickNonRepeating("voice_praise", VOICE_PRAISE_POOL), onEnded, false);
+  }
+
+  function playRandomTracePraise(onEnded) {
+    playClip(pickNonRepeating("trace_praise", TRACE_PRAISE_POOL), onEnded, false);
+  }
+
+  function playRandomDefendOk(onEnded) {
+    playClip(pickNonRepeating("defend_ok", DEFEND_OK_POOL), onEnded, false);
+  }
+
+  function playRandomDefendFail(onEnded) {
+    playClip(pickNonRepeating("defend_fail", DEFEND_FAIL_POOL), onEnded, false);
+  }
+
+  function playRandomRetry(kind, onEnded) {
+    const map = {
+      trace_retry: ["trace_retry", "trace_retry_2"],
+      catch_retry: ["catch_retry", "catch_retry_2"],
+      speak_retry: ["speak_retry", "speak_retry_2"]
+    };
+    const pool = map[kind] || [kind];
+    playClip(pickNonRepeating(kind, pool), onEnded, false);
   }
 
   function replayLast() {
@@ -624,13 +710,13 @@ window.GAME_AUDIO = (function () {
     if (lastActionReplay) {
       lastActionReplay();
     } else {
-      playClip("sys_welcome", null, false);
+      playClip(pickNonRepeating("welcome", WELCOME_POOL), null, false);
     }
   }
 
   function requestInitialWelcome() {
     pendingWelcomeOnFirstTouch = true;
-    playClip("sys_welcome", null, true);
+    playClip(pickNonRepeating("welcome", WELCOME_POOL), null, true);
   }
 
   loadAllParentVoices();
@@ -662,6 +748,11 @@ window.GAME_AUDIO = (function () {
     playLetterTrace,
     playLetterWrong,
     playRandomPraise,
+    playRandomVoicePraise,
+    playRandomTracePraise,
+    playRandomDefendOk,
+    playRandomDefendFail,
+    playRandomRetry,
     replayLast,
     saveParentVoice,
     removeParentVoice,
