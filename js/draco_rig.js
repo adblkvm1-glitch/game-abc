@@ -118,8 +118,8 @@ window.DRACO_RIG = (function () {
     ctx.rotate(kneeAng);
 
     if (eq >= 2) {
-      // Đã có Giáp Ống Chân + Giày: Bọc lót cơ khí + shin_armor trung tâm khớp hoàn toàn vào cổ giày!
-      drawTechUnderLimb(ctx, 0, -2, 11, 21, isBack);
+      // Đã có Giáp Ống Chân + Giày: Bọc lót cơ khí gọn bên trong + shin_armor khớp hoàn toàn vào cổ giày!
+      drawTechUnderLimb(ctx, 0, 0, 8.5, 18, isBack);
       drawPart(ctx, "shin_armor", 0, 0, 13.5, 23, 0.5, 0.10, legOpts);
     } else if (eq === 1) {
       // CHỈ MỚI MẶC GIÀY (eq === 1): Cắt (clip) phần ống chân trần ở y = 13 (nằm sâu trong ống giày),
@@ -174,21 +174,23 @@ window.DRACO_RIG = (function () {
     ctx.translate(shX, shY);
     ctx.rotate(shAng);
 
-    // 1. BẮP TAY TRÊN (Từ vai 0 -> khuỷu 16.5)
+    // 1. BẮP TAY TRÊN (Đặt tâm xoay đúng ổ khớp bả vai 0.46, 0.28 để che kín 100% hốc vai của Giáp Ngực ở mọi góc vung tay!)
+    let elbowDist = 16.5;
     if (eq >= 6) {
+      elbowDist = 15.2;
       if (eq >= 7) {
-        drawTechUnderLimb(ctx, 0, -2, 10.5, 18.5, isBack);
+        drawTechUnderLimb(ctx, 0, -1, 9.5, 16.5, isBack);
       } else {
-        drawPart(ctx, "arm_u", 0, 0, 11.5, 20, 0.50, 0.14, { dim: isBack });
+        drawPart(ctx, "arm_u", 0, -1, 11.5, 19.5, 0.50, 0.16, { dim: isBack });
       }
-      drawPart(ctx, "shoulder", 0, 0, 15.5, 21.5, 0.50, 0.18, armOpts);
+      drawPart(ctx, "shoulder", 0, 0, 17.5, 23, 0.46, 0.28, armOpts);
     } else {
-      drawPart(ctx, "arm_u", 0, 0, 11.5, 21, 0.50, 0.14, { dim: isBack });
+      drawPart(ctx, "arm_u", 0, 0, 11.5, 21, 0.50, 0.16, { dim: isBack });
     }
 
-    // 2. KHỚP KHUỶU -> CẲNG TAY & BÀN TAY/GĂNG TAY (Từ khuỷu 0 -> nắm đấm 20)
+    // 2. KHỚP KHUỶU -> CẲNG TAY & BÀN TAY/GĂNG TAY
     // Lưu ý: ảnh gốc bracer.png & gauntlet.png vẽ chéo xuống-phải ~20°, nên xoay bù +0.33 rad để thẳng tắp 100% với trục xương!
-    ctx.translate(0, 16.5);
+    ctx.translate(0, elbowDist);
     ctx.rotate(elAng);
 
     if (eq >= 8) {
@@ -386,10 +388,10 @@ window.DRACO_RIG = (function () {
       headBob = -1.5;
       hipF = -0.22 - hop * 0.015; kneeF = 0.24 + hop * 0.02;
       hipB = 0.20;  kneeB = 0.18 + hop * 0.02;
-      armF = -2.55 + Math.sin(animTime * 12) * 0.14;
-      elF = -0.18;
-      armB = -2.25 - Math.sin(animTime * 12) * 0.14;
-      elB = -0.22;
+      armF = -2.82 + Math.sin(animTime * 12) * 0.12;
+      elF = -0.08;
+      armB = -2.42 - Math.sin(animTime * 12) * 0.12;
+      elB = -0.15;
     } else if (stateMode === "attack") {
       const swingCurve = Math.sin(atkProg * Math.PI);
       hipY = -49;
@@ -463,20 +465,35 @@ window.DRACO_RIG = (function () {
     drawLegBone(ctx, true, -2, 1, hipB, kneeB, eq, animTime, stateMode);
 
     // 3. TAY SAU + KHIÊN RỒNG
+    const backShX = eq >= 5 ? 3.5 : 2.0;
+    const frontShX = eq >= 5 ? -5.2 : -3.0;
+    const frontShY = eq >= 5 ? -31.5 : -32.5;
+
     ctx.save();
     ctx.rotate(bodyTilt);
-    drawArmBone(ctx, true, 2, -33, armB, elB, bodyTilt, eq, animTime, stateMode, extra);
+    drawArmBone(ctx, true, backShX, -32.5, armB, elB, bodyTilt, eq, animTime, stateMode, extra);
     ctx.restore();
 
     // 4. THÂN TRÊN 90° & GIÁP NGỰC (5/18/21)
     ctx.save();
     ctx.rotate(bodyTilt);
     if (eq >= 5) {
-      drawTechUnderLimb(ctx, 0, -40, 19, 41, false);
+      // Cổ giáp lót gọn gàng (không thừa vệt đen sau lưng eo!)
+      drawTechUnderLimb(ctx, 0, -41, 13, 24, false);
       drawPart(ctx, "chest", 1, -22, 31, 43, 0.48, 0.52, {
         glow: eq >= 21 ? "#FACC15" : eq >= 18 ? "#38BDF8" : null,
         blur: eq >= 21 ? 11 : eq >= 18 ? 8 : 0
       });
+      // Đệm cầu vai giáp đỏ-vàng che kín mép trên hốc nách khi cánh tay giơ cao hết cỡ!
+      if (eq >= 6) {
+        ctx.fillStyle = "#991B1B";
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(frontShX - 1, frontShY - 1, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
       if (eq >= 18) {
         ctx.fillStyle = "rgba(56, 189, 248, 0.90)";
         ctx.beginPath();
@@ -558,10 +575,10 @@ window.DRACO_RIG = (function () {
       ctx.restore();
     }
 
-    // 8. TAY TRƯỚC + VŨ KHÍ (Lớp trên cùng)
+    // 8. TAY TRƯỚC + VŨ KHÍ (Đặt khít chính tâm hốc vai frontShX, frontShY của Giáp Ngực!)
     ctx.save();
     ctx.rotate(bodyTilt);
-    drawArmBone(ctx, false, -1, -33, armF, elF, bodyTilt, eq, animTime, stateMode, extra);
+    drawArmBone(ctx, false, frontShX, frontShY, armF, elF, bodyTilt, eq, animTime, stateMode, extra);
     ctx.restore();
 
     // 9. KHIÊN NĂNG LƯỢNG CHỮ CÁI KHỔNG LỒ DỰNG TRƯỚC MẶT KHI ĐỠ ĐÒN BẠO KÍCH ("defend")!
