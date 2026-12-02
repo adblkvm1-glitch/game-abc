@@ -824,6 +824,295 @@ window.BAKERY_ENGINE = (function () {
     }
   }
 
+  // ================= BƯỚC 9: BẢN ĐỒ 5 ĐẢO BÁNH, THỎ KEM BUỒN NGỦ & GÓC PHỤ HUYNH 3 GIÂY =================
+  function renderMapScene() {
+    const stages = BDATA.buildStagesForChild(save.childName);
+    const nextSuggestedId = pickNextLetterId();
+    let currentStageMarked = false;
+
+    const islandsHtml = stages
+      .map((st) => {
+        const hasNext = !currentStageMarked && st.letterIds.includes(nextSuggestedId) && !save.completedLetters.includes(nextSuggestedId);
+        if (hasNext) currentStageMarked = true;
+
+        const lettersRow = st.letterIds
+          .map((lid) => {
+            const l = BDATA.BY_ID[lid];
+            const isBaked = save.completedLetters.includes(lid);
+            return `
+              <button type="button"
+                class="bk-map-letter-btn ${isBaked ? "baked-done" : ""}"
+                data-interactive="true"
+                data-map-letter="${lid}"
+                data-testid="bk-map-letter-${lid}"
+                aria-label="Làm bánh chữ ${l.lower} - ${l.word}">
+                ${isBaked ? `<span class="bk-crown-badge">👑</span>` : ""}
+                ${BDATA.renderPrimaryLetterSVG(lid, {
+                  size: 62,
+                  color: isBaked ? "#D97706" : "#9D174D",
+                  strokeWidth: 28
+                })}
+              </button>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="bk-island-card ${hasNext ? "current-island" : ""}" style="background:${st.bgTint};border-color:${st.accent};" data-island-id="${st.id}">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="font-weight:800;font-size:1.18rem;color:#831843;">
+                ${st.icon} ${st.name} ${hasNext ? "🌈" : ""}
+              </div>
+              <span style="font-size:0.9rem;font-weight:800;color:#9D174D;">
+                ${st.letterIds.filter((id) => save.completedLetters.includes(id)).length}/${st.letterIds.length} 🧁
+              </span>
+            </div>
+            <div class="bk-island-letters">
+              ${lettersRow}
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="bk-panel-scene" data-testid="bakery-map-scene">
+        <div class="bk-islands-scroll">
+          ${islandsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function tuckInSleepyBunny() {
+    if (runtime.scene !== "sleepy" || runtime.sleepyTuckedIn) return;
+    runtime.sleepyTuckedIn = true;
+    renderBakery();
+    speakBakery(
+      "bk_sleepy_goodnight",
+      "Cảm ơn con ngoan nhé! Con đứng dậy vươn vai, chớp mắt nghỉ ngơi một lát rồi mình lại làm bánh tiếp nha!",
+      () => {
+        if (runtime.active && runtime.scene === "sleepy" && runtime.sleepyTuckedIn) {
+          BAUDIO.startLullaby();
+        }
+      },
+      false
+    );
+  }
+
+  function wakeUpBunnyNow() {
+    BAUDIO.stopLullaby();
+    runtime.cakesInSession = 0;
+    runtime.sleepyTuckedIn = false;
+    runtime.parentModalOpen = false;
+    runtime.scene = "lobby";
+    renderBakery();
+    speakBakery("bk_wake_up", "Thỏ Kem dậy khỏe re rồi! Mình cùng làm bánh thơm ngon tiếp thôi con ơi!");
+  }
+
+  function renderSleepyScene() {
+    const tucked = Boolean(runtime.sleepyTuckedIn);
+    return `
+      <div class="bk-order-scene" data-testid="bakery-sleepy-scene">
+        <!-- Giường mây êm ái của Thỏ Kem -->
+        <div style="position:relative;display:flex;flex-direction:column;align-items:center;" data-testid="bk-sleepy-bed">
+          ${RIG.renderThoKem("sleepy", save.equipped, { width: 196 })}
+          ${
+            tucked
+              ? `<div data-testid="bk-tucked-blanket" style="position:absolute;bottom:14px;width:196px;height:106px;border-radius:36px;background:linear-gradient(180deg,#FFF8E7 0%,#E8D7FF 100%);border:4px solid #A855F7;display:flex;align-items:center;justify-content:center;font-size:2.2rem;box-shadow:0 8px 20px rgba(126,34,206,0.22);">
+                   ☁️🌙✨
+                 </div>`
+              : ""
+          }
+        </div>
+
+        ${
+          !tucked
+            ? `<button type="button" class="bk-blanket-btn" data-interactive="true" data-testid="bk-btn-tuck-blanket" aria-label="Đắp chăn mây cho Thỏ Kem ngủ">
+                 ☁️🛌
+               </button>`
+            : `<div style="background:rgba(255,255,255,0.88);border:4px solid #C084FC;border-radius:30px;padding:16px 24px;text-align:center;">
+                 <div style="font-size:2.8rem;">🌙💤🎶</div>
+               </div>`
+        }
+      </div>
+    `;
+  }
+
+  function renderParentModalMarkup() {
+    if (!runtime.parentModalOpen) return "";
+    const curLimit = String(save.sessionCakeLimit);
+    const matrixCells = BDATA.ALPHABET_29.map((l) => {
+      const cnt = Number(save.letterCounts[l.id] || 0);
+      const isDone = save.completedLetters.includes(l.id);
+      return `
+        <button type="button" class="bk-matrix-cell ${isDone ? "done" : ""}" data-parent-jump-letter="${l.id}" title="${l.word} (${cnt} lần)" style="cursor:pointer;">
+          <div style="font-size:1.15rem;">${save.showUppercasePair ? `${l.upper}${l.lower}` : l.lower}</div>
+          <div style="font-size:0.72rem;">${cnt > 0 ? `🧁×${cnt}` : "⚪"}</div>
+        </button>
+      `;
+    }).join("");
+
+    return `
+      <div class="bk-parent-modal" data-testid="bk-parent-modal">
+        <div class="bk-parent-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 style="color:#9D174D;font-size:1.35rem;">👨‍👩‍👧 Góc Cài Đặt Phụ Huynh — Tiệm Bánh Thỏ Kem</h2>
+            <button type="button" data-testid="bk-btn-close-parent" style="min-width:80px;min-height:44px;border-radius:12px;border:2px solid #F472B6;background:#FFF8FA;font-weight:800;cursor:pointer;">Đóng ✕</button>
+          </div>
+
+          <div class="bk-parent-grid">
+            <div class="bk-parent-field">
+              <label for="bk-input-child-name"><b>🎀 Cách gọi / Tên của bé:</b></label>
+              <input id="bk-input-child-name" data-testid="bk-input-child-name" type="text" maxlength="24" placeholder="Để trống = gọi là 'con'" value="${String(save.childName || "").replace(/"/g, "&quot;")}" />
+              <small style="color:#64748B;">Nếu nhập tên (VD: Bảo An), game tự tạo Khay Bánh Tên Bé đầu tiên.</small>
+            </div>
+
+            <div class="bk-parent-field">
+              <label for="bk-select-cake-limit"><b>⏰ Số bánh mỗi phiên chơi:</b></label>
+              <select id="bk-select-cake-limit" data-testid="bk-select-cake-limit">
+                <option value="3" ${curLimit === "3" ? "selected" : ""}>3 chiếc bánh / phiên</option>
+                <option value="4" ${curLimit === "4" ? "selected" : ""}>4 chiếc bánh / phiên (Mặc định)</option>
+                <option value="5" ${curLimit === "5" ? "selected" : ""}>5 chiếc bánh / phiên</option>
+                <option value="0" ${curLimit === "0" ? "selected" : ""}>Không giới hạn</option>
+              </select>
+              <button type="button" data-testid="bk-btn-wake-bunny" style="margin-top:4px;padding:8px 12px;border-radius:10px;border:none;background:#10B981;color:#fff;font-weight:800;cursor:pointer;">
+                ☀️ Đánh thức Thỏ Kem dậy ngay
+              </button>
+            </div>
+
+            <div class="bk-parent-field">
+              <label><b>🔤 Chế độ hiển thị chữ cái:</b></label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px;font-weight:700;">
+                <input id="bk-check-upper-pair" data-testid="bk-check-upper-pair" type="checkbox" ${save.showUppercasePair ? "checked" : ""} style="width:20px;height:20px;" />
+                Hiển thị song song chữ Hoa – Thường (C c)
+              </label>
+              <div style="margin-top:8px;font-size:0.9rem;color:#831843;font-weight:700;">
+                Đã hoàn thành: ${save.completedLetters.length}/29 chữ • Tủ đồ: ${save.unlockedItems.length}/18 món
+              </div>
+            </div>
+          </div>
+
+          <h3 style="font-size:1rem;color:#831843;margin-top:6px;">📊 Thống kê 29 chữ cái (Bấm vào chữ bất kỳ để cho con làm bánh chữ đó ngay):</h3>
+          <div class="bk-parent-matrix">
+            ${matrixCells}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindMapSleepyParentEvents(root) {
+    // 1. Nút Phụ huynh góc trên bên phải: PHẢI NHẤN GIỮ LIÊN TỤC ĐỦ 3 GIÂY (3000ms) mới mở khóa!
+    const parentBtn = root.querySelector('[data-testid="bk-btn-parent"]');
+    if (parentBtn) {
+      const cancelHold = () => {
+        parentBtn.classList.remove("holding");
+        if (runtime.holdTimer) {
+          clearTimeout(runtime.holdTimer);
+          runtime.holdTimer = null;
+        }
+      };
+      parentBtn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        cancelHold();
+        parentBtn.classList.add("holding");
+        runtime.holdTimer = setTimeout(() => {
+          runtime.holdTimer = null;
+          parentBtn.classList.remove("holding");
+          BAUDIO.sfxMagicSparkle();
+          runtime.parentModalOpen = true;
+          renderBakery();
+        }, 3000);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((evName) => {
+        parentBtn.addEventListener(evName, cancelHold);
+      });
+    }
+
+    // 2. Sự kiện trên Bản đồ 5 Đảo Bánh
+    root.querySelectorAll("[data-map-letter]").forEach((btn) => {
+      btn.addEventListener("pointerdown", () => BAUDIO.sfxBoing());
+      btn.addEventListener("click", () => {
+        const lid = btn.getAttribute("data-map-letter");
+        startCustomerOrder(lid);
+      });
+    });
+
+    // 3. Sự kiện chạm / kéo chăn bông đắp cho Thỏ Kem ngủ
+    const blanketBtn = root.querySelector('[data-testid="bk-btn-tuck-blanket"]');
+    if (blanketBtn) {
+      let draggingBlanket = false;
+      blanketBtn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        draggingBlanket = true;
+        BAUDIO.sfxBoing();
+      });
+      blanketBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        draggingBlanket = false;
+        tuckInSleepyBunny();
+      });
+      const bed = root.querySelector('[data-testid="bk-sleepy-bed"]');
+      if (bed) {
+        bed.addEventListener("pointerup", () => {
+          if (draggingBlanket) {
+            draggingBlanket = false;
+            tuckInSleepyBunny();
+          }
+        });
+      }
+    }
+
+    // 4. Sự kiện bên trong Modal Góc Phụ Huynh
+    const closeParent = root.querySelector('[data-testid="bk-btn-close-parent"]');
+    if (closeParent) {
+      closeParent.addEventListener("click", () => {
+        runtime.parentModalOpen = false;
+        renderBakery();
+      });
+    }
+
+    const nameInput = root.querySelector('[data-testid="bk-input-child-name"]');
+    if (nameInput) {
+      nameInput.addEventListener("change", () => {
+        save.childName = nameInput.value.trim();
+        persistSave();
+      });
+    }
+
+    const limitSelect = root.querySelector('[data-testid="bk-select-cake-limit"]');
+    if (limitSelect) {
+      limitSelect.addEventListener("change", () => {
+        save.sessionCakeLimit = Number(limitSelect.value);
+        persistSave();
+      });
+    }
+
+    const upperCheck = root.querySelector('[data-testid="bk-check-upper-pair"]');
+    if (upperCheck) {
+      upperCheck.addEventListener("change", () => {
+        save.showUppercasePair = Boolean(upperCheck.checked);
+        persistSave();
+      });
+    }
+
+    const wakeBtn = root.querySelector('[data-testid="bk-btn-wake-bunny"]');
+    if (wakeBtn) {
+      wakeBtn.addEventListener("click", () => wakeUpBunnyNow());
+    }
+
+    root.querySelectorAll("[data-parent-jump-letter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lid = btn.getAttribute("data-parent-jump-letter");
+        runtime.parentModalOpen = false;
+        runtime.cakesInSession = 0;
+        BAUDIO.stopLullaby();
+        startCustomerOrder(lid);
+      });
+    });
+  }
+
   function renderJarsScene() {
     const target = BDATA.BY_ID[runtime.currentLetterId];
     const jarsHtml = runtime.jarOptions
@@ -1246,6 +1535,10 @@ window.BAKERY_ENGINE = (function () {
       bodyHtml = renderGiftScene();
     } else if (runtime.scene === "wardrobe") {
       bodyHtml = renderWardrobeScene();
+    } else if (runtime.scene === "map") {
+      bodyHtml = renderMapScene();
+    } else if (runtime.scene === "sleepy") {
+      bodyHtml = renderSleepyScene();
     } else {
       bodyHtml = renderLobbyScene();
     }
@@ -1254,10 +1547,12 @@ window.BAKERY_ENGINE = (function () {
       <div class="bk-stage-shell" data-scene="${runtime.scene}">
         ${renderCommonCornerHUD()}
         ${bodyHtml}
+        ${renderParentModalMarkup()}
       </div>
     `;
 
     bindBakeryEvents(root);
+    bindMapSleepyParentEvents(root);
     if (runtime.scene === "trace") {
       bindTraceEvents(root);
     } else if (runtime.scene === "magic") {
