@@ -269,6 +269,9 @@
     if (id !== "screen-play") {
       RUNNER.stop();
     }
+    if (id !== "screen-bakery" && window.BAKERY_ENGINE) {
+      window.BAKERY_ENGINE.onLeaveBakery();
+    }
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     document.getElementById(id).classList.add("active");
     if (id === "screen-map") renderHeroRosterScreen();
@@ -331,6 +334,14 @@
         </div>
       `;
       grid.appendChild(card);
+
+      // Đặt Thẻ Tiệm Bánh Thỏ Kem (viền hồng dâu) nằm ngay cạnh thẻ Chiến Binh Rồng Sấm ở hàng đầu tiên!
+      if (h.id === "draco" && window.BAKERY_ENGINE) {
+        const bakeryCard = window.BAKERY_ENGINE.createFeaturedCardElement({
+          onReset: () => renderHeroRosterScreen()
+        });
+        grid.appendChild(bakeryCard);
+      }
 
       previewItems.push({ canvas: card.querySelector(`#prev-${h.id}`), heroId: h.id, tier, done });
     });
@@ -2114,6 +2125,10 @@
 
     document.getElementById("btn-home").addEventListener("click", () => {
       AUDIO.sfxPop();
+      switchScreen("screen-map");
+    });
+
+    window.addEventListener("bakery:return-home", () => {
       switchScreen("screen-map");
     });
 

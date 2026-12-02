@@ -27,7 +27,9 @@ def main():
     bakery_js = os.path.join(ROOT, "js", "bakery_data.js")
     rig_js = os.path.join(ROOT, "js", "tho_kem_rig.js")
     sfx_js = os.path.join(ROOT, "js", "bakery_sfx.js")
-    for jf in (bakery_js, rig_js, sfx_js):
+    eng_js = os.path.join(ROOT, "js", "bakery_engine.js")
+    app_js = os.path.join(ROOT, "js", "app.js")
+    for jf in (bakery_js, rig_js, sfx_js, eng_js, app_js):
         chk = subprocess.run([node, "--check", jf], capture_output=True, text=True)
         assert chk.returncode == 0, f"Syntax error in {jf}: {chk.stderr}"
 
