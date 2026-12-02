@@ -468,10 +468,10 @@ body.bakery-mode-active .top-bar {
 }
 
 .bk-magic-tray-btn {
-  min-width: 124px;
-  min-height: 124px;
-  width: 124px;
-  height: 124px;
+  min-width: 126px;
+  min-height: 126px;
+  width: 126px;
+  height: 126px;
   border-radius: 32px;
   border: 5px solid #EC4899;
   background: linear-gradient(180deg, #FFFFFF 0%, #FFE4EC 100%);
@@ -483,6 +483,16 @@ body.bakery-mode-active .top-bar {
   animation: bkCakeBreathe 1.6s ease-in-out infinite;
   padding: 0;
   touch-action: none;
+}
+
+.bk-cookie-board.magic-transformed {
+  animation: bkPopIn 0.45s cubic-bezier(0.22, 1.35, 0.36, 1);
+  box-shadow: 0 0 0 8px rgba(250, 204, 21, 0.55), 0 14px 32px rgba(236, 72, 153, 0.32);
+}
+
+.bk-diacritic-guide-slot {
+  stroke-dasharray: 9 9;
+  animation: bkFloatBob 1.3s ease-in-out infinite;
 }
 
 /* ================= PHA 3: KỆ 3 LỌ KẸO MỨT & LÒ NƯỚNG PHÉP THUẬT ================= */

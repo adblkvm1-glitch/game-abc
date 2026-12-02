@@ -380,11 +380,129 @@ window.BAKERY_ENGINE = (function () {
     updateTraceDOM(root);
   }
 
-  // Hook sang Pha 2b & Pha 3 (sẽ hoàn thiện chi tiết ở b06 & b07)
+  // ================= PHA 2b: PHÉP THUẬT ĐỘI NÓN – GẮN TRĂNG – THÊM RÂU (DiacriticHatMagic) =================
   function startDiacriticMagic() {
     clearPendingTimer();
+    const letter = BDATA.BY_ID[runtime.currentLetterId];
+    if (!letter || !letter.diacritic) {
+      startCandyJarPick();
+      return;
+    }
+    runtime.magicDone = false;
     runtime.scene = "magic";
     renderBakery();
+
+    const d = letter.diacritic;
+    speakBakery(
+      `magic_ask_${letter.id}`,
+      `Bạn chữ ${d.basePhonetic} muốn có thêm ${d.itemName} để biến hình đấy! Con chạm vào khay phép thuật nhé!`
+    );
+  }
+
+  function applyDiacriticMagic() {
+    if (runtime.scene !== "magic" || runtime.magicDone) return;
+    runtime.magicDone = true;
+    BAUDIO.sfxMagicSparkle();
+    renderBakery();
+
+    const letter = BDATA.BY_ID[runtime.currentLetterId];
+    const d = letter.diacritic;
+    speakBakery(
+      `magic_done_${letter.id}`,
+      `Úm ba la! Từ chữ ${d.basePhonetic} thành chữ ${letter.phonetic}! ${letter.phonetic}, ${letter.word}!`,
+      null,
+      false
+    );
+
+    runtime.pendingTimer = setTimeout(() => {
+      startCandyJarPick();
+    }, 1350);
+  }
+
+  function renderMagicScene() {
+    const letter = BDATA.BY_ID[runtime.currentLetterId];
+    const d = letter.diacritic;
+    const isApplied = Boolean(runtime.magicDone);
+
+    const bodyFrosting = letter.baseStrokes
+      .map((st) =>
+        st.isDot
+          ? `<circle cx="${st.points[0][0]}" cy="${st.points[0][1]}" r="17" fill="${letter.frostingColor}" />`
+          : `<path d="${st.d}" fill="none" stroke="${letter.frostingColor}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />`
+      )
+      .join("");
+
+    const diacriticStrokeColor =
+      d.type === "circumflex" ? "#78350F" : d.type === "breve" ? "#F59E0B" : d.type === "horn" ? "#EC4899" : "#E11D48";
+
+    const diacriticOnCookie = isApplied
+      ? `<path class="bk-magic-snapped-mark" d="${d.d}" fill="none" stroke="${diacriticStrokeColor}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+         <circle cx="${d.anchor[0] - 42}" cy="${d.anchor[1] - 18}" r="7" fill="#FDE047" />
+         <circle cx="${d.anchor[0] + 44}" cy="${d.anchor[1] - 14}" r="8" fill="#60A5FA" />
+         <circle cx="${d.anchor[0]}" cy="${d.anchor[1] - 34}" r="9" fill="#F472B6" />`
+      : `<path class="bk-diacritic-guide-slot" d="${d.d}" fill="none" stroke="#FFF8E7" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.82" />`;
+
+    return `
+      <div class="bk-kitchen-scene" data-testid="bakery-magic-scene">
+        <!-- Cột trái: Thỏ Kem cầm đũa phép reo vui -->
+        <div data-tk-dynamic="1" data-tk-width="168">
+          ${RIG.renderThoKem(isApplied ? "cheering" : runtime.isTalking ? "talking" : "idle", save.equipped, { width: 168 })}
+        </div>
+
+        <!-- Giữa: Chiếc bánh quy chữ gốc chờ biến hình -->
+        <div class="bk-cookie-board ${isApplied ? "magic-transformed" : ""}" data-testid="bk-magic-cookie">
+          <svg class="bk-trace-svg" viewBox="0 0 300 340">
+            ${bodyFrosting}
+            ${diacriticOnCookie}
+          </svg>
+        </div>
+
+        <!-- Cột phải: Khay phụ kiện phép thuật 126x126px (Chạm 1 lần hoặc Kéo thả lên bánh!) -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          ${
+            !isApplied
+              ? `<button type="button" class="bk-magic-tray-btn" data-interactive="true" data-testid="bk-magic-diacritic-btn" aria-label="Gắn ${d.itemName}">
+                  ${RIG.renderDiacriticTokenSVG(d.type, 110)}
+                 </button>`
+              : `<div style="background:#FFF8E7;border:4px solid #F472B6;border-radius:28px;padding:10px 18px;text-align:center;">
+                  ${RIG.renderVocabIcon(letter.id, { size: 92 })}
+                  <div class="bk-order-word-label" style="margin-top:4px;">${letter.wordHtml}</div>
+                 </div>`
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  function bindMagicEvents(root) {
+    const magicBtn = root.querySelector('[data-testid="bk-magic-diacritic-btn"]');
+    if (!magicBtn) return;
+
+    // Hỗ trợ Tap-or-Drag: chạm ngay trên khay hoặc kéo thả sang bánh đều kích hoạt biến hình!
+    let draggingMagic = false;
+    magicBtn.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      draggingMagic = true;
+      BAUDIO.sfxBoing();
+    });
+    magicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      draggingMagic = false;
+      applyDiacriticMagic();
+    });
+
+    const cookie = root.querySelector('[data-testid="bk-magic-cookie"]');
+    if (cookie) {
+      cookie.addEventListener("pointerup", () => {
+        if (draggingMagic) {
+          draggingMagic = false;
+          applyDiacriticMagic();
+        }
+      });
+      cookie.addEventListener("click", () => {
+        if (!runtime.magicDone) applyDiacriticMagic();
+      });
+    }
   }
 
   function startCandyJarPick() {
@@ -717,6 +835,8 @@ window.BAKERY_ENGINE = (function () {
       bodyHtml = renderOrderScene();
     } else if (runtime.scene === "trace") {
       bodyHtml = renderTraceScene();
+    } else if (runtime.scene === "magic") {
+      bodyHtml = renderMagicScene();
     } else {
       bodyHtml = renderLobbyScene();
     }
@@ -731,6 +851,8 @@ window.BAKERY_ENGINE = (function () {
     bindBakeryEvents(root);
     if (runtime.scene === "trace") {
       bindTraceEvents(root);
+    } else if (runtime.scene === "magic") {
+      bindMagicEvents(root);
     }
   }
 
