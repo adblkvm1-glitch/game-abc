@@ -1598,6 +1598,15 @@ window.BAKERY_ENGINE = (function () {
     const orderBubble = root.querySelector('[data-testid="bk-order-bubble"]');
     if (orderBubble) {
       orderBubble.addEventListener("pointerdown", () => {
+        orderBubble.dataset.tapped = "1";
+        BAUDIO.sfxMagicSparkle();
+        startFrostingTrace();
+      });
+      orderBubble.addEventListener("click", () => {
+        if (orderBubble.dataset.tapped === "1") {
+          orderBubble.dataset.tapped = "";
+          return;
+        }
         BAUDIO.sfxMagicSparkle();
         startFrostingTrace();
       });

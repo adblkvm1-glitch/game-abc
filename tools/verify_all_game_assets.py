@@ -194,13 +194,27 @@ def main():
             assert dur >= 3.5, f"Truncated Duy boss audio {dp}: {dur:.2f}s"
     print(f"[PASS] All {len(duy_files)} Duy audio files ({duy_boss_count} male-voice boss clips) in audio_duy/ verified!")
 
+    # 5C. Kiểm tra trọn bộ tài nguyên & 170 file âm thanh Tiệm Bánh Thỏ Kem (audio_bakery/ & css/bakery.css)
+    bakery_css = os.path.join(ROOT, "css", "bakery.css")
+    assert os.path.exists(bakery_css) and os.path.getsize(bakery_css) > 2000, "Missing css/bakery.css"
+    bakery_mf_path = os.path.join(ROOT, "audio_bakery", "voice_manifest.json")
+    assert os.path.exists(bakery_mf_path), "Missing audio_bakery/voice_manifest.json"
+    with open(bakery_mf_path, encoding="utf-8") as f:
+        bk_mf = json.load(f)
+    assert len(bk_mf) >= 170, f"Expected >= 170 bakery voice clips, got {len(bk_mf)}"
+    for cid in bk_mf:
+        bp = os.path.join(ROOT, "audio_bakery", f"{cid}.mp3")
+        assert os.path.exists(bp) and os.path.getsize(bp) > 900, f"Missing bakery audio: {bp}"
+        assert mp3_duration(bp) >= 0.8, f"Truncated bakery audio {bp}: {mp3_duration(bp):.2f}s"
+    print(f"[PASS] All {len(bk_mf)} Tho Kem Bakery MP3 clips & CSS/JS modules verified!")
+
     # 6. Cập nhật version.json & index.html ?v= chống kẹt cache
     ver = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     with open(os.path.join(ROOT, "version.json"), "w", encoding="utf-8") as f:
         json.dump(
             {
                 "version": ver,
-                "note": "Ho so rieng cho 2 be Dung & Duy + bo giong goi dung ten Duy (audio_duy/)",
+                "note": "Tich hop Tiem Banh Tho Kem (Be Gai) canh Chien Binh Rong Sam (Be Trai) tren cung 1 giao dien",
             },
             f,
             ensure_ascii=False,

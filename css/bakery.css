@@ -111,7 +111,7 @@ body.bakery-mode-active .top-bar {
   background: linear-gradient(180deg, #FFE8F0 0%, #FFF8E7 58%, #FDE2E8 100%);
 }
 
-#screen-bakery.bk-sunset-mode {
+#screen-bakery.screen.active.bk-sunset-mode {
   background: linear-gradient(180deg, #FDBA74 0%, #FED7AA 52%, #FDE68A 100%);
   transition: background 0.8s ease;
 }

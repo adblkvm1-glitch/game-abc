@@ -1,9 +1,17 @@
 {
-  "name": "Học 29 Chữ Cái Cùng Bé Dũng",
-  "short_name": "Chữ Cái Dũng",
+  "name": "Thế Giới 29 Chữ Cái: Chiến Binh Rồng Sấm & Tiệm Bánh Thỏ Kem",
+  "short_name": "29 Chữ Cái",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#FFFFFF",
-  "orientation": "any"
+  "background_color": "#FFF8E7",
+  "theme_color": "#FFD6E0",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "assets/app_icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
