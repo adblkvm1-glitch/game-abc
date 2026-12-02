@@ -560,7 +560,18 @@
         `audio/defend_${letter.id}_v3.mp3`,
         bossDlg && bossDlg.introClip ? `audio/${bossDlg.introClip}.mp3` : "",
         bossDlg && bossDlg.readyClip ? `audio/${bossDlg.readyClip}.mp3` : "",
-        bossDlg && bossDlg.critClip ? `audio/${bossDlg.critClip}.mp3` : ""
+        bossDlg && bossDlg.critClip ? `audio/${bossDlg.critClip}.mp3` : "",
+        "audio/catch_retry.mp3",
+        "audio/catch_retry_2.mp3",
+        "audio/catch_retry_3.mp3",
+        "audio/trace_retry.mp3",
+        "audio/trace_retry_2.mp3",
+        "audio/trace_retry_3.mp3",
+        "audio/speak_retry.mp3",
+        "audio/speak_retry_2.mp3",
+        "audio/speak_retry_3.mp3",
+        "audio/defend_block_ok.mp3",
+        "audio/defend_fail.mp3"
       ]
         .filter(Boolean)
         .forEach((u) => AUDIO.prefetchRawAudio(u));
@@ -988,7 +999,7 @@
 
             <div class="visual-parts-row">${visualPiecesHtml}</div>
 
-            ${allBuilt ? `<button id="btn-to-catch" class="giant-next-arrow">➡️<span class="finger-guide">👆</span></button>` : ""}
+            ${allBuilt ? `<button id="btn-to-catch" class="giant-next-arrow" style="display:none;">➡️<span class="finger-guide">👆</span></button>` : ""}
           </div>
         </div>
       `;
@@ -1012,6 +1023,8 @@
           // Đợi đọc HẾT TRỌN VẸN câu giới thiệu chữ cái (+ 380ms nghỉ nhịp tự nhiên) rồi mới chuyển sang bước Chọn 3 chữ!
           scheduleAutoAdvance(goCatch, 22000);
           AUDIO.playLetterIntro(letter.id, () => {
+            const nb = document.getElementById("btn-to-catch");
+            if (nb) nb.style.display = "inline-flex";
             if (session.step === "game" && session.subStep === "build") {
               scheduleAutoAdvance(goCatch, 380);
             }
@@ -1280,7 +1293,7 @@
         statusPill.className = "write-status-pill pass";
         statusPill.innerHTML = `🌟 Tuyệt vời! Dũng viết chữ <b>${letter.lower}</b> chuẩn đẹp quá!`;
         if (!document.getElementById("btn-after-trace")) {
-          nextWrapEl.innerHTML = `<button id="btn-after-trace" class="giant-next-arrow">➡️<span class="finger-guide">👆</span></button>`;
+          nextWrapEl.innerHTML = `<button id="btn-after-trace" class="giant-next-arrow" style="display:none;">➡️<span class="finger-guide">👆</span></button>`;
           document.getElementById("btn-after-trace").addEventListener("click", () => {
             AUDIO.sfxPop();
             advanceLessonStep();
@@ -1476,6 +1489,8 @@
           ? (cb) => AUDIO.playRandomTracePraise(cb)
           : (cb) => AUDIO.playLetterIntro(letter.id, cb);
         playWriteDone(() => {
+          const nb = document.getElementById("btn-after-trace");
+          if (nb) nb.style.display = "inline-flex";
           if (session.step === "trace") {
             scheduleAutoAdvance(goSpeak, 420);
           }
@@ -1628,7 +1643,7 @@
         .join("");
 
       if (finished && !document.getElementById("btn-after-trace")) {
-        nextWrapEl.innerHTML = `<button id="btn-after-trace" class="giant-next-arrow">➡️<span class="finger-guide">👆</span></button>`;
+        nextWrapEl.innerHTML = `<button id="btn-after-trace" class="giant-next-arrow" style="display:none;">➡️<span class="finger-guide">👆</span></button>`;
         document.getElementById("btn-after-trace").addEventListener("click", () => {
           AUDIO.sfxPop();
           advanceLessonStep();
@@ -1654,6 +1669,8 @@
           ? (cb) => AUDIO.playRandomTracePraise(cb)
           : (cb) => AUDIO.playLetterIntro(letter.id, cb);
         playTraceDone(() => {
+          const nb = document.getElementById("btn-after-trace");
+          if (nb) nb.style.display = "inline-flex";
           if (session.step === "trace") {
             scheduleAutoAdvance(goSpeakStd, 420);
           }
@@ -1744,7 +1761,7 @@
         </div>
 
         <div id="speak-verify-status" class="write-status-pill" style="${isStrictDraco ? "" : "display:none;"}">
-          🎤 Nghe mẫu rồi đọc to rõ chữ <b>"${letter.lower}"</b> (${letter.word}) vào Micro nhé!
+          🎤 Nghe mẫu rồi đọc to rõ chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b> — ${letter.word}) vào Micro nhé!
         </div>
 
         <div class="energy-meter-wrap">
@@ -1804,7 +1821,6 @@
             verifyStatus.innerHTML = `🌟 Chính xác! Dũng phát âm chuẩn chữ <b>"${letter.lower}"</b>${transcript ? ` ("${transcript}")` : ""}!`;
           }
           AUDIO.sfxWin();
-          nextBtn.style.display = "inline-flex";
 
           const finishSpeakNow = () => {
             if (session.step === "speak") advanceLessonStep();
@@ -1820,6 +1836,7 @@
                 childVoiceUrl,
                 "",
                 () => {
+                  nextBtn.style.display = "inline-flex";
                   if (session.step === "speak") scheduleAutoAdvance(finishSpeakNow, 550);
                 },
                 false
@@ -1828,6 +1845,7 @@
           } else {
             const praiseFn = AUDIO.playRandomVoicePraise || ((cb) => AUDIO.playClip("sys_praise_voice", cb, false));
             praiseFn(() => {
+              nextBtn.style.display = "inline-flex";
               if (session.step === "speak") scheduleAutoAdvance(finishSpeakNow, 450);
             });
           }
@@ -1839,8 +1857,8 @@
           energyBar.style.width = "0%";
           verifyStatus.className = "write-status-pill fail";
           verifyStatus.innerHTML = transcript
-            ? `⚠️ Nghe ra <b>"${transcript}"</b> — chưa đúng chữ <b>"${letter.lower}"</b>! Dũng nghe lại rồi phát âm lại nhé!`
-            : `⚠️ Chưa nghe rõ chữ <b>"${letter.lower}"</b>! Dũng nghe kỹ cô đọc mẫu rồi phát âm to lại nhé!`;
+            ? `⚠️ Nghe ra <b>"${transcript}"</b> — chưa đúng chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b>)! Dũng nghe lại rồi phát âm lại nhé!`
+            : `⚠️ Chưa nghe rõ chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b>)! Dũng nghe kỹ cô đọc mẫu rồi phát âm to lại nhé!`;
 
           let restarted = false;
           const restartSpeak = () => {
@@ -1897,6 +1915,7 @@
 
     replayChildBtn.addEventListener("click", () => {
       clearAutoTimer();
+      nextBtn.style.display = "inline-flex";
       if (childVoiceUrl) AUDIO.playUrl(childVoiceUrl, "", null, false);
     });
 
@@ -1920,8 +1939,14 @@
       advanceLessonStep();
     });
 
-    setTimeout(() => {
-      if (session.step === "speak") playModelThenListen();
+    scheduleAutoAdvance(() => {
+      if (
+        session.step === "speak" &&
+        currentLetter().id === letter.id &&
+        document.getElementById("screen-play").classList.contains("active")
+      ) {
+        playModelThenListen();
+      }
     }, 90);
   }
 
@@ -1988,7 +2013,7 @@
     document.getElementById("parent-stats-row").innerHTML = `
       <div class="p-stat-box"><b style="color:#15803D">${mastered}/29</b>Chữ nắm vững</div>
       <div class="p-stat-box"><b style="color:#D97706">${confused}</b>Chữ từng nhầm</div>
-      <div class="p-stat-box"><b style="color:#2563EB">${maxHeroes}/6</b>Siêu Anh Hùng Tối Thượng</div>
+      <div class="p-stat-box"><b style="color:#2563EB">${maxHeroes}/${RENDERER.HERO_ROSTER.length}</b>Siêu Anh Hùng Tối Thượng</div>
       <div class="p-stat-box"><b>${state.stars} ⭐</b>Sao tích lũy</div>
     `;
 
@@ -2084,6 +2109,12 @@
     const stepOrder = ["game", "trace", "speak"];
     document.querySelectorAll(".step-tab").forEach((t) => {
       t.addEventListener("click", () => {
+        if (AUDIO.isCallbackActive && AUDIO.isCallbackActive()) {
+          return;
+        }
+        if (t.dataset.mode === session.step) {
+          return;
+        }
         const targetIdx = stepOrder.indexOf(t.dataset.mode);
         if (session.heroId === "draco" && targetIdx > (session.maxUnlockedStepIdx || 0)) {
           AUDIO.sfxGentleNudge();
@@ -2111,7 +2142,7 @@
     });
 
     document.getElementById("btn-reset-all-progress").addEventListener("click", () => {
-      if (confirm("Đặt lại toàn bộ dữ liệu của cả 6 Siêu Anh Hùng về ban đầu?")) {
+      if (confirm(`Đặt lại toàn bộ dữ liệu của cả ${RENDERER.HERO_ROSTER.length} Siêu Anh Hùng về ban đầu?`)) {
         state = createDefaultState();
         saveState();
         openParentModal();

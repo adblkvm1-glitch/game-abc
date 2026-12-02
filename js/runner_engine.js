@@ -12,7 +12,7 @@ window.RUNNER_ENGINE = (function () {
 
   const ATTACK_DURATION = 0.5;      // Đúng 0.5 giây mỗi đòn tấn công (dù bấm liên tục vẫn khóa 0.5s!)
   const MONSTER_ATK_DURATION = 0.5; // Đúng 0.5 giây động tác phản công của Quái Vật (cho 5 siêu nhân thường)
-  const CRIT_FLIGHT_DURATION = 5.0; // Đúng 5.0 giây chưởng lực bạo kích bay từ từ tới Chiến Binh Rồng Sấm!
+  const CRIT_FLIGHT_DURATION = 8.0; // Đúng 8.0 giây chưởng lực bạo kích bay từ từ tới Chiến Binh Rồng Sấm (đủ nghe trọn vẹn hướng dẫn đỡ khiên!)
   const CRIT_BLOCK_DURATION = 1.15; // Thời gian dựng khiên chặn vỡ tan chưởng lực rồi đánh tiếp!
   const CELEBRATE_DURATION = 5.8;   // Kéo dài thời gian ăn mừng & chữ cái nổ để bé ghi nhớ lâu!
   const ATTACK_STYLES = ["slash", "gun", "energy", "shield"];
@@ -355,7 +355,7 @@ window.RUNNER_ENGINE = (function () {
       hintEl.style.display = "block";
       hintEl.classList.add("celebrate-mode");
       hintEl.textContent = `🎉 CHIẾN THẮNG! Ghi nhớ chữ "${cfg.letterChar}" nhé Dũng!`;
-      if (world.celebrateTimer >= 2.0) {
+      if (canSkipCelebration()) {
         actBtn.classList.add("next-stage-btn");
         actBtn.innerHTML = "➡️ Đi tiếp";
       } else {
@@ -403,6 +403,12 @@ window.RUNNER_ENGINE = (function () {
     AUDIO.sfxAttack(Math.max(1, cfg.tier));
   }
 
+  function canSkipCelebration() {
+    if (world.celebrateTimer < 2.0) return false;
+    const voiceBusy = AUDIO.isVoicePlaying && AUDIO.isVoicePlaying();
+    return !voiceBusy || world.celebrateTimer >= 4.8;
+  }
+
   function finishCelebrationNow() {
     if (world.phase !== "celebrating") return;
     world.phase = "idle";
@@ -415,6 +421,7 @@ window.RUNNER_ENGINE = (function () {
   function bindControlsOnce() {
     if (window.__RUNNER_CONTROLS_BOUND) return;
     window.__RUNNER_CONTROLS_BOUND = true;
+    window.addEventListener("resize", resize);
 
     // 1. Bàn phím Laptop: Trái / Phải / Nhảy / Space đánh
     window.addEventListener("keydown", (e) => {
@@ -450,7 +457,7 @@ window.RUNNER_ENGINE = (function () {
         if (e.repeat) return;
         if (world.phase === "combat") triggerHeroAttack(true);
         else if (world.phase === "running") triggerJump();
-        else if (world.phase === "celebrating" && world.celebrateTimer >= 2.0) finishCelebrationNow();
+        else if (world.phase === "celebrating" && canSkipCelebration()) finishCelebrationNow();
       }
     });
 
@@ -512,7 +519,7 @@ window.RUNNER_ENGINE = (function () {
         e.stopPropagation();
         if (world.phase === "combat") triggerHeroAttack(true);
         else if (world.phase === "running") triggerJump();
-        else if (world.phase === "celebrating" && world.celebrateTimer >= 2.0) finishCelebrationNow();
+        else if (world.phase === "celebrating" && canSkipCelebration()) finishCelebrationNow();
       });
     }
   }
@@ -521,7 +528,6 @@ window.RUNNER_ENGINE = (function () {
     canvas = canvasEl;
     ctx = canvas.getContext("2d");
     resize();
-    window.addEventListener("resize", resize);
     bindControlsOnce();
 
     if (!canvas.__touchBound) {
@@ -540,7 +546,7 @@ window.RUNNER_ENGINE = (function () {
         } else if (world.phase === "running") {
           // Chạm giữ nửa phải màn hình -> đi sang phải tới Quái Vật; nửa trái -> lùi lại!
           input.canvasTouchDir = px >= world.heroX ? 1 : -1;
-        } else if (world.phase === "celebrating" && world.celebrateTimer >= 2.0) {
+        } else if (world.phase === "celebrating" && canSkipCelebration()) {
           finishCelebrationNow();
         }
       });
@@ -741,6 +747,7 @@ window.RUNNER_ENGINE = (function () {
 
   function update(dt) {
     if (!canvas) return;
+    if (document.querySelector(".modal-overlay:not(.hidden)")) return;
     const stopDistance = Math.max(260, Math.floor(canvas.width * 0.28));
     const groundY = Math.floor(canvas.height * 0.82);
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0) || input.canvasTouchDir;
@@ -1081,8 +1088,9 @@ window.RUNNER_ENGINE = (function () {
         AUDIO.sfxPowerUp();
       }
 
-      // Sau 2.0s hiện nút "➡️ Đi tiếp" để bé có thể chủ động chuyển sớm nếu muốn
-      if (world.celebrateTimer >= 2.0 && world.celebrateTimer - dt < 2.0) {
+      // Hiện nút "➡️ Đi tiếp" khi giọng đọc nhận trang bị đã xong (hoặc sau 4.8s)
+      const actBtnEl = document.getElementById("btn-action-main");
+      if (canSkipCelebration() && actBtnEl && !actBtnEl.classList.contains("next-stage-btn")) {
         updateHudUI();
       }
 

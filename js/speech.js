@@ -15,6 +15,9 @@ window.GAME_SPEECH = (function () {
   let recorder = null;
   let recordedChunks = [];
   let strictTimer = null;
+  let deliverTimer = null;
+  let finalWrongTimer = null;
+  let speechSessionToken = 0;
   let isRunning = false;
 
   const isIOSDevice =
@@ -47,7 +50,7 @@ window.GAME_SPEECH = (function () {
     k:  { tokens: ["k", "ca", "ka", "kéo"], phrases: ["chữ k", "chữ ca", "cái kéo"] },
     g:  { tokens: ["g", "gờ", "gơ", "ghờ", "gấu"], phrases: ["chữ g", "chữ gờ", "con gấu"] },
     p:  { tokens: ["p", "pờ", "pơ", "pê", "pin"], phrases: ["chữ p", "chữ pờ", "đèn pin"] },
-    q:  { tokens: ["q", "quờ", "quơ", "cu", "ku", "quy", "qui", "cam"], phrases: ["chữ q", "chữ cu", "chữ quờ", "quả cam"] },
+    q:  { tokens: ["q", "cu", "cù", "cú", "củ", "cũ", "cụ", "ku", "qu", "quy", "qui"], phrases: ["chữ cu", "âm cu", "chữ quy", "quả cam"] },
     r:  { tokens: ["r", "rờ", "rơ", "robot"], phrases: ["chữ r", "chữ rờ", "e rờ", "rô bốt", "rô-bốt"] },
     s:  { tokens: ["s", "sờ", "xờ", "sơ", "xơ", "sao"], phrases: ["chữ s", "chữ sờ", "ét sờ", "ngôi sao"] },
     x:  { tokens: ["x", "xờ", "sờ", "xơ", "sơ", "xe"], phrases: ["chữ x", "chữ xờ", "ích xì", "xe cứu hỏa"] },
@@ -104,10 +107,19 @@ window.GAME_SPEECH = (function () {
 
   function stopAll() {
     const hadActiveMic = Boolean(isRunning || activeStream || recognition || recorder || audioCtx);
+    speechSessionToken += 1;
     isRunning = false;
     if (strictTimer) {
       clearTimeout(strictTimer);
       strictTimer = null;
+    }
+    if (deliverTimer) {
+      clearTimeout(deliverTimer);
+      deliverTimer = null;
+    }
+    if (finalWrongTimer) {
+      clearTimeout(finalWrongTimer);
+      finalWrongTimer = null;
     }
     if (rafId) {
       cancelAnimationFrame(rafId);
@@ -152,6 +164,7 @@ window.GAME_SPEECH = (function () {
     onError
   }) {
     stopAll();
+    const mySpeechToken = ++speechSessionToken;
     isRunning = true;
     recordedChunks = [];
     let energyProgress = 0;
@@ -164,6 +177,14 @@ window.GAME_SPEECH = (function () {
       if (strictTimer) {
         clearTimeout(strictTimer);
         strictTimer = null;
+      }
+      if (deliverTimer) {
+        clearTimeout(deliverTimer);
+        deliverTimer = null;
+      }
+      if (finalWrongTimer) {
+        clearTimeout(finalWrongTimer);
+        finalWrongTimer = null;
       }
       if (rafId) {
         cancelAnimationFrame(rafId);
@@ -189,7 +210,9 @@ window.GAME_SPEECH = (function () {
         audioCtx = null;
       }
       restoreLoudSpeakerForIOS();
-      setTimeout(() => {
+      deliverTimer = setTimeout(() => {
+        deliverTimer = null;
+        if (mySpeechToken !== speechSessionToken) return;
         restoreLoudSpeakerForIOS();
         cb();
       }, isIOSDevice ? 360 : 120);
@@ -319,8 +342,10 @@ window.GAME_SPEECH = (function () {
 
           if (hasFinal && heardCandidates.length > 0) {
             gotFinalWrong = true;
-            setTimeout(() => {
-              if (!speechMatched && !finished && isRunning) {
+            if (finalWrongTimer) clearTimeout(finalWrongTimer);
+            finalWrongTimer = setTimeout(() => {
+              finalWrongTimer = null;
+              if (mySpeechToken === speechSessionToken && !speechMatched && !finished && isRunning) {
                 triggerMismatch("wrong_word");
               }
             }, 350);

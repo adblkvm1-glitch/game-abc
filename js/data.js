@@ -735,7 +735,7 @@ window.GAME_DATA = (function () {
       id: "q",
       lower: "q",
       upper: "Q",
-      phonetic: "quờ",
+      phonetic: "cu",
       word: "quả cam",
       wordHtml: "<span class='hl'>q</span>uả cam",
       emoji: "🍊",
@@ -743,7 +743,7 @@ window.GAME_DATA = (function () {
       tip: "Bụng tròn bên trái, chân dài cắm xuống ở BÊN PHẢI (luôn rủ bạn u đi cùng!)",
       inDungName: false,
       confusables: ["p", "g", "d", "b"],
-      speechAccept: ["quờ", "quơ", "quy", "cu", "quả cam", "quả", "cam", "quạt", "quà"],
+      speechAccept: ["cu", "cù", "cú", "củ", "cũ", "cụ", "ku", "qu", "q", "quy", "qui", "quả cam", "quả", "quạt", "quà"],
       parts: [
         {
           name: "Bụng tròn bên trái",

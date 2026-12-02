@@ -344,7 +344,7 @@ LETTERS_V2_SPEC = [
     ("h",  "hờ",  "hà mã",        "giống chiếc ghế tựa có lưng cao ở bên trái"),
     ("k",  "ca",  "cái kéo",      "cột cao bên trái ghép với hai lưỡi kéo xiên sang phải"),
     ("p",  "pờ",  "đèn pin",      "chân dài cắm thẳng xuống dưới ở bên trái, bụng tròn bên phải"),
-    ("q",  "quờ", "quả cam",      "bụng cam tròn bên trái, chân dài cắm thẳng xuống ở bên phải"),
+    ("q",  "cu",  "quả cam",      "bụng cam tròn bên trái, chân dài cắm thẳng xuống ở bên phải"),
     ("g",  "gờ",  "con gấu",      "đầu tròn ở trên và cái đuôi móc cong xuống dưới, chữ cuối tên Dũng"),
     ("y",  "i",   "chim yến",     "hai cánh chim chụm lại và chiếc đuôi dài thả xuống dưới"),
     ("s",  "sờ",  "ngôi sao",     "uốn lượn mềm mại như đường trượt siêu tốc"),

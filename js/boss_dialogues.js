@@ -452,7 +452,7 @@ window.BOSS_DIALOGUES = {
         "monsterIdx": 65,
         "monsterNum": 66,
         "monsterName": "Chiến Xa Rô-bốt Xe Lu Thép",
-        "introText": "ình ình! Chiến Xa Rô-bốt Xe Lu ta cán phẳng mọi chướng ngại trên đại lộ! Dũng kia, mau chinh phục chữ e để mở đường tiến lên!",
+        "introText": "Ình ình! Chiến Xa Rô-bốt Xe Lu ta cán phẳng mọi chướng ngại trên đại lộ! Dũng kia, mau chinh phục chữ e để mở đường tiến lên!",
         "readyText": "Khá khen cho Dũng! Ngươi vượt qua chữ e mượt như đường cao tốc! Tiến lên thử sức với con lăn thép của ta!",
         "introClip": "boss3_intro_e",
         "readyClip": "boss3_ready_e",

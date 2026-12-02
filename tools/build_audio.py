@@ -53,7 +53,7 @@ LETTERS_SPEC = [
     ("h",  "hờ",     "hà mã",         "Chữ hờ: hờ! Trong từ hà mã. Cột cao bên trái và một vòm tròn!", "Đây là chữ hờ có lưng cao như cái ghế nhé!"),
     ("k",  "ca",     "cái kéo",       "Chữ ca: ca! Trong từ cái kéo. Cột cao và hai nét xiên bên phải!", "Đây là chữ ca có hai nét xiên như cái kéo nhé!"),
     ("p",  "pờ",     "đèn pin",       "Chữ pờ: pờ! Trong từ đèn pin. Chân thẳng kéo xuống ở bên trái!", "Đây là chữ pờ có chân dài bên trái nhé!"),
-    ("q",  "quờ",    "quả cam",       "Chữ quờ: quờ! Trong từ quả cam. Bụng bên trái, chân dài bên phải!", "Đây là chữ quờ có chân dài bên phải nhé!"),
+    ("q",  "cu",     "quả cam",       "Chữ cu: cu! Trong từ quả cam. Bụng bên trái, chân dài bên phải!", "Đây là chữ cu có chân dài bên phải nhé!"),
     ("g",  "gờ",     "con gấu",       "Chữ gờ: gờ! Trong từ con gấu. Đầu tròn và đuôi cong móc xuống dưới!", "Đây là chữ gờ có đuôi móc cong xuống dưới nhé!"),
     ("y",  "i",      "chim yến",      "Chữ i dài, phát âm là: i! Trong từ chim yến. Có cái đuôi dài kéo xuống!", "Đây là chữ i dài có đuôi kéo xuống dưới nhé!"),
     ("s",  "sờ",     "ngôi sao",      "Chữ sờ: sờ! Trong từ ngôi sao. Một nét cong uốn lượn!", "Đây là chữ sờ một nét cong uốn lượn nhé!"),

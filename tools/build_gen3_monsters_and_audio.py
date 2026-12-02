@@ -90,7 +90,7 @@ GEN3_BOSSES_29 = [
     ),
     (
         66, "e", "e", "e", "Chiến Xa Rô-bốt Xe Lu Thép",
-        "ình ình! Chiến Xa Rô-bốt Xe Lu ta cán phẳng mọi chướng ngại trên đại lộ! Dũng kia, mau chinh phục chữ e để mở đường tiến lên!",
+        "Ình ình! Chiến Xa Rô-bốt Xe Lu ta cán phẳng mọi chướng ngại trên đại lộ! Dũng kia, mau chinh phục chữ e để mở đường tiến lên!",
         "Ình ình! Chiến Xa Rô bốt Xe Lu ta cán phẳng mọi chướng ngại trên đại lộ! Dũng kia, mau chinh phục chữ e để mở đường tiến lên!",
         "Khá khen cho Dũng! Ngươi vượt qua chữ e mượt như đường cao tốc! Tiến lên thử sức với con lăn thép của ta!",
         "Khá khen cho Dũng! Ngươi vượt qua chữ e mượt như đường cao tốc! Tiến lên thử sức với con lăn thép của ta!",
@@ -334,7 +334,7 @@ LETTERS_V3_SPEC = [
     ("h",  "hờ",  "hà mã",        "cột cao thẳng tắp bên trái nối với một vòm cầu bên phải"),
     ("k",  "ca",  "cái kéo",      "lưng thẳng cao kết hợp hai nét xiên mở ra như càng kéo"),
     ("p",  "pờ",  "đèn pin",      "nét thẳng kéo dài xuống dưới bên trái và vòng tròn ở trên bên phải"),
-    ("q",  "quờ", "quả cam",      "vòng cam tròn bên trái đi cùng nét thẳng dài xuống dưới bên phải"),
+    ("q",  "cu",  "quả cam",      "vòng cam tròn bên trái đi cùng nét thẳng dài xuống dưới bên phải"),
     ("g",  "gờ",  "con gấu",      "vòng tròn xinh ở trên nối chiếc móc câu cong dưới đáy, chữ cuối tên Dũng"),
     ("y",  "i",   "chim yến",     "nét xiên ngắn gặp nét xiên dài tạo thành chiếc đuôi chim yến"),
     ("s",  "sờ",  "ngôi sao",     "cong trên rồi lượn dưới uyển chuyển như dòng suối nhỏ"),

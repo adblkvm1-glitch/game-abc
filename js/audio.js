@@ -29,7 +29,25 @@ window.GAME_AUDIO = (function () {
   let activeSafetyTimer = null;
   let activeBufferSource = null;
   let activeHasCallback = false; // Đánh dấu đang phát câu chuyển bước/thoại Boss có callback quan trọng -> không cho replayLast() cắt ngang!
+  let isPlaybackPending = false;
   let lastReplayTs = 0;
+
+  const ASSET_VER = (() => {
+    try {
+      const sc = document.querySelector('script[src*="js/audio.js"]');
+      const m = sc && sc.getAttribute("src") && sc.getAttribute("src").match(/[?&]v=([^&]+)/);
+      return m ? m[1] : "";
+    } catch (_) {
+      return "";
+    }
+  })();
+
+  function withAssetVer(url) {
+    if (!ASSET_VER || !url || url.startsWith("blob:") || url.startsWith("data:") || url.includes("?v=")) {
+      return url;
+    }
+    return `${url}?v=${encodeURIComponent(ASSET_VER)}`;
+  }
 
   const rawArrayBufferCache = {}; // url -> Promise<ArrayBuffer> (nạp sẵn ngay khi mở trang, không cần đợi chạm!)
   const decodedBufferCache = {};  // url -> AudioBuffer
@@ -40,13 +58,23 @@ window.GAME_AUDIO = (function () {
 
   // Nạp sẵn các file âm thanh mở đầu vào RAM ngay khi vừa vào web để trên iPad chạm phát kêu ngay (0ms trễ mạng!)
   function prefetchRawAudio(url) {
-    if (url.startsWith("blob:") || url.startsWith("data:")) return null;
-    if (!rawArrayBufferCache[url]) {
-      rawArrayBufferCache[url] = fetch(url)
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
-        .catch(() => null);
+    if (!url || url.startsWith("blob:") || url.startsWith("data:")) return null;
+    const verUrl = withAssetVer(url);
+    if (!rawArrayBufferCache[verUrl]) {
+      rawArrayBufferCache[verUrl] = fetch(verUrl)
+        .then((r) => {
+          if (!r.ok) {
+            delete rawArrayBufferCache[verUrl];
+            return null;
+          }
+          return r.arrayBuffer();
+        })
+        .catch(() => {
+          delete rawArrayBufferCache[verUrl];
+          return null;
+        });
     }
-    return rawArrayBufferCache[url];
+    return rawArrayBufferCache[verUrl];
   }
 
   [
@@ -127,10 +155,14 @@ window.GAME_AUDIO = (function () {
   // Khôi phục loa ngoài (Loudspeaker) trên iPadOS/iOS Safari ngay sau khi đóng Micro!
   function resetOutputRoute() {
     if (activeBufferSource) {
-      try { activeBufferSource.stop(); } catch (_) {}
+      try {
+        activeBufferSource.onended = null;
+        activeBufferSource.stop();
+        activeBufferSource.disconnect();
+      } catch (_) {}
       activeBufferSource = null;
     }
-    if (audioCtx) {
+    if (isIOSDevice && audioCtx) {
       try { audioCtx.close(); } catch (_) {}
       audioCtx = null;
       webAudioUnlocked = false;
@@ -309,6 +341,7 @@ window.GAME_AUDIO = (function () {
   function stopVoice() {
     activePlayToken += 1;
     activeHasCallback = false;
+    isPlaybackPending = false;
     if (activeSafetyTimer) {
       clearTimeout(activeSafetyTimer);
       activeSafetyTimer = null;
@@ -321,6 +354,8 @@ window.GAME_AUDIO = (function () {
       } catch (_) {}
       activeBufferSource = null;
     }
+    voiceEl.onloadedmetadata = null;
+    voiceEl.onplaying = null;
     voiceEl.onended = null;
     voiceEl.onerror = null;
     try {
@@ -395,10 +430,10 @@ window.GAME_AUDIO = (function () {
       const playRate = rate || 1.0;
       src.playbackRate.value = playRate;
 
-      // Đặt lại hẹn giờ an toàn khớp CHÍNH XÁC thời lượng thực của file MP3 (+ 900ms dự phòng) -> KHÔNG BAO GIỜ ngắt sớm lời hướng dẫn dài 12-20s!
-      const exactMs = Math.ceil((buf.duration / playRate) * 1000) + 900;
+      // Đặt lại hẹn giờ an toàn khớp CHÍNH XÁC thời lượng thực của file MP3 (+ 1500ms dự phòng) -> KHÔNG BAO GIỜ ngắt sớm lời hướng dẫn dài 12-20s!
+      const exactMs = Math.ceil((buf.duration / playRate) * 1000) + 1500;
       if (activeSafetyTimer) clearTimeout(activeSafetyTimer);
-      activeSafetyTimer = setTimeout(finishCb, Math.max(2500, exactMs));
+      activeSafetyTimer = setTimeout(finishCb, Math.max(3000, exactMs));
 
       const gainNode = ctx.createGain();
       gainNode.gain.value = isIOSDevice ? 2.15 : 1.15;
@@ -444,6 +479,8 @@ window.GAME_AUDIO = (function () {
     } catch (_) {}
     const myToken = activePlayToken;
     activeHasCallback = Boolean(onEnded);
+    isPlaybackPending = true;
+    const playTargetUrl = withAssetVer(url);
 
     if (saveReplay) {
       lastActionReplay = () => playUrl(url, fallbackText, null, false);
@@ -454,6 +491,7 @@ window.GAME_AUDIO = (function () {
       if (done || myToken !== activePlayToken) return;
       done = true;
       activeHasCallback = false;
+      isPlaybackPending = false;
       if (activeSafetyTimer) {
         clearTimeout(activeSafetyTimer);
         activeSafetyTimer = null;
@@ -477,25 +515,26 @@ window.GAME_AUDIO = (function () {
       finish();
     };
 
-    // Dự phòng mạng chậm ban đầu 26s (ngay khi giải mã xong file MP3 sẽ tự cập nhật khít theo buf.duration + 0.9s!)
+    // Dự phòng mạng chậm ban đầu 26s (ngay khi giải mã xong file MP3 sẽ tự cập nhật khít theo buf.duration + 1.5s!)
     activeSafetyTimer = setTimeout(finish, 26000);
 
-    playViaWebAudio(url, 1.0, myToken, finish).then((playedOk) => {
+    playViaWebAudio(playTargetUrl, 1.0, myToken, finish).then((playedOk) => {
       if (playedOk || done || myToken !== activePlayToken) {
         return;
       }
       voiceEl.muted = false;
       setVoicePitch(1.0, true);
-      voiceEl.onloadedmetadata = () => {
+      voiceEl.onplaying = () => {
         if (myToken !== activePlayToken || done) return;
         if (Number.isFinite(voiceEl.duration) && voiceEl.duration > 0) {
+          const remainMs = Math.ceil(Math.max(0, voiceEl.duration - voiceEl.currentTime) * 1000) + 2200;
           if (activeSafetyTimer) clearTimeout(activeSafetyTimer);
-          activeSafetyTimer = setTimeout(finish, Math.ceil(voiceEl.duration * 1000) + 900);
+          activeSafetyTimer = setTimeout(finish, Math.max(3000, remainMs));
         }
       };
       voiceEl.onended = finish;
       voiceEl.onerror = runFallback;
-      voiceEl.src = url;
+      voiceEl.src = playTargetUrl;
       try { voiceEl.load(); } catch (_) {}
 
       const p = voiceEl.play();
@@ -521,13 +560,15 @@ window.GAME_AUDIO = (function () {
     stopVoice();
     const myToken = activePlayToken;
     activeHasCallback = Boolean(onEnded);
-    const url = `audio/${clipKey}.mp3`;
+    isPlaybackPending = true;
+    const url = withAssetVer(`audio/${clipKey}.mp3`);
 
     let done = false;
     const finish = () => {
       if (done || myToken !== activePlayToken) return;
       done = true;
       activeHasCallback = false;
+      isPlaybackPending = false;
       if (activeSafetyTimer) {
         clearTimeout(activeSafetyTimer);
         activeSafetyTimer = null;
@@ -543,11 +584,12 @@ window.GAME_AUDIO = (function () {
       }
       voiceEl.muted = false;
       setVoicePitch(0.93, false);
-      voiceEl.onloadedmetadata = () => {
+      voiceEl.onplaying = () => {
         if (myToken !== activePlayToken || done) return;
         if (Number.isFinite(voiceEl.duration) && voiceEl.duration > 0) {
+          const remainMs = Math.ceil((Math.max(0, voiceEl.duration - voiceEl.currentTime) / 0.93) * 1000) + 2200;
           if (activeSafetyTimer) clearTimeout(activeSafetyTimer);
-          activeSafetyTimer = setTimeout(finish, Math.ceil((voiceEl.duration / 0.93) * 1000) + 900);
+          activeSafetyTimer = setTimeout(finish, Math.max(3000, remainMs));
         }
       };
       voiceEl.onended = finish;
@@ -734,7 +776,7 @@ window.GAME_AUDIO = (function () {
     prefetchRawAudio,
     requestInitialWelcome,
     isCallbackActive: () => activeHasCallback,
-    isVoicePlaying: () => Boolean(activeBufferSource) || (!voiceEl.paused && !voiceEl.ended),
+    isVoicePlaying: () => isPlaybackPending || Boolean(activeBufferSource) || (!voiceEl.paused && !voiceEl.ended),
     playClip,
     playBossClip,
     playDefendPrompt,
