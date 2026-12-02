@@ -25,13 +25,36 @@ def find_node() -> str:
 def main():
     node = find_node()
     bakery_js = os.path.join(ROOT, "js", "bakery_data.js")
-    chk = subprocess.run([node, "--check", bakery_js], capture_output=True, text=True)
-    assert chk.returncode == 0, f"Syntax error in bakery_data.js: {chk.stderr}"
+    rig_js = os.path.join(ROOT, "js", "tho_kem_rig.js")
+    sfx_js = os.path.join(ROOT, "js", "bakery_sfx.js")
+    for jf in (bakery_js, rig_js, sfx_js):
+        chk = subprocess.run([node, "--check", jf], capture_output=True, text=True)
+        assert chk.returncode == 0, f"Syntax error in {jf}: {chk.stderr}"
 
     eval_code = r"""
     global.window = {};
     require('./js/bakery_data.js');
+    require('./js/tho_kem_rig.js');
     const B = window.BAKERY_DATA;
+    const R = window.THO_KEM_RIG;
+
+    // Check SVG Rig (b03)
+    if (R.VOCAB_KEYS.length !== 29) throw new Error('Vocab icon count: ' + R.VOCAB_KEYS.length);
+    for (const mood of ['idle', 'talking', 'cheering', 'hugging', 'sleepy']) {
+      const s = R.renderThoKem(mood, { hat: 'hat_crown', dress: 'dress_strawberry', bow: 'bow_fairy_wings', wand: 'wand_star' });
+      if (!s.includes('data-mood="' + mood + '"')) throw new Error('Missing mood: ' + mood);
+    }
+    for (const g of R.GUESTS) {
+      if (!R.renderGuest(g.id, 'hungry').includes('<svg') || !R.renderGuest(g.id, 'munching').includes('<svg')) {
+        throw new Error('Guest SVG error: ' + g.id);
+      }
+    }
+    for (const l of B.ALPHABET_29) {
+      if (!R.VOCAB_KEYS.includes(l.id)) throw new Error('Missing vocab key: ' + l.id);
+      if (!R.renderVocabIcon(l.id).includes('<svg') || !R.renderShapedCake(l.id).includes('<svg')) {
+        throw new Error('Vocab/cake SVG error: ' + l.id);
+      }
+    }
 
     // 1. Check 29 letters exact
     if (B.ALPHABET_29.length !== 29) throw new Error('Expected 29 letters, got ' + B.ALPHABET_29.length);
