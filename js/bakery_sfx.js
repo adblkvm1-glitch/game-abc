@@ -37,7 +37,7 @@ window.BAKERY_AUDIO = (function () {
     }
   }
 
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     ["pointerdown", "touchstart", "touchend", "click"].forEach((evName) => {
       window.addEventListener(evName, unlockOnFirstGesture, { passive: true });
     });

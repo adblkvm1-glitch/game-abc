@@ -563,11 +563,265 @@ window.BAKERY_ENGINE = (function () {
     }, 1750);
   }
 
-  // Hook sang Pha 4 (sẽ hoàn thiện chi tiết ở b08)
+  // ================= PHA 4: ĐÚT BÁNH CHO BẠN THÚ, HỘP QUÀ NƠ HỒNG & TỦ ĐỒ (Feed, Gift & Wardrobe) =================
+  // Mở khóa 1 món mới không trùng lặp trong 18 món sưu tầm cho tới khi đủ trọn bộ 18/18
+  function unlockNextWardrobeItem(targetSave = save) {
+    const remaining = BDATA.WARDROBE_ITEMS.filter((it) => !targetSave.unlockedItems.includes(it.id));
+    if (remaining.length === 0) return null;
+    // Ưu tiên mở váy/vương miện ở những hộp quà đầu tiên để bé mặc lên người Thỏ Kem thấy rõ ngay!
+    const dressFirst = remaining.find((it) => it.slot === "dress") || remaining[0];
+    targetSave.unlockedItems.push(dressFirst.id);
+    if (!targetSave.equipped[dressFirst.slot]) {
+      targetSave.equipped[dressFirst.slot] = dressFirst.id;
+    }
+    return dressFirst;
+  }
+
   function startFeedCustomer() {
     clearPendingTimer();
+    runtime.fedDone = false;
     runtime.scene = "feed";
     renderBakery();
+  }
+
+  function completeFeedingCake() {
+    if (runtime.scene !== "feed" || runtime.fedDone) return;
+    runtime.fedDone = true;
+    const letter = BDATA.BY_ID[runtime.currentLetterId];
+
+    // Lưu tiến độ bền vững
+    save.totalCakesBaked = Number(save.totalCakesBaked || 0) + 1;
+    save.letterCounts[letter.id] = Number(save.letterCounts[letter.id] || 0) + 1;
+    if (!save.completedLetters.includes(letter.id)) {
+      save.completedLetters.push(letter.id);
+    }
+    runtime.cakesInSession += 1;
+    persistSave();
+
+    BAUDIO.sfxHappyMunch();
+    renderBakery();
+
+    speakBakery(
+      `feed_thanks_${letter.id}`,
+      `Nhoàm nhoàm! Bánh chữ ${letter.phonetic}, ${letter.word} ngon tuyệt, cảm ơn con nhé!`,
+      null,
+      false
+    );
+
+    const shouldOpenGift =
+      save.totalCakesBaked % 3 === 0 && save.unlockedItems.length < BDATA.WARDROBE_ITEMS.length;
+
+    runtime.pendingTimer = setTimeout(() => {
+      runtime.guestIdx += 1;
+      if (shouldOpenGift) {
+        startGiftBoxScene();
+      } else {
+        advanceAfterCakeOrRest();
+      }
+    }, 1550);
+  }
+
+  function advanceAfterCakeOrRest() {
+    const limit = Number(save.sessionCakeLimit);
+    if (limit > 0 && runtime.cakesInSession >= limit) {
+      enterSleepyScene();
+    } else {
+      startCustomerOrder();
+    }
+  }
+
+  function startGiftBoxScene() {
+    clearPendingTimer();
+    runtime.giftOpened = false;
+    runtime.newlyUnlockedItem = null;
+    runtime.scene = "gift";
+    renderBakery();
+    speakBakery(
+      "bk_gift_ready",
+      "Tuyệt quá! Con làm được ba chiếc bánh thơm lừng rồi! Chạm mở hộp quà nơ hồng xem có gì bên trong nào!"
+    );
+  }
+
+  function openPinkGiftBox() {
+    if (runtime.scene !== "gift" || runtime.giftOpened) return;
+    runtime.giftOpened = true;
+    const item = unlockNextWardrobeItem(save);
+    runtime.newlyUnlockedItem = item;
+    persistSave();
+    BAUDIO.sfxGiftFanfare();
+    renderBakery();
+    if (item) {
+      speakBakery("bk_wardrobe_equip", `Oa, con nhận được ${item.name} xinh quá!`, null, false);
+    }
+  }
+
+  function toggleEquipWardrobeItem(itemId) {
+    const item = BDATA.WARDROBE_ITEMS.find((x) => x.id === itemId);
+    if (!item || !save.unlockedItems.includes(item.id)) return;
+    save.equipped[item.slot] = save.equipped[item.slot] === item.id ? null : item.id;
+    persistSave();
+    BAUDIO.sfxMagicSparkle();
+    renderBakery();
+    speakBakery("bk_wardrobe_equip", "Ôi lung linh quá! Thỏ Kem cảm ơn con nhiều nhé!", null, false);
+  }
+
+  function renderFeedScene() {
+    const letter = BDATA.BY_ID[runtime.currentLetterId];
+    const guest = getCurrentGuest();
+    const fed = Boolean(runtime.fedDone);
+
+    return `
+      <div class="bk-order-scene" data-testid="bakery-feed-scene">
+        <!-- Khách thú há miệng chờ hoặc nhai bánh bắn tim hồng -->
+        <div class="bk-guest-col" data-testid="bk-feed-guest-target">
+          ${RIG.renderGuest(guest.id, fed ? "munching" : "hungry", { width: 176 })}
+        </div>
+
+        <!-- Chiếc bánh kem tạo hình thơm lừng: Chạm 1 lần hoặc kéo đút cho bạn thú! -->
+        ${
+          !fed
+            ? `<button type="button" class="bk-feed-cake-btn" data-interactive="true" data-testid="bk-btn-feed-cake" aria-label="Đút bánh ${letter.word} cho ${guest.name}">
+                 ${RIG.renderShapedCake(letter.id, { size: 152 })}
+               </button>`
+            : `<div style="background:#FFF8E7;border:4px solid #F472B6;border-radius:30px;padding:12px 22px;text-align:center;animation:bkPopIn 0.35s ease;">
+                 <div style="font-size:2.4rem;">💖🧁💖</div>
+                 <div class="bk-order-word-label">${letter.wordHtml}</div>
+               </div>`
+        }
+
+        <div data-tk-dynamic="1" data-tk-width="168">
+          ${RIG.renderThoKem(fed ? "cheering" : "idle", save.equipped, { width: 168 })}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGiftScene() {
+    const opened = Boolean(runtime.giftOpened);
+    const item = runtime.newlyUnlockedItem;
+
+    return `
+      <div class="bk-order-scene" data-testid="bakery-gift-scene">
+        <div data-tk-dynamic="1" data-tk-width="176">
+          ${RIG.renderThoKem(opened ? "cheering" : "hugging", save.equipped, { width: 176 })}
+        </div>
+
+        ${
+          !opened
+            ? `<button type="button" class="bk-gift-box-btn" data-interactive="true" data-testid="bk-btn-gift-box" aria-label="Mở Hộp Quà Nơ Hồng">
+                 🎁
+               </button>`
+            : `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;background:#FFFFFF;border:5px solid #F472B6;border-radius:34px;padding:16px 24px;animation:bkPopIn 0.38s ease;">
+                 <div style="font-size:3.4rem;">${item ? item.icon : "👑"}</div>
+                 <div style="font-weight:800;font-size:1.3rem;color:#9D174D;">${item ? item.name : "Đủ trọn bộ 18 món!"}</div>
+                 <div style="display:flex;gap:16px;">
+                   <button type="button" class="bk-round-nav-btn" style="width:104px;height:92px;min-width:104px;min-height:92px;font-size:2.2rem;" data-interactive="true" data-testid="bk-btn-gift-wardrobe" aria-label="Vào tủ đồ mặc váy">
+                     👗
+                   </button>
+                   <button type="button" class="bk-round-nav-btn mint-btn" style="width:104px;height:92px;min-width:104px;min-height:92px;font-size:2.2rem;" data-interactive="true" data-testid="bk-btn-gift-continue" aria-label="Làm bánh tiếp">
+                     🧁
+                   </button>
+                 </div>
+               </div>`
+        }
+      </div>
+    `;
+  }
+
+  function renderWardrobeScene() {
+    const itemsHtml = BDATA.WARDROBE_ITEMS.map((it) => {
+      const isUnlocked = save.unlockedItems.includes(it.id);
+      const isEquipped = save.equipped[it.slot] === it.id;
+      return `
+        <button type="button"
+          class="bk-wardrobe-item-btn ${isEquipped ? "equipped" : ""} ${isUnlocked ? "" : "locked"}"
+          ${isUnlocked ? `data-interactive="true" data-wardrobe-id="${it.id}" data-testid="bk-wardrobe-item-${it.id}"` : 'disabled tabindex="-1"'}
+          title="${it.name}">
+          <span>${isUnlocked ? it.icon : "🔒"}</span>
+          <span style="font-size:0.72rem;font-weight:800;color:#831843;line-height:1.1;">${isEquipped ? "✅ Đang mặc" : isUnlocked ? "Chạm mặc" : "Quà bánh"}</span>
+        </button>
+      `;
+    }).join("");
+
+    return `
+      <div class="bk-panel-scene" data-testid="bakery-wardrobe-scene">
+        <!-- Bên trái: Búp bê Thỏ Kem thay đồ trực tiếp + Quầy bánh + Nút Làm Bánh Tiếp -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div style="position:relative;">
+            <div data-tk-dynamic="1" data-tk-width="174">
+              ${RIG.renderThoKem("cheering", save.equipped, { width: 174 })}
+            </div>
+            <div style="position:absolute;right:-24px;bottom:8px;">
+              ${RIG.renderCounterDecor(save.equipped.decor, 68)}
+            </div>
+          </div>
+          <button type="button" class="bk-round-nav-btn mint-btn" style="width:108px;height:88px;min-width:108px;min-height:88px;font-size:2.2rem;" data-interactive="true" data-testid="bk-wardrobe-continue-btn" aria-label="Tiếp tục làm bánh">
+            🧁
+          </button>
+        </div>
+
+        <!-- Bên phải: Tủ 18 món đồ sưu tầm -->
+        <div class="bk-wardrobe-grid" data-testid="bk-wardrobe-grid">
+          ${itemsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindFeedGiftWardrobeEvents(root) {
+    const feedBtn = root.querySelector('[data-testid="bk-btn-feed-cake"]');
+    if (feedBtn) {
+      let draggingCake = false;
+      feedBtn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        draggingCake = true;
+        BAUDIO.sfxBoing();
+      });
+      feedBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        draggingCake = false;
+        completeFeedingCake();
+      });
+      const guestCol = root.querySelector('[data-testid="bk-feed-guest-target"]');
+      if (guestCol) {
+        guestCol.addEventListener("pointerup", () => {
+          if (draggingCake) {
+            draggingCake = false;
+            completeFeedingCake();
+          }
+        });
+      }
+    }
+
+    const giftBtn = root.querySelector('[data-testid="bk-btn-gift-box"]');
+    if (giftBtn) {
+      giftBtn.addEventListener("pointerdown", () => BAUDIO.sfxBoing());
+      giftBtn.addEventListener("click", () => openPinkGiftBox());
+    }
+
+    const giftWardrobeBtn = root.querySelector('[data-testid="bk-btn-gift-wardrobe"]');
+    if (giftWardrobeBtn) {
+      giftWardrobeBtn.addEventListener("click", () => {
+        runtime.scene = "wardrobe";
+        renderBakery();
+      });
+    }
+
+    const giftContBtn = root.querySelector('[data-testid="bk-btn-gift-continue"]');
+    if (giftContBtn) {
+      giftContBtn.addEventListener("click", () => advanceAfterCakeOrRest());
+    }
+
+    root.querySelectorAll("[data-wardrobe-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        toggleEquipWardrobeItem(btn.getAttribute("data-wardrobe-id"));
+      });
+    });
+
+    const wardContBtn = root.querySelector('[data-testid="bk-wardrobe-continue-btn"]');
+    if (wardContBtn) {
+      wardContBtn.addEventListener("click", () => advanceAfterCakeOrRest());
+    }
   }
 
   function renderJarsScene() {
@@ -986,6 +1240,12 @@ window.BAKERY_ENGINE = (function () {
       bodyHtml = renderJarsScene();
     } else if (runtime.scene === "oven") {
       bodyHtml = renderOvenScene();
+    } else if (runtime.scene === "feed") {
+      bodyHtml = renderFeedScene();
+    } else if (runtime.scene === "gift") {
+      bodyHtml = renderGiftScene();
+    } else if (runtime.scene === "wardrobe") {
+      bodyHtml = renderWardrobeScene();
     } else {
       bodyHtml = renderLobbyScene();
     }
@@ -1004,6 +1264,8 @@ window.BAKERY_ENGINE = (function () {
       bindMagicEvents(root);
     } else if (runtime.scene === "jars") {
       bindJarsEvents(root);
+    } else if (runtime.scene === "feed" || runtime.scene === "gift" || runtime.scene === "wardrobe") {
+      bindFeedGiftWardrobeEvents(root);
     }
   }
 
@@ -1066,7 +1328,7 @@ window.BAKERY_ENGINE = (function () {
   }
 
   // Hỗ trợ mở thẳng chế độ ?preview=art để kiểm tra nhân vật & 29 icon SVG
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     window.addEventListener("DOMContentLoaded", () => {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -1086,6 +1348,7 @@ window.BAKERY_ENGINE = (function () {
     onLeaveBakery,
     startCustomerOrder,
     startFrostingTrace,
+    unlockNextWardrobeItem,
     resetBakerySave
   };
 })();

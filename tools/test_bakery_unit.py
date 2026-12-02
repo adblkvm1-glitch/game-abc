@@ -112,8 +112,17 @@ def main():
       }
     }
 
-    // 7. Check 18 wardrobe items
+    // 7. Check 18 wardrobe items & non-duplicate Gift Box unlocking (b08)
     if (B.WARDROBE_ITEMS.length !== 18) throw new Error('Expected 18 wardrobe items, got ' + B.WARDROBE_ITEMS.length);
+    require('./js/bakery_sfx.js');
+    require('./js/bakery_engine.js');
+    const mockSave = { unlockedItems: [], equipped: { hat: null, dress: null, bow: null, wand: null, decor: null } };
+    for (let i = 0; i < 18; i++) {
+      const got = window.BAKERY_ENGINE.unlockNextWardrobeItem(mockSave);
+      if (!got) throw new Error('Expected item at step ' + i);
+    }
+    if (new Set(mockSave.unlockedItems).size !== 18) throw new Error('Duplicate wardrobe items unlocked!');
+    if (window.BAKERY_ENGINE.unlockNextWardrobeItem(mockSave) !== null) throw new Error('Should return null after 18 items');
 
     console.log(JSON.stringify(B.ALPHABET_29.map(x => ({ lower: x.lower, category: x.category, word: x.word, wordHtml: x.wordHtml }))));
     """
