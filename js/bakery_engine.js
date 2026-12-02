@@ -505,10 +505,155 @@ window.BAKERY_ENGINE = (function () {
     }
   }
 
+  // ================= PHA 3: KỆ 3 LỌ KẸO MỨT & LÒ NƯỚNG PHÉP THUẬT (CandyJarPick & Oven) =================
   function startCandyJarPick() {
     clearPendingTimer();
+    const letter = BDATA.BY_ID[runtime.currentLetterId];
+    const priorCount = Number(save.letterCounts[letter.id] || 0);
+    runtime.jarOptions = BDATA.generateDistractors(letter.id, priorCount);
+    runtime.jarSolved = false;
+    runtime.ovenDone = false;
     runtime.scene = "jars";
     renderBakery();
+
+    speakBakery(
+      `jar_ask_${letter.id}`,
+      `Con tìm lọ kẹo chữ ${letter.phonetic} để rắc lên bánh ${letter.word} nhé!`
+    );
+  }
+
+  function onPickCandyJar(clickedId, btnEl) {
+    if (runtime.scene !== "jars" || runtime.jarSolved) return;
+    const target = BDATA.BY_ID[runtime.currentLetterId];
+    const clicked = BDATA.BY_ID[clickedId];
+    if (!clicked) return;
+
+    if (clicked.id !== target.id) {
+      // Zero-Failure: lọ kẹo lắc lư cười khúc khích tự giới thiệu tên chữ của nó!
+      BAUDIO.sfxSoftPop();
+      if (btnEl) {
+        btnEl.classList.remove("wiggle-giggle");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("wiggle-giggle");
+      }
+      speakBakery(
+        `jar_oops_${clicked.id}`,
+        `Hì hì, tớ là lọ chữ ${clicked.phonetic}, ${clicked.word} cơ!`,
+        null,
+        false
+      );
+      return;
+    }
+
+    // Chạm đúng lọ đích -> Kẹo bay phủ bánh -> Đưa vào Lò Nướng Hồng Phép Thuật quay 1.8 giây!
+    runtime.jarSolved = true;
+    BAUDIO.sfxMagicSparkle();
+    runtime.scene = "oven";
+    runtime.ovenDone = false;
+    renderBakery();
+    speakBakery("bk_oven_baking", "Woa, bánh vào lò nướng phép thuật rồi!", null, false);
+
+    runtime.pendingTimer = setTimeout(() => {
+      runtime.ovenDone = true;
+      BAUDIO.sfxOvenDing();
+      renderBakery();
+      runtime.pendingTimer = setTimeout(() => {
+        startFeedCustomer();
+      }, 850);
+    }, 1750);
+  }
+
+  // Hook sang Pha 4 (sẽ hoàn thiện chi tiết ở b08)
+  function startFeedCustomer() {
+    clearPendingTimer();
+    runtime.scene = "feed";
+    renderBakery();
+  }
+
+  function renderJarsScene() {
+    const target = BDATA.BY_ID[runtime.currentLetterId];
+    const jarsHtml = runtime.jarOptions
+      .map((lid) => {
+        const jLetter = BDATA.BY_ID[lid];
+        const isCorrect = lid === target.id;
+        return `
+          <button type="button" class="bk-candy-jar-btn"
+            data-interactive="true"
+            data-jar-id="${lid}"
+            data-testid="${isCorrect ? "bk-jar-correct" : `bk-jar-distractor-${lid}`}"
+            aria-label="Lọ kẹo chữ ${jLetter.lower}">
+            <span class="bk-candy-jar-lid" style="background:${jLetter.frostingColor};"></span>
+            ${BDATA.renderPrimaryLetterSVG(lid, {
+              size: 82,
+              color: "#831843",
+              strokeWidth: 28,
+              showUpperPair: false
+            })}
+            ${save.showUppercasePair ? `<span style="font-size:1.05rem;font-weight:800;color:#9D174D;margin-top:-6px;">${jLetter.upper} ${jLetter.lower}</span>` : ""}
+          </button>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="bk-jars-oven-scene" data-testid="bakery-jars-scene">
+        <!-- Cột trái: Món bánh đang chờ rắc kẹo -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(255,255,255,0.82);padding:12px 16px;border-radius:28px;border:3.5px solid #F9A8D4;">
+          ${RIG.renderVocabIcon(target.id, { size: 88 })}
+          <div class="bk-order-word-label" style="font-size:1.2rem;">${target.wordHtml}</div>
+        </div>
+
+        <!-- Giữa: Kệ 3 Lọ Kẹo Mứt (122x152px, cách nhau 38px) -->
+        <div class="bk-jars-shelf" data-testid="bk-jars-shelf">
+          ${jarsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderOvenScene() {
+    const target = BDATA.BY_ID[runtime.currentLetterId];
+    const isDone = Boolean(runtime.ovenDone);
+    return `
+      <div class="bk-jars-oven-scene" data-testid="bakery-oven-scene">
+        <div data-tk-dynamic="1" data-tk-width="172">
+          ${RIG.renderThoKem(isDone ? "cheering" : "idle", save.equipped, { width: 172 })}
+        </div>
+
+        <div class="bk-pink-oven ${isDone ? "oven-done" : "baking"}" data-testid="bk-pink-oven">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span style="width:16px;height:16px;border-radius:50%;background:${isDone ? "#4ADE80" : "#FDE047"};border:2px solid #831843;"></span>
+            <span style="font-weight:800;color:#FFF8E7;font-size:1.15rem;">${isDone ? "✨ Ting! Chín rồi!" : "🔥 Đang nướng bánh..."}</span>
+          </div>
+          <div class="bk-oven-window">
+            ${
+              isDone
+                ? RIG.renderShapedCake(target.id, { size: 138 })
+                : BDATA.renderPrimaryLetterSVG(target.id, { size: 96, color: target.frostingColor })
+            }
+          </div>
+          <div style="width:90px;height:10px;border-radius:999px;background:#831843;"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindJarsEvents(root) {
+    root.querySelectorAll(".bk-candy-jar-btn").forEach((btn) => {
+      btn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        btn.dataset.pointerHandled = "1";
+        onPickCandyJar(btn.getAttribute("data-jar-id"), btn);
+      });
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (btn.dataset.pointerHandled === "1") {
+          btn.dataset.pointerHandled = "";
+          return;
+        }
+        onPickCandyJar(btn.getAttribute("data-jar-id"), btn);
+      });
+    });
   }
 
   function renderTraceScene() {
@@ -837,6 +982,10 @@ window.BAKERY_ENGINE = (function () {
       bodyHtml = renderTraceScene();
     } else if (runtime.scene === "magic") {
       bodyHtml = renderMagicScene();
+    } else if (runtime.scene === "jars") {
+      bodyHtml = renderJarsScene();
+    } else if (runtime.scene === "oven") {
+      bodyHtml = renderOvenScene();
     } else {
       bodyHtml = renderLobbyScene();
     }
@@ -853,6 +1002,8 @@ window.BAKERY_ENGINE = (function () {
       bindTraceEvents(root);
     } else if (runtime.scene === "magic") {
       bindMagicEvents(root);
+    } else if (runtime.scene === "jars") {
+      bindJarsEvents(root);
     }
   }
 
