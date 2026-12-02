@@ -378,11 +378,16 @@
 
   // ================= BẮT ĐẦU HÀNH TRÌNH CHẠY 2D + NGƯNG ĐỌNG THỜI GIAN =================
   // Hàm xáo trộn ngẫu nhiên chuẩn Fisher-Yates giúp mỗi lần chơi là một lộ trình chữ cái & quái thú mới mẻ!
-  function shuffleList(arr) {
+  let lastPlayedLetterId = "";
+  function shuffleList(arr, avoidFirstItem = "") {
     const copy = [...arr];
     for (let i = copy.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    if (copy.length > 1 && avoidFirstItem && copy[0] === avoidFirstItem) {
+      const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
+      [copy[0], copy[swapIdx]] = [copy[swapIdx], copy[0]];
     }
     return copy;
   }
@@ -423,12 +428,12 @@
       startIdx = 0;
     } else {
       // Lộ trình học NGẪU NHIÊN 100% các chữ chưa chinh phục để bé 4 tuổi chơi lại nhiều lần luôn hào hứng!
-      const unlearned = shuffleList(DATA.PEDAGOGICAL_29_ORDER.filter((id) => !hp.completed.includes(id)));
+      const unlearned = shuffleList(DATA.PEDAGOGICAL_29_ORDER.filter((id) => !hp.completed.includes(id)), lastPlayedLetterId);
       if (unlearned.length > 0) {
         queue = unlearned;
       } else {
-        // Nếu đã hoàn thành đủ 29/29 mà bé bấm chơi tiếp -> xáo trộn mới toàn bộ 29 chữ!
-        queue = shuffleList(DATA.PEDAGOGICAL_29_ORDER);
+        // Nếu đã hoàn thành đủ 29/29 mà bé bấm chơi tiếp -> xáo trộn mới toàn bộ 29 chữ (không lặp chữ vừa chơi cuối)!
+        queue = shuffleList(DATA.PEDAGOGICAL_29_ORDER, lastPlayedLetterId);
       }
       startIdx = 0;
     }
@@ -484,6 +489,7 @@
     const hp = getHeroProg(session.heroId);
     const tier = RENDERER.getTierFromCount(hp.completed.length);
     const letter = currentLetter();
+    lastPlayedLetterId = letter.id;
     const globalIdx = DATA.PEDAGOGICAL_29_ORDER.indexOf(letter.id);
 
     // Với Chiến Binh Rồng Sấm (draco): MỖI CHỮ CÁI đều là 1 trận diệt Quái Vật để rơi ra 1 món trang bị lắp thẳng lên người!
@@ -539,14 +545,19 @@
       [
         `audio/${letter.id}_intro.mp3`,
         `audio/${letter.id}_intro_v2.mp3`,
+        `audio/${letter.id}_intro_v3.mp3`,
         `audio/${letter.id}_find.mp3`,
         `audio/${letter.id}_find_v2.mp3`,
+        `audio/${letter.id}_find_v3.mp3`,
         `audio/${letter.id}_trace.mp3`,
         `audio/${letter.id}_trace_v2.mp3`,
+        `audio/${letter.id}_trace_v3.mp3`,
         `audio/${letter.id}_speak.mp3`,
         `audio/${letter.id}_speak_v2.mp3`,
+        `audio/${letter.id}_speak_v3.mp3`,
         `audio/defend_${letter.id}.mp3`,
         `audio/defend_${letter.id}_v2.mp3`,
+        `audio/defend_${letter.id}_v3.mp3`,
         bossDlg && bossDlg.introClip ? `audio/${bossDlg.introClip}.mp3` : "",
         bossDlg && bossDlg.readyClip ? `audio/${bossDlg.readyClip}.mp3` : "",
         bossDlg && bossDlg.critClip ? `audio/${bossDlg.critClip}.mp3` : ""
@@ -689,7 +700,7 @@
         badge.style.background = "#EFF6FF";
         badge.style.borderColor = "#60A5FA";
       }
-      sitClip = `sit_monster_${Math.floor(Math.random() * 12)}`;
+      sitClip = `sit_monster_${Math.floor(Math.random() * 18)}`;
     }
 
     // Với Quái Vật đã nói lời thách đấu hùng hồn trước đó -> vào thẳng giọng cô giáo đọc hướng dẫn chữ cái ngay!

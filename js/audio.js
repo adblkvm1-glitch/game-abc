@@ -53,6 +53,8 @@ window.GAME_AUDIO = (function () {
     "audio/sys_welcome.mp3",
     "audio/sys_welcome_2.mp3",
     "audio/sys_welcome_3.mp3",
+    "audio/sys_welcome_4.mp3",
+    "audio/sys_welcome_5.mp3",
     "audio/story_draco.mp3",
     "audio/story_spider.mp3"
   ].forEach(prefetchRawAudio);
@@ -564,19 +566,22 @@ window.GAME_AUDIO = (function () {
     });
   }
 
-  const lastPoolChoice = {};
+  const recentPoolChoices = {};
   function pickNonRepeating(poolKey, items) {
     if (!items || items.length === 0) return "";
     if (items.length === 1) return items[0];
-    const prev = lastPoolChoice[poolKey];
-    const candidates = prev !== undefined ? items.filter((x) => x !== prev) : items;
-    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-    lastPoolChoice[poolKey] = chosen;
+    const history = recentPoolChoices[poolKey] || [];
+    const maxRecent = Math.min(3, items.length - 1);
+    const blocked = history.slice(-maxRecent);
+    const candidates = items.filter((x) => !blocked.includes(x));
+    const pool = candidates.length > 0 ? candidates : items;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    recentPoolChoices[poolKey] = [...blocked, chosen].slice(-maxRecent);
     return chosen;
   }
 
   function pickGuidanceClipUrl(poolKey, baseKey) {
-    const suffix = pickNonRepeating(poolKey, ["", "_v2"]);
+    const suffix = pickNonRepeating(poolKey, ["", "_v2", "_v3"]);
     return `audio/${baseKey}${suffix}.mp3`;
   }
 
@@ -644,34 +649,27 @@ window.GAME_AUDIO = (function () {
     playUrl(`audio/${clickedId}_wrong.mp3`, letter ? `Tớ là chữ ${letter.phonetic}` : "", onEnded, false);
   }
 
-  const PRAISE_POOL_16 = Array.from({ length: 16 }, (_, i) => `sys_praise_${i + 1}`);
+  const PRAISE_POOL_24 = Array.from({ length: 24 }, (_, i) => `sys_praise_${i + 1}`);
   const VOICE_PRAISE_POOL = [
     "sys_praise_voice",
-    "sys_praise_voice_2",
-    "sys_praise_voice_3",
-    "sys_praise_voice_4",
-    "sys_praise_voice_5",
-    "sys_praise_voice_6"
+    ...Array.from({ length: 9 }, (_, i) => `sys_praise_voice_${i + 2}`)
   ];
-  const TRACE_PRAISE_POOL = [
-    "trace_praise_1",
-    "trace_praise_2",
-    "trace_praise_3",
-    "trace_praise_4",
-    "trace_praise_5",
-    "trace_praise_6"
-  ];
+  const TRACE_PRAISE_POOL = Array.from({ length: 10 }, (_, i) => `trace_praise_${i + 1}`);
   const DEFEND_OK_POOL = [
     "defend_block_ok",
-    "defend_block_ok_2",
-    "defend_block_ok_3",
-    "defend_block_ok_4"
+    ...Array.from({ length: 6 }, (_, i) => `defend_block_ok_${i + 2}`)
   ];
-  const DEFEND_FAIL_POOL = ["defend_fail", "defend_fail_2", "defend_fail_3"];
-  const WELCOME_POOL = ["sys_welcome", "sys_welcome_2", "sys_welcome_3"];
+  const DEFEND_FAIL_POOL = [
+    "defend_fail",
+    ...Array.from({ length: 4 }, (_, i) => `defend_fail_${i + 2}`)
+  ];
+  const WELCOME_POOL = [
+    "sys_welcome",
+    ...Array.from({ length: 4 }, (_, i) => `sys_welcome_${i + 2}`)
+  ];
 
   function playRandomPraise(onEnded) {
-    playClip(pickNonRepeating("praise", PRAISE_POOL_16), onEnded, false);
+    playClip(pickNonRepeating("praise", PRAISE_POOL_24), onEnded, false);
   }
 
   function playRandomVoicePraise(onEnded) {
@@ -692,9 +690,9 @@ window.GAME_AUDIO = (function () {
 
   function playRandomRetry(kind, onEnded) {
     const map = {
-      trace_retry: ["trace_retry", "trace_retry_2"],
-      catch_retry: ["catch_retry", "catch_retry_2"],
-      speak_retry: ["speak_retry", "speak_retry_2"]
+      trace_retry: ["trace_retry", "trace_retry_2", "trace_retry_3"],
+      catch_retry: ["catch_retry", "catch_retry_2", "catch_retry_3"],
+      speak_retry: ["speak_retry", "speak_retry_2", "speak_retry_3"]
     };
     const pool = map[kind] || [kind];
     playClip(pickNonRepeating(kind, pool), onEnded, false);

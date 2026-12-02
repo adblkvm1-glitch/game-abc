@@ -1,4 +1,4 @@
-// Bộ 58 Quái Vật (29 màn × 2 biến thể Quái Vật, Thoại & Tuyệt Chiêu Bạo Kích ngẫu nhiên)
+// Bộ 87 Quái Vật (29 màn × 3 biến thể Quái Vật, Background, Thoại & Tuyệt Chiêu Bạo Kích ngẫu nhiên)
 window.BOSS_DIALOGUES = {
   "o": {
     "monsterNum": 1,
@@ -41,6 +41,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_o",
         "critColor": "#F59E0B",
         "critStyle": "crescent_sand"
+      },
+      {
+        "monsterIdx": 58,
+        "monsterNum": 59,
+        "monsterName": "Tướng Quân Nhân Sư Máy Vàng",
+        "introText": "Gầm vang! Ta là Tướng Quân Nhân Sư Máy Vàng canh giữ kim tự tháp pha lê! Dũng muốn đi qua thì hãy giải câu đố chữ o ngay!",
+        "readyText": "Ái chà! Trí tuệ của Dũng sáng rực như mặt trời, giải xong chữ o rồi! Tiến lên đây đọ quyền trượng với Nhân Sư ta!",
+        "introClip": "boss3_intro_o",
+        "readyClip": "boss3_ready_o",
+        "critSkillName": "Hào Quang Quyền Trượng Nhân Sư",
+        "critText": "Hãy tiếp chiêu Hào Quang Quyền Trượng Nhân Sư của ta đây!",
+        "critClip": "boss3_crit_o",
+        "critColor": "#38BDF8",
+        "critStyle": "ankh_beam"
       }
     ]
   },
@@ -85,6 +99,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_oo",
         "critColor": "#EC4899",
         "critStyle": "katana_wave"
+      },
+      {
+        "monsterIdx": 59,
+        "monsterNum": 60,
+        "monsterName": "Siêu Rô-bốt Đua Công Thức Đỏ",
+        "introText": "Vù vù! Siêu Rô-bốt Đua Công Thức Đỏ ta lao nhanh nhất đường đua ánh sáng! Dũng có học kịp chữ ô để đua tài với ta không?",
+        "readyText": "Quá tốc độ! Dũng đã cán đích bài học chữ ô nhanh như tia chớp! Nào, tiến lên đón bánh xe lửa của ta!",
+        "introClip": "boss3_intro_oo",
+        "readyClip": "boss3_ready_oo",
+        "critSkillName": "Bánh Xe Lửa Siêu Tốc Độ",
+        "critText": "Hãy tiếp chiêu Bánh Xe Lửa Siêu Tốc Độ của ta đây!",
+        "critClip": "boss3_crit_oo",
+        "critColor": "#EF4444",
+        "critStyle": "turbo_wheel"
       }
     ]
   },
@@ -129,6 +157,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_ow",
         "critColor": "#A855F7",
         "critStyle": "crystal_prism"
+      },
+      {
+        "monsterIdx": 60,
+        "monsterNum": 61,
+        "monsterName": "Thủ Lĩnh Gô-lem Nam Châm Điện",
+        "introText": "Xẹt xẹt! Thủ Lĩnh Gô-lem Nam Châm ta hút mọi sắt thép vào trạm từ trường! Dũng muốn mở lối đi thì chinh phục chữ ơ xem nào!",
+        "readyText": "Ồ! Năng lượng chữ ơ của Dũng mạnh hơn cả siêu nam châm rồi! Hãy lao vào đây đọ sức với Gô-lem ta!",
+        "introClip": "boss3_intro_ow",
+        "readyClip": "boss3_ready_ow",
+        "critSkillName": "Sóng Từ Trường Siêu Nam Châm",
+        "critText": "Hãy tiếp chiêu Sóng Từ Trường Siêu Nam Châm của ta đây!",
+        "critClip": "boss3_crit_ow",
+        "critColor": "#2563EB",
+        "critStyle": "magnet_wave"
       }
     ]
   },
@@ -173,6 +215,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_a",
         "critColor": "#F59E0B",
         "critStyle": "gear_saw"
+      },
+      {
+        "monsterIdx": 61,
+        "monsterNum": 62,
+        "monsterName": "Thủy Quái Cá Chuồn Phản Lực",
+        "introText": "Vút bay! Thủy Quái Cá Chuồn Phản Lực ta phóng vọt trên mặt biển xanh! Dũng kia, hãy học thuộc chữ a trước khi so tốc độ nhé!",
+        "readyText": "Tuyệt cú mèo! Dũng đã nắm trọn chữ a nhanh như ca nô siêu tốc! Tiến lên đây đấu với Cá Chuồn Phản Lực ta!",
+        "introClip": "boss3_intro_a",
+        "readyClip": "boss3_ready_a",
+        "critSkillName": "Ngư Lôi Sóng Bạc Phản Lực",
+        "critText": "Hãy tiếp chiêu Ngư Lôi Sóng Bạc Phản Lực của ta đây!",
+        "critClip": "boss3_crit_a",
+        "critColor": "#06B6D4",
+        "critStyle": "torpedo_jet"
       }
     ]
   },
@@ -217,6 +273,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_aw",
         "critColor": "#0EA5E9",
         "critStyle": "water_vortex"
+      },
+      {
+        "monsterIdx": 62,
+        "monsterNum": 63,
+        "monsterName": "Thỏ Máy Ánh Trăng Giáp Bạc",
+        "introText": "Boong boong! Trên căn cứ mặt trăng lấp lánh, Thỏ Máy Giáp Bạc ta thách Dũng học được chữ ă có vầng trăng khuyết đấy!",
+        "readyText": "Hoan hô Dũng! Ngươi thuộc chữ ă tỏa sáng cả cung trăng rồi! Tiến lên xem ngươi đỡ nổi búa trăng của ta không!",
+        "introClip": "boss3_intro_aw",
+        "readyClip": "boss3_ready_aw",
+        "critSkillName": "Búa Thần Trăng Khuyết Ngân Hà",
+        "critText": "Hãy tiếp chiêu Búa Thần Trăng Khuyết Ngân Hà của ta đây!",
+        "critClip": "boss3_crit_aw",
+        "critColor": "#FACC15",
+        "critStyle": "crescent_sand"
       }
     ]
   },
@@ -261,6 +331,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_aa",
         "critColor": "#FACC15",
         "critStyle": "solar_orb"
+      },
+      {
+        "monsterIdx": 63,
+        "monsterNum": 64,
+        "monsterName": "Rô-bốt Khổng Lồ Cần Cẩu Vàng",
+        "introText": "Rầm rầm! Rô-bốt Cần Cẩu Vàng ta đang nâng cả tòa tháp khổng lồ! Dũng muốn qua đại công trường thì phải học giỏi chữ â ngay!",
+        "readyText": "Cừ khôi lắm! Dũng đã xây xong nền móng chữ â vững chắc rồi! Nào, tiến tới đọ sức mạnh với Cần Cẩu Vàng ta!",
+        "introClip": "boss3_intro_aa",
+        "readyClip": "boss3_ready_aa",
+        "critSkillName": "Quả Cầu Thép Công Trình Đại Lực",
+        "critText": "Hãy tiếp chiêu Quả Cầu Thép Công Trình Đại Lực của ta đây!",
+        "critClip": "boss3_crit_aa",
+        "critColor": "#F59E0B",
+        "critStyle": "wrecking_ball"
       }
     ]
   },
@@ -304,6 +388,20 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Mũi Giáo Băng Tuyết Cực Quang của ta đây!",
         "critClip": "boss2_crit_c",
         "critColor": "#38BDF8",
+        "critStyle": "ice_shard"
+      },
+      {
+        "monsterIdx": 64,
+        "monsterNum": 65,
+        "monsterName": "Tướng Quân Cánh Cụt Đế Vương",
+        "introText": "Lạch bạch! Đừng thấy Cánh Cụt Đế Vương ta đáng yêu mà xem thường! Dũng phải thuộc làu chữ c mới bước qua cảng băng này được!",
+        "readyText": "Chà chà! Chiến binh Dũng giỏi chữ c quá ta! Hãy tiến lên đây so tài cùng cây đinh ba băng giá của ta nào!",
+        "introClip": "boss3_intro_c",
+        "readyClip": "boss3_ready_c",
+        "critSkillName": "Đinh Ba Băng Sơn Nam Cực",
+        "critText": "Hãy tiếp chiêu Đinh Ba Băng Sơn Nam Cực của ta đây!",
+        "critClip": "boss3_crit_c",
+        "critColor": "#0EA5E9",
         "critStyle": "ice_shard"
       }
     ]
@@ -349,6 +447,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_e",
         "critColor": "#EAB308",
         "critStyle": "thunder_spear"
+      },
+      {
+        "monsterIdx": 65,
+        "monsterNum": 66,
+        "monsterName": "Chiến Xa Rô-bốt Xe Lu Thép",
+        "introText": "ình ình! Chiến Xa Rô-bốt Xe Lu ta cán phẳng mọi chướng ngại trên đại lộ! Dũng kia, mau chinh phục chữ e để mở đường tiến lên!",
+        "readyText": "Khá khen cho Dũng! Ngươi vượt qua chữ e mượt như đường cao tốc! Tiến lên thử sức với con lăn thép của ta!",
+        "introClip": "boss3_intro_e",
+        "readyClip": "boss3_ready_e",
+        "critSkillName": "Con Lăn Thép Chấn Động Mặt Đường",
+        "critText": "Hãy tiếp chiêu Con Lăn Thép Chấn Động Mặt Đường của ta đây!",
+        "critClip": "boss3_crit_e",
+        "critColor": "#F97316",
+        "critStyle": "wrecking_ball"
       }
     ]
   },
@@ -393,6 +505,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_ee",
         "critColor": "#C084FC",
         "critStyle": "star_nova"
+      },
+      {
+        "monsterIdx": 66,
+        "monsterNum": 67,
+        "monsterName": "Võ Sĩ Cáo Chín Đuôi Lửa Tím",
+        "introText": "Hú vang! Giữa ngôi đền ngàn đèn lồng đỏ, Cáo Chín Đuôi Lửa Tím ta thách Dũng giải được phép thuật của chữ ê đấy!",
+        "readyText": "Tuyệt diệu! Dũng không hề bị ảo ảnh làm khó, thuộc ngay chữ ê rồi! Tiến lên đây đấu quạt lửa với ta!",
+        "introClip": "boss3_intro_ee",
+        "readyClip": "boss3_ready_ee",
+        "critSkillName": "Ngọn Lửa Hồ Ly Chín Đuôi",
+        "critText": "Hãy tiếp chiêu Ngọn Lửa Hồ Ly Chín Đuôi của ta đây!",
+        "critClip": "boss3_crit_ee",
+        "critColor": "#D946EF",
+        "critStyle": "solar_orb"
       }
     ]
   },
@@ -437,6 +563,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_i",
         "critColor": "#0284C7",
         "critStyle": "water_vortex"
+      },
+      {
+        "monsterIdx": 67,
+        "monsterNum": 68,
+        "monsterName": "Kỵ Sĩ Cá Ngựa Thiết Giáp Vàng",
+        "introText": "Phi nước đại! Kỵ Sĩ Cá Ngựa Vàng ta canh giữ cung điện ngọc trai! Dũng hãy học thuộc chữ i có chấm tròn như viên ngọc nhé!",
+        "readyText": "Sáng lấp lánh! Dũng đã thắp sáng viên ngọc chữ i thành công rồi! Tiến lên đọ thương ngọc trai với Cá Ngựa ta!",
+        "introClip": "boss3_intro_i",
+        "readyClip": "boss3_ready_i",
+        "critSkillName": "Ngọc Trai Xoáy Nước Đại Dương",
+        "critText": "Hãy tiếp chiêu Ngọc Trai Xoáy Nước Đại Dương của ta đây!",
+        "critClip": "boss3_crit_i",
+        "critColor": "#38BDF8",
+        "critStyle": "pearl_bubble"
       }
     ]
   },
@@ -481,6 +621,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_u",
         "critColor": "#EC4899",
         "critStyle": "plasma"
+      },
+      {
+        "monsterIdx": 68,
+        "monsterNum": 69,
+        "monsterName": "Chúa Tể Lửa Hỏa Diệm Sơn",
+        "introText": "Bùng cháy! Chúa Tể Hỏa Diệm Sơn ta rực lửa giữa lò luyện thép! Dũng hãy đội mũ cứu hỏa chữ u và chinh phục thử thách ngay!",
+        "readyText": "Dũng cảm lắm! Dũng đã nắm vững sức mạnh chữ u rồi! Hãy xông lên dập tắt cơn lốc lửa của ta xem nào!",
+        "introClip": "boss3_intro_u",
+        "readyClip": "boss3_ready_u",
+        "critSkillName": "Cơn Lốc Lửa Hỏa Diệm Sơn",
+        "critText": "Hãy tiếp chiêu Cơn Lốc Lửa Hỏa Diệm Sơn của ta đây!",
+        "critClip": "boss3_crit_u",
+        "critColor": "#EA580C",
+        "critStyle": "solar_orb"
       }
     ]
   },
@@ -525,6 +679,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_uw",
         "critColor": "#EA580C",
         "critStyle": "magma_fist"
+      },
+      {
+        "monsterIdx": 69,
+        "monsterNum": 70,
+        "monsterName": "Khủng Long Cánh Thép Sấm Sét",
+        "introText": "Quác vang trời! Khủng Long Cánh Thép ta chao lượn trên đỉnh núi bay! Dũng muốn lấy siêu trang bị thì học thuộc chữ ư ngay nhé!",
+        "readyText": "Nhanh như chớp! Dũng đã chinh phục chữ ư quá xuất sắc! Hãy tiến lên đón luồng gió siêu âm của ta đây!",
+        "introClip": "boss3_intro_uw",
+        "readyClip": "boss3_ready_uw",
+        "critSkillName": "Đôi Cánh Siêu Âm Xé Gió",
+        "critText": "Hãy tiếp chiêu Đôi Cánh Siêu Âm Xé Gió của ta đây!",
+        "critClip": "boss3_crit_uw",
+        "critColor": "#06B6D4",
+        "critStyle": "katana_wave"
       }
     ]
   },
@@ -569,6 +737,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_b",
         "critColor": "#F59E0B",
         "critStyle": "sonic_rings"
+      },
+      {
+        "monsterIdx": 70,
+        "monsterNum": 71,
+        "monsterName": "Võ Sĩ Chuột Túi Đấm Bốc Lửa",
+        "introText": "Bật nhảy! Võ Sĩ Chuột Túi Đấm Bốc ta đang giữ đai vô địch đấu trường! Dũng hãy học thuộc chữ b để bước lên sàn đấu nào!",
+        "readyText": "Đỉnh thật đấy! Dũng đã làm chủ chữ b gọn gàng như nhà vô địch! Tiến lên so găng lửa với Chuột Túi ta!",
+        "introClip": "boss3_intro_b",
+        "readyClip": "boss3_ready_b",
+        "critSkillName": "Cú Đấm Găng Lửa Vô Địch",
+        "critText": "Hãy tiếp chiêu Cú Đấm Găng Lửa Vô Địch của ta đây!",
+        "critClip": "boss3_crit_b",
+        "critColor": "#EF4444",
+        "critStyle": "magma_fist"
       }
     ]
   },
@@ -613,6 +795,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_d",
         "critColor": "#06B6D4",
         "critStyle": "thunder"
+      },
+      {
+        "monsterIdx": 71,
+        "monsterNum": 72,
+        "monsterName": "Chiến Thần Cá Kiếm Giáp Bạc",
+        "introText": "Vút sắc bén! Dưới thành phố vòm kính đại dương, Chiến Thần Cá Kiếm ta thách Dũng chinh phục chữ d, chữ đầu tên Dũng đấy!",
+        "readyText": "Xứng danh siêu anh hùng Dũng! Ngươi học chữ d quá nhanh! Nào, tiến lên đọ mũi kiếm ánh bạc với ta!",
+        "introClip": "boss3_intro_d",
+        "readyClip": "boss3_ready_d",
+        "critSkillName": "Mũi Kiếm Xuyên Sóng Đại Dương",
+        "critText": "Hãy tiếp chiêu Mũi Kiếm Xuyên Sóng Đại Dương của ta đây!",
+        "critClip": "boss3_crit_d",
+        "critColor": "#38BDF8",
+        "critStyle": "lance"
       }
     ]
   },
@@ -657,6 +853,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_dd",
         "critColor": "#38BDF8",
         "critStyle": "ice_shard"
+      },
+      {
+        "monsterIdx": 72,
+        "monsterNum": 73,
+        "monsterName": "Rồng Vàng Ánh Sáng Mặt Trời",
+        "introText": "Rống vang chín tầng mây! Ta là Rồng Vàng Mặt Trời tối cao! Dũng hãy chinh phục chữ đ để đánh thức nguồn năng lượng rực rỡ nhất!",
+        "readyText": "Hào quang chói lọi! Dũng đã lĩnh hội trọn vẹn chữ đ rồi! Hãy tiến lên so tài cao thấp cùng Rồng Vàng Mặt Trời ta!",
+        "introClip": "boss3_intro_dd",
+        "readyClip": "boss3_ready_dd",
+        "critSkillName": "Hào Quang Rồng Mặt Trời Rực Rỡ",
+        "critText": "Hãy tiếp chiêu Hào Quang Rồng Mặt Trời Rực Rỡ của ta đây!",
+        "critClip": "boss3_crit_dd",
+        "critColor": "#F59E0B",
+        "critStyle": "solar_orb"
       }
     ]
   },
@@ -701,6 +911,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_m",
         "critColor": "#F97316",
         "critStyle": "lance"
+      },
+      {
+        "monsterIdx": 73,
+        "monsterNum": 74,
+        "monsterName": "Siêu Rô-bốt Máy Xúc Khổng Lồ",
+        "introText": "Rầm rập! Siêu Rô-bốt Máy Xúc ta đang đào mỏ tinh thể ngoài hành tinh! Dũng muốn nhận kho báu thì học thuộc chữ m ngay đi!",
+        "readyText": "Mạnh mẽ quá Dũng ơi! Chữ m trong từ máy xúc đã thuộc về ngươi! Tiến lên xem khiên ngươi đỡ nổi gầu xúc thép không!",
+        "introClip": "boss3_intro_m",
+        "readyClip": "boss3_ready_m",
+        "critSkillName": "Gầu Xúc Thiên Thạch Năng Lượng",
+        "critText": "Hãy tiếp chiêu Gầu Xúc Thiên Thạch Năng Lượng của ta đây!",
+        "critClip": "boss3_crit_m",
+        "critColor": "#F97316",
+        "critStyle": "meteor"
       }
     ]
   },
@@ -745,6 +969,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_n",
         "critColor": "#8B5CF6",
         "critStyle": "vortex"
+      },
+      {
+        "monsterIdx": 74,
+        "monsterNum": 75,
+        "monsterName": "Thần Hươu Sừng Sao Pha Lê",
+        "introText": "Lấp lánh! Nơi thung lũng thác bạc ánh sao, Thần Hươu Pha Lê ta chỉ mở đường cho ai thuộc làu chữ n! Dũng thử sức nhé!",
+        "readyText": "Tuyệt đẹp! Ánh sáng chữ n của Dũng đã thắp sáng cả rừng sao! Hãy tiến lên giao đấu cùng Thần Hươu ta nào!",
+        "introClip": "boss3_intro_n",
+        "readyClip": "boss3_ready_n",
+        "critSkillName": "Mũi Thương Ánh Sao Ngân Hà",
+        "critText": "Hãy tiếp chiêu Mũi Thương Ánh Sao Ngân Hà của ta đây!",
+        "critClip": "boss3_crit_n",
+        "critColor": "#60A5FA",
+        "critStyle": "star_nova"
       }
     ]
   },
@@ -789,6 +1027,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_l",
         "critColor": "#0EA5E9",
         "critStyle": "meteor"
+      },
+      {
+        "monsterIdx": 75,
+        "monsterNum": 76,
+        "monsterName": "Tướng Quân Hải Mã Băng Tuyết",
+        "introText": "Ồm ồm! Tướng Quân Hải Mã Băng Tuyết ta đứng sừng sững nơi vịnh chiến thuyền! Dũng hãy học giỏi chữ l trước khi bước tới đây!",
+        "readyText": "Ha ha! Dũng khí phách lắm, thuộc ngay chữ l cao thẳng tắp rồi! Tiến lên đây đỡ rìu băng khổng lồ của ta!",
+        "introClip": "boss3_intro_l",
+        "readyClip": "boss3_ready_l",
+        "critSkillName": "Rìu Băng Tuyết Đại Hàn",
+        "critText": "Hãy tiếp chiêu Rìu Băng Tuyết Đại Hàn của ta đây!",
+        "critClip": "boss3_crit_l",
+        "critColor": "#38BDF8",
+        "critStyle": "ice_shard"
       }
     ]
   },
@@ -833,6 +1085,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_t",
         "critColor": "#F97316",
         "critStyle": "magma_fist"
+      },
+      {
+        "monsterIdx": 76,
+        "monsterNum": 77,
+        "monsterName": "Tư Lệnh Rô-bốt Tên Lửa Vũ Trụ",
+        "introText": "Ba, hai, một, phóng! Tư Lệnh Rô-bốt Tên Lửa ta canh giữ bệ phóng vũ trụ! Dũng hãy nạp mật mã chữ t để khởi động trận chiến!",
+        "readyText": "Tên lửa đã nạp đầy chữ t! Dũng thông minh xuất sắc lắm! Tiến lên bệ phóng quyết đấu với Rô-bốt Tên Lửa ta!",
+        "introClip": "boss3_intro_t",
+        "readyClip": "boss3_ready_t",
+        "critSkillName": "Tên Lửa Siêu Thanh Bùng Nổ",
+        "critText": "Hãy tiếp chiêu Tên Lửa Siêu Thanh Bùng Nổ của ta đây!",
+        "critClip": "boss3_crit_t",
+        "critColor": "#EF4444",
+        "critStyle": "torpedo_jet"
       }
     ]
   },
@@ -876,6 +1142,20 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Móng Vuốt Tia Chớp Tím của ta đây!",
         "critClip": "boss2_crit_h",
         "critColor": "#A855F7",
+        "critStyle": "shadow_claw"
+      },
+      {
+        "monsterIdx": 77,
+        "monsterNum": 78,
+        "monsterName": "Sói Máy Lửa Đỏ Siêu Tốc",
+        "introText": "Gừ gừ! Trên cây cầu ánh sáng đỏ rực, Sói Máy Lửa Đỏ ta lao nhanh như gió lốc! Dũng học được chữ h thì ra đây tranh tài!",
+        "readyText": "Nhanh nhạy lắm chiến binh Dũng! Ngươi đã thu phục chữ h rồi! Xông lên đón bộ vuốt lửa thần tốc của ta đây!",
+        "introClip": "boss3_intro_h",
+        "readyClip": "boss3_ready_h",
+        "critSkillName": "Móng Vuốt Sói Lửa Thần Tốc",
+        "critText": "Hãy tiếp chiêu Móng Vuốt Sói Lửa Thần Tốc của ta đây!",
+        "critClip": "boss3_crit_h",
+        "critColor": "#F97316",
         "critStyle": "shadow_claw"
       }
     ]
@@ -921,6 +1201,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_v",
         "critColor": "#0284C7",
         "critStyle": "sonic_rings"
+      },
+      {
+        "monsterIdx": 78,
+        "monsterNum": 79,
+        "monsterName": "Khổng Lồ Rùa Thép Pháo Đài",
+        "introText": "Ầm ầm! Khổng Lồ Rùa Thép ta mang cả pháo đài trên lưng! Dũng muốn phá lớp giáp đồng kiên cố này thì phải học chữ v ngay!",
+        "readyText": "Đáng nể thật! Chữ v sắc nhọn của Dũng đã làm rung chuyển pháo đài rồi! Tiến lên đọ búa chiến với Rùa Thép ta!",
+        "introClip": "boss3_intro_v",
+        "readyClip": "boss3_ready_v",
+        "critSkillName": "Đại Pháo Mai Rùa Chấn Thiên",
+        "critText": "Hãy tiếp chiêu Đại Pháo Mai Rùa Chấn Thiên của ta đây!",
+        "critClip": "boss3_crit_v",
+        "critColor": "#F59E0B",
+        "critStyle": "meteor"
       }
     ]
   },
@@ -964,6 +1258,20 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Thanh Kiếm Ánh Lửa Đấu Trường của ta đây!",
         "critClip": "boss2_crit_k",
         "critColor": "#DC2626",
+        "critStyle": "katana_wave"
+      },
+      {
+        "monsterIdx": 79,
+        "monsterNum": 80,
+        "monsterName": "Hiệp Sĩ Càng Kéo Thép Đỏ",
+        "introText": "Xoẹt xoẹt! Trước cổng lâu đài rồng, Hiệp Sĩ Càng Kéo Thép Đỏ ta giơ cao song kiếm chữ k! Dũng hãy học thuộc chữ k để giao đấu!",
+        "readyText": "Tuyệt kỹ song kiếm! Dũng đã thuộc làu chữ k trong từ cái kéo rồi! Tiến lên cầu lâu đài so kiếm với ta nào!",
+        "introClip": "boss3_intro_k",
+        "readyClip": "boss3_ready_k",
+        "critSkillName": "Song Kiếm Càng Kéo Ánh Sáng",
+        "critText": "Hãy tiếp chiêu Song Kiếm Càng Kéo Ánh Sáng của ta đây!",
+        "critClip": "boss3_crit_k",
+        "critColor": "#EC4899",
         "critStyle": "katana_wave"
       }
     ]
@@ -1009,6 +1317,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_g",
         "critColor": "#FACC15",
         "critStyle": "thunder_spear"
+      },
+      {
+        "monsterIdx": 80,
+        "monsterNum": 81,
+        "monsterName": "Vua Gấu Lửa Giáp Hoàng Kim",
+        "introText": "Gầm vang núi rừng! Ta là Vua Gấu Giáp Hoàng Kim! Dũng ơi, chữ g cũng là chữ cuối trong tên Dũng đấy, mau chinh phục ngay nào!",
+        "readyText": "Ha ha! Không hổ danh chiến binh mang tên Dũng, thuộc chữ g cực nhanh! Tiến lên đọ búa mặt trời với Vua Gấu ta!",
+        "introClip": "boss3_intro_g",
+        "readyClip": "boss3_ready_g",
+        "critSkillName": "Búa Thần Vua Gấu Hoàng Kim",
+        "critText": "Hãy tiếp chiêu Búa Thần Vua Gấu Hoàng Kim của ta đây!",
+        "critClip": "boss3_crit_g",
+        "critColor": "#F59E0B",
+        "critStyle": "magma_fist"
       }
     ]
   },
@@ -1053,6 +1375,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_p",
         "critColor": "#EF4444",
         "critStyle": "solar_orb"
+      },
+      {
+        "monsterIdx": 81,
+        "monsterNum": 82,
+        "monsterName": "Rô-bốt Pha Lê Đèn Chiếu Sáng",
+        "introText": "Chiếu sáng! Trong hang đá quý sâu thẳm, Rô-bốt Đèn Chiếu Sáng ta thắp lên tia sáng chữ p! Dũng có giải mã được chữ p không?",
+        "readyText": "Sáng rực rỡ! Đèn pin trí tuệ chữ p của Dũng đã bật sáng trưng rồi! Mau tiến tới đấu tia sáng lăng kính với ta!",
+        "introClip": "boss3_intro_p",
+        "readyClip": "boss3_ready_p",
+        "critSkillName": "Chùm Tia Đèn Pha Lăng Kính",
+        "critText": "Hãy tiếp chiêu Chùm Tia Đèn Pha Lăng Kính của ta đây!",
+        "critClip": "boss3_crit_p",
+        "critColor": "#FACC15",
+        "critStyle": "crystal_prism"
       }
     ]
   },
@@ -1097,6 +1433,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_q",
         "critColor": "#D946EF",
         "critStyle": "shadow_claw"
+      },
+      {
+        "monsterIdx": 82,
+        "monsterNum": 83,
+        "monsterName": "Chiến Thần Trâu Thiết Giáp Cam",
+        "introText": "Húc tung! Chiến Thần Trâu Thiết Giáp Cam ta trấn giữ hẻm núi hoàng hôn! Dũng muốn mở đường đi tiếp thì học thuộc chữ q ngay!",
+        "readyText": "Mạnh phi thường! Dũng đã chinh phục xong chữ q nhanh gọn lẹ! Hãy tiến lên đón chùy lửa cam của ta đây!",
+        "introClip": "boss3_intro_q",
+        "readyClip": "boss3_ready_q",
+        "critSkillName": "Quả Cầu Cam Năng Lượng Mặt Trời",
+        "critText": "Hãy tiếp chiêu Quả Cầu Cam Năng Lượng Mặt Trời của ta đây!",
+        "critClip": "boss3_crit_q",
+        "critColor": "#FB923C",
+        "critStyle": "solar_orb"
       }
     ]
   },
@@ -1141,6 +1491,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_r",
         "critColor": "#EF4444",
         "critStyle": "plasma"
+      },
+      {
+        "monsterIdx": 83,
+        "monsterNum": 84,
+        "monsterName": "Siêu Rô-bốt Hiệp Sĩ Ngân Hà",
+        "introText": "Kích hoạt! Trên trạm không gian quỹ đạo, Siêu Rô-bốt Hiệp Sĩ Ngân Hà ta thách Dũng làm chủ chữ r trong từ rô-bốt đấy!",
+        "readyText": "Quá siêu đẳng! Dũng đã đồng bộ năng lượng chữ r thành công! Rút kiếm ánh sáng tiến lên giao chiến cùng ta!",
+        "introClip": "boss3_intro_r",
+        "readyClip": "boss3_ready_r",
+        "critSkillName": "Thanh Kiếm Ánh Sáng Siêu Rô-bốt",
+        "critText": "Hãy tiếp chiêu Thanh Kiếm Ánh Sáng Siêu Rô-bốt của ta đây!",
+        "critClip": "boss3_crit_r",
+        "critColor": "#3B82F6",
+        "critStyle": "katana_wave"
       }
     ]
   },
@@ -1185,6 +1549,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_s",
         "critColor": "#06B6D4",
         "critStyle": "katana_wave"
+      },
+      {
+        "monsterIdx": 84,
+        "monsterNum": 85,
+        "monsterName": "Pháp Sư Sao Băng Vũ Trụ",
+        "introText": "Lấp lánh ngàn sao! Trên đài quan sát thiên văn, Pháp Sư Sao Băng ta giữ bí mật chữ s! Dũng hãy thắp sáng ngôi sao chữ s nào!",
+        "readyText": "Chói sáng tuyệt vời! Ngôi sao chữ s của Dũng đã bay vút lên trời cao! Tiến lại đây so phép thuật sao băng với ta!",
+        "introClip": "boss3_intro_s",
+        "readyClip": "boss3_ready_s",
+        "critSkillName": "Mưa Sao Băng Ngũ Sắc Vũ Trụ",
+        "critText": "Hãy tiếp chiêu Mưa Sao Băng Ngũ Sắc Vũ Trụ của ta đây!",
+        "critClip": "boss3_crit_s",
+        "critColor": "#FACC15",
+        "critStyle": "star_nova"
       }
     ]
   },
@@ -1229,6 +1607,20 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_x",
         "critColor": "#38BDF8",
         "critStyle": "crystal_prism"
+      },
+      {
+        "monsterIdx": 85,
+        "monsterNum": 86,
+        "monsterName": "Chiến Thần Rô-bốt Vòi Rồng Đỏ",
+        "introText": "Ò í e! Chiến Thần Rô-bốt Vòi Rồng Đỏ ta gác quảng trường cứu hộ tối tân! Dũng mê xe cứu hỏa ơi, học ngay chữ x để so tài nhé!",
+        "readyText": "Hoan hô đội trưởng Dũng! Ngươi thuộc làu chữ x trong từ xe cứu hỏa rồi! Tiến lên thử đỡ vòi rồng siêu áp lực của ta!",
+        "introClip": "boss3_intro_x",
+        "readyClip": "boss3_ready_x",
+        "critSkillName": "Vòi Rồng Siêu Áp Lực Sóng Thần",
+        "critText": "Hãy tiếp chiêu Vòi Rồng Siêu Áp Lực Sóng Thần của ta đây!",
+        "critClip": "boss3_crit_x",
+        "critColor": "#0EA5E9",
+        "critStyle": "water_vortex"
       }
     ]
   },
@@ -1273,27 +1665,71 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss2_crit_y",
         "critColor": "#F43F5E",
         "critStyle": "galaxy"
+      },
+      {
+        "monsterIdx": 86,
+        "monsterNum": 87,
+        "monsterName": "Thần Điểu Đại Bàng Vàng Ngân Hà",
+        "introText": "Vỗ cánh thiên hà! Ta là Thần Điểu Đại Bàng Vàng trên thánh điện cầu vồng! Dũng hãy chinh phục chữ y để mở kho báu tối thượng!",
+        "readyText": "Bái phục siêu anh hùng Dũng! Ngươi đã làm chủ chữ y rực sáng cả ngân hà! Hãy xông lên quyết đấu trận đỉnh cao với Thần Điểu ta!",
+        "introClip": "boss3_intro_y",
+        "readyClip": "boss3_ready_y",
+        "critSkillName": "Đôi Cánh Sao Chổi Tối Thượng",
+        "critText": "Hãy tiếp chiêu Đôi Cánh Sao Chổi Tối Thượng của ta đây!",
+        "critClip": "boss3_crit_y",
+        "critColor": "#EC4899",
+        "critStyle": "galaxy"
       }
     ]
   }
 };
 
 (function () {
-  const lastPickedByLetter = {};
+  const BAG_STORAGE_KEY = "DUNG_BOSS_SHUFFLE_BAG_V3";
+  let stateBags = { bags: {}, last: {} };
+  try {
+    const raw = localStorage.getItem(BAG_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        stateBags.bags = parsed.bags || {};
+        stateBags.last = parsed.last || {};
+      }
+    }
+  } catch (_) {}
+
+  function saveBags() {
+    try {
+      localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(stateBags));
+    } catch (_) {}
+  }
+
+  function shuffledIndices(n, avoidFirst) {
+    const arr = Array.from({ length: n }, (_, i) => i);
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    if (n > 1 && avoidFirst !== undefined && arr[0] === avoidFirst) {
+      const swapIdx = 1 + Math.floor(Math.random() * (n - 1));
+      [arr[0], arr[swapIdx]] = [arr[swapIdx], arr[0]];
+    }
+    return arr;
+  }
+
   window.pickRandomBossVariant = function (letterId) {
     const entry = window.BOSS_DIALOGUES && window.BOSS_DIALOGUES[letterId];
     if (!entry) return null;
     const list = Array.isArray(entry.variants) && entry.variants.length > 0 ? entry.variants : [entry];
     if (list.length === 1) return list[0];
-    const prev = lastPickedByLetter[letterId];
-    let pickIdx;
-    if (prev !== undefined && Math.random() < 0.75) {
-      const others = list.map((_, i) => i).filter((i) => i !== prev);
-      pickIdx = others[Math.floor(Math.random() * others.length)];
-    } else {
-      pickIdx = Math.floor(Math.random() * list.length);
+    let bag = Array.isArray(stateBags.bags[letterId]) ? stateBags.bags[letterId].filter((i) => i >= 0 && i < list.length) : [];
+    if (bag.length === 0) {
+      bag = shuffledIndices(list.length, stateBags.last[letterId]);
     }
-    lastPickedByLetter[letterId] = pickIdx;
+    const pickIdx = bag.shift();
+    stateBags.bags[letterId] = bag;
+    stateBags.last[letterId] = pickIdx;
+    saveBags();
     return list[pickIdx];
   };
 })();

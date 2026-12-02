@@ -1564,6 +1564,179 @@ window.RUNNER_ENGINE = (function () {
         ctx.ellipse(offX, 0, 11, ry, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
+    } else if (style === "ankh_beam") {
+      // Quyền trượng Hào Quang Nhân Sư Vàng – vòng mặt trời Ai Cập tỏa tia sáng lam ngọc!
+      ctx.rotate(Math.sin(animTime * 10) * 0.12);
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 + animTime * 3.2;
+        ctx.strokeStyle = i % 2 === 0 ? "#FEF08A" : color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45);
+        ctx.lineTo(Math.cos(a) * r * 1.25, Math.sin(a) * r * 1.25);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#FACC15";
+      ctx.fillStyle = color;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(-6, 0, r * 0.56, r * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(r * 0.02, 0);
+      ctx.lineTo(r * 1.05, 0);
+      ctx.moveTo(r * 0.36, -r * 0.45);
+      ctx.lineTo(r * 0.36, r * 0.45);
+      ctx.stroke();
+    } else if (style === "turbo_wheel") {
+      // Bánh Xe Lửa Siêu Tốc Độ Công Thức Đỏ xoáy rực lửa trên đường đua!
+      for (let i = 0; i < 6; i++) {
+        const fl = r * (0.95 + Math.sin(animTime * 24 + i) * 0.22);
+        ctx.fillStyle = i % 2 === 0 ? "#EF4444" : "#FACC15";
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.85 + i * 9);
+        ctx.lineTo(fl * 1.35, -r * 0.65 + i * 9);
+        ctx.lineTo(8, -r * 0.45 + i * 9);
+        ctx.fill();
+      }
+      ctx.save();
+      ctx.rotate(-animTime * 16);
+      ctx.fillStyle = "#1E293B";
+      ctx.strokeStyle = "#FACC15";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 3.5;
+      for (let k = 0; k < 5; k++) {
+        const a = (k * Math.PI * 2) / 5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * r * 0.52, Math.sin(a) * r * 0.52);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (style === "magnet_wave") {
+      // Nam Châm Điện Chữ U phóng vòng sóng từ trường hồ quang xanh!
+      for (let i = 0; i < 3; i++) {
+        const pulse = ((animTime * 3.2 + i * 0.33) % 1);
+        ctx.strokeStyle = i % 2 === 0 ? "#67E8F9" : "#FEF08A";
+        ctx.lineWidth = 4.5 * (1 - pulse * 0.5);
+        ctx.beginPath();
+        ctx.arc(-r * 0.35 - pulse * 26, 0, r * (0.45 + pulse * 0.55), Math.PI * 0.62, Math.PI * 1.38);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 11;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#2563EB";
+      ctx.beginPath();
+      ctx.arc(4, 0, r * 0.52, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.stroke();
+      ctx.fillStyle = "#EF4444";
+      ctx.fillRect(-r * 0.58, -r * 0.68, r * 0.62, 13);
+      ctx.fillRect(-r * 0.58, r * 0.52 - 11, r * 0.62, 13);
+      ctx.fillStyle = "#E2E8F0";
+      ctx.fillRect(-r * 0.72, -r * 0.68, 9, 13);
+      ctx.fillRect(-r * 0.72, r * 0.52 - 11, 9, 13);
+    } else if (style === "torpedo_jet") {
+      // Ngư Lôi / Tên Lửa Siêu Thanh phun lửa phản lực xanh-cam rực sáng!
+      const bob = Math.sin(animTime * 22) * 2.5;
+      ctx.translate(0, bob);
+      ctx.fillStyle = "#F97316";
+      ctx.beginPath();
+      ctx.moveTo(r * 0.72, -11);
+      ctx.lineTo(r * (1.55 + Math.sin(animTime * 32) * 0.25), 0);
+      ctx.lineTo(r * 0.72, 11);
+      ctx.fill();
+      ctx.fillStyle = "#38BDF8";
+      ctx.beginPath();
+      ctx.moveTo(r * 0.72, -6);
+      ctx.lineTo(r * 1.22, 0);
+      ctx.lineTo(r * 0.72, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "#F8FAFC";
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.35, 0);
+      ctx.quadraticCurveTo(-r * 0.55, -r * 0.48, r * 0.75, -r * 0.36);
+      ctx.lineTo(r * 0.75, r * 0.36);
+      ctx.quadraticCurveTo(-r * 0.55, r * 0.48, -r * 1.35, 0);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.35, 0);
+      ctx.lineTo(-r * 0.72, -r * 0.30);
+      ctx.lineTo(-r * 0.72, r * 0.30);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (style === "wrecking_ball") {
+      // Quả Cầu Thép Gai / Con Lăn Đại Lực kèm mắt xích công trình xoay mạnh!
+      ctx.strokeStyle = "#FACC15";
+      ctx.lineWidth = 5;
+      for (let c = 1; c <= 3; c++) {
+        ctx.beginPath();
+        ctx.ellipse(r * 0.72 + c * 14, -c * 4, 8, 5, -0.25, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.save();
+      ctx.rotate(-animTime * 9);
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a - 0.18) * r * 0.72, Math.sin(a - 0.18) * r * 0.72);
+        ctx.lineTo(Math.cos(a) * r * 1.18, Math.sin(a) * r * 1.18);
+        ctx.lineTo(Math.cos(a + 0.18) * r * 0.72, Math.sin(a + 0.18) * r * 0.72);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      ctx.fillStyle = "#475569";
+      ctx.strokeStyle = "#0F172A";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FEF08A";
+      ctx.beginPath();
+      ctx.arc(-6, -6, r * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (style === "pearl_bubble") {
+      // Ngọc Trai Đại Dương lấp lánh cầu vồng xoay quanh bởi bong bóng nước!
+      const pg = ctx.createRadialGradient(-8, -8, 4, 0, 0, r * 0.88);
+      pg.addColorStop(0, "#FFFFFF");
+      pg.addColorStop(0.55, "#FBCFE8");
+      pg.addColorStop(1, color);
+      ctx.fillStyle = pg;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = animTime * 5.5 + (i * Math.PI) / 3;
+        const bx = Math.cos(a) * r * 1.12;
+        const by = Math.sin(a) * r * 0.92;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(224, 242, 254, 0.92)" : "#F472B6";
+        ctx.beginPath();
+        ctx.arc(bx, by, 6 + (i % 2) * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (style === "star_nova") {
       // Ngôi sao phép thuật 5 cánh xoay lấp lánh ngàn sao!
       ctx.rotate(-animTime * 6.5);
