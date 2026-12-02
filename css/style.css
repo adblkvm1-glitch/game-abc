@@ -25,6 +25,7 @@ html, body {
   color: var(--text-dark);
   background: var(--bg-calm);
   overflow-x: hidden;
+  overscroll-behavior: none;
 }
 
 #confetti-canvas {
@@ -38,8 +39,8 @@ html, body {
 
 /* ================= THANH ĐIỀU HƯỚNG TỐI GIẢN ================= */
 .top-bar {
-  height: 54px;
-  padding: 0 18px;
+  min-height: 54px;
+  padding: max(4px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 4px max(18px, env(safe-area-inset-left));
   background: #FFFFFF;
   border-bottom: 2px solid var(--border-soft);
   display: flex;
@@ -165,7 +166,7 @@ html, body {
   display: none;
   max-width: 1320px;
   margin: 0 auto;
-  padding: 14px 20px 24px;
+  padding: 14px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
 }
 
 .screen.active { display: block; }
@@ -1125,6 +1126,121 @@ html, body {
   .journey-track-bar { display: none; }
   .letter-bubble { width: 132px; height: 145px; font-size: 4rem; }
   .speak-huge-char { font-size: 5.2rem; }
+}
+
+/* ================= PWA INSTALL UI & SAFE-AREA ================= */
+.install-nav {
+  background: #FCE7F3;
+  border-color: #F472B6;
+  color: #9D174D;
+  font-size: 0.96rem;
+}
+
+.install-nav.hidden {
+  display: none;
+}
+
+.pwa-parent-box {
+  margin-top: 14px;
+  background: #FDF2F8;
+  border: 2px solid #FBCFE8;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pwa-status-sub {
+  font-size: 0.9rem;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.pwa-install-card {
+  text-align: left;
+  max-width: 560px;
+}
+
+.pwa-install-subtitle {
+  color: #475569;
+  font-size: 0.98rem;
+  margin-bottom: 12px;
+}
+
+.pwa-install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pwa-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #F8FAFC;
+  border: 2px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.pwa-step-badge {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #FCE7F3;
+  color: #9D174D;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pwa-step-desc {
+  font-size: 0.96rem;
+  line-height: 1.4;
+  color: #0F172A;
+  font-weight: 600;
+}
+
+.pwa-install-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.pwa-install-actions .hidden {
+  display: none;
+}
+
+.pwa-toast {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  max-width: 92vw;
+  text-align: center;
+}
+
+@media (max-width: 720px), (max-height: 450px) {
+  .install-nav small,
+  .subtle-nav small {
+    display: none;
+  }
+  .nav-btn {
+    padding: 4px 10px;
+  }
 }
 
 @media print {

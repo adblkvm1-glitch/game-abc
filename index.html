@@ -2,19 +2,20 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFD6E0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="29 Chữ Cái" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="assets/app_icon.svg" />
-  <link rel="apple-touch-icon" href="assets/app_icon.svg" />
   <title>Hành Trình Siêu Anh Hùng & Tiệm Bánh Thỏ Kem – 29 Chữ Cái</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261202-114044" />
-  <link rel="stylesheet" href="css/bakery.css?v=20261202-114044" />
+  <link rel="stylesheet" href="css/fonts.css?v=20261202-132936" />
+  <link rel="stylesheet" href="css/style.css?v=20261202-132936" />
+  <link rel="stylesheet" href="css/bakery.css?v=20261202-132936" />
 </head>
 <body oncontextmenu="return false;">
   <canvas id="confetti-canvas"></canvas>
@@ -35,6 +36,9 @@
     <div class="top-right">
       <button id="btn-repeat" class="nav-btn speak-nav" title="Nghe đọc lại (Phím Cách / Space)">
         🔊
+      </button>
+      <button id="btn-install-app" class="nav-btn install-nav" type="button" title="Cài Game thành Ứng dụng trên iPad, iPhone & Android">
+        📲 <small>Cài App</small>
       </button>
       <button id="btn-parent" class="nav-btn subtle-nav" title="Cài đặt dành cho Bố Mẹ">
         ⚙️ <small>Bố Mẹ</small>
@@ -228,25 +232,51 @@
         </div>
       </div>
 
+      <div class="pwa-parent-box">
+        <div>
+          <b>📲 Cài thành Ứng dụng (App) trên iPad / iPhone / Android:</b>
+          <div id="pwa-status-text" class="pwa-status-sub">Đang kiểm tra trạng thái ứng dụng...</div>
+        </div>
+        <button id="btn-parent-install-app" type="button" class="rec-btn secondary">📲 Hướng dẫn cài thành App</button>
+      </div>
+
       <h3 id="parent-matrix-title" style="margin:14px 0 8px;">📊 Mức độ ghi nhớ 29 chữ cái (Bấm vào chữ để cho Dũng luyện ngay):</h3>
       <div class="parent-letter-matrix" id="parent-letter-matrix"></div>
     </div>
   </div>
 
-  <script src="js/data.js?v=20261202-114044"></script>
-  <script src="js/duy_audio_manifest.js?v=20261202-114044"></script>
-  <script src="js/audio.js?v=20261202-114044"></script>
-  <script src="js/speech.js?v=20261202-114044"></script>
-  <script src="js/spider_pro.js?v=20261202-114044"></script>
-  <script src="js/draco_rig.js?v=20261202-114044"></script>
-  <script src="js/monster_rig.js?v=20261202-114044"></script>
-  <script src="js/boss_dialogues.js?v=20261202-114044"></script>
-  <script src="js/hero_renderer.js?v=20261202-114044"></script>
-  <script src="js/runner_engine.js?v=20261202-114044"></script>
-  <script src="js/bakery_data.js?v=20261202-114044"></script>
-  <script src="js/bakery_sfx.js?v=20261202-114044"></script>
-  <script src="js/tho_kem_rig.js?v=20261202-114044"></script>
-  <script src="js/bakery_engine.js?v=20261202-114044"></script>
-  <script src="js/app.js?v=20261202-114044"></script>
+  <!-- MODAL: HƯỚNG DẪN CÀI APP (PWA) CHO IPAD / IPHONE / ANDROID -->
+  <div id="modal-pwa-install" class="modal-overlay hidden">
+    <div class="modal-card center-modal pwa-install-card">
+      <div class="modal-head">
+        <h2 id="pwa-install-title">📲 Cài Game Thành Ứng Dụng</h2>
+        <button id="btn-close-pwa-install" type="button" class="close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <p class="pwa-install-subtitle">
+        Cài đặt miễn phí ra Màn hình chính để bé chơi toàn màn hình, mở nhanh và chạy mượt ngay cả khi mạng yếu.
+      </p>
+      <div id="pwa-install-steps" class="pwa-install-steps"></div>
+      <div class="pwa-install-actions">
+        <button id="btn-pwa-copy-link" type="button" class="action-big-btn learn-btn hidden">📋 Sao chép link game</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=20261202-132936"></script>
+  <script src="js/duy_audio_manifest.js?v=20261202-132936"></script>
+  <script src="js/audio.js?v=20261202-132936"></script>
+  <script src="js/speech.js?v=20261202-132936"></script>
+  <script src="js/spider_pro.js?v=20261202-132936"></script>
+  <script src="js/draco_rig.js?v=20261202-132936"></script>
+  <script src="js/monster_rig.js?v=20261202-132936"></script>
+  <script src="js/boss_dialogues.js?v=20261202-132936"></script>
+  <script src="js/hero_renderer.js?v=20261202-132936"></script>
+  <script src="js/runner_engine.js?v=20261202-132936"></script>
+  <script src="js/bakery_data.js?v=20261202-132936"></script>
+  <script src="js/bakery_sfx.js?v=20261202-132936"></script>
+  <script src="js/tho_kem_rig.js?v=20261202-132936"></script>
+  <script src="js/bakery_engine.js?v=20261202-132936"></script>
+  <script src="js/pwa.js?v=20261202-132936"></script>
+  <script src="js/app.js?v=20261202-132936"></script>
 </body>
 </html>

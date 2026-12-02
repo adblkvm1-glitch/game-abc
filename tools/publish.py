@@ -47,6 +47,21 @@ def bump_version(note: str) -> str:
 
     with open(idx_path, "w", encoding="utf-8") as f:
         f.write(html)
+
+    # Cap nhat CACHE_VERSION trong sw.js de Service Worker tu dong lam moi cache core khi len ban moi
+    sw_path = os.path.join(ROOT_DIR, "sw.js")
+    if os.path.exists(sw_path):
+        with open(sw_path, "r", encoding="utf-8") as f:
+            sw_code = f.read()
+        sw_code = re.sub(
+            r'(const\s+CACHE_VERSION\s*=\s*")[^"]*(")',
+            rf'\g<1>{ver}\g<2>',
+            sw_code,
+            count=1,
+        )
+        with open(sw_path, "w", encoding="utf-8") as f:
+            f.write(sw_code)
+
     return ver
 
 

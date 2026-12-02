@@ -8,6 +8,13 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 class GameHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        ".woff2": "font/woff2",
+        ".webmanifest": "application/manifest+json",
+        ".svg": "image/svg+xml",
+    }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT_DIR, **kwargs)
 

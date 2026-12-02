@@ -2309,7 +2309,12 @@
         banner.style.cssText =
           "position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#16A34A;color:#fff;padding:10px 22px;border-radius:999px;font-weight:800;font-size:1rem;box-shadow:0 8px 24px rgba(0,0,0,0.25);";
         document.body.appendChild(banner);
-        setTimeout(() => {
+        setTimeout(async () => {
+          try {
+            if (window.GAME_PWA && window.GAME_PWA.prepareUpdate) {
+              await window.GAME_PWA.prepareUpdate();
+            }
+          } catch (_) {}
           const baseUrl = window.location.origin + window.location.pathname;
           window.location.replace(`${baseUrl}?v=${encodeURIComponent(info.version)}`);
         }, 700);
