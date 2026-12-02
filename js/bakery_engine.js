@@ -310,14 +310,36 @@ window.BAKERY_ENGINE = (function () {
     );
   }
 
-  // Chuyển từ Pha 1 sang Pha 2a (sẽ mở rộng chi tiết ở b05 -> b09)
+  // ================= PHA 2a: BÀN NHÀO BỘT & BẮT KEM THEO KHUÔN CHỮ (FrostingTrace) =================
+  function buildStarBenchmarks(letter) {
+    // Ánh xạ tuần tự từng ngôi sao vào (strokeIdx, progressRatio) để dải kem chạy mượt theo nét viết đúng
+    const list = [];
+    letter.baseStrokes.forEach((st, sIdx) => {
+      const n = st.points.length;
+      st.points.forEach((pt, pIdx) => {
+        const ratio = n <= 1 ? 1 : (pIdx + 1) / n;
+        list.push({
+          x: pt[0],
+          y: pt[1],
+          strokeIdx: sIdx,
+          ratio,
+          isDot: Boolean(st.isDot)
+        });
+      });
+    });
+    return list;
+  }
+
   function startFrostingTrace() {
     clearPendingTimer();
     const letter = BDATA.BY_ID[runtime.currentLetterId];
+    const benchmarks = buildStarBenchmarks(letter);
     runtime.traceState = {
       letterId: letter.id,
+      benchmarks,
       nextStarIdx: 0,
-      totalStars: letter.guidePoints.length,
+      totalStars: benchmarks.length,
+      isDragging: false,
       completed: false
     };
     runtime.scene = "trace";
@@ -325,6 +347,250 @@ window.BAKERY_ENGINE = (function () {
     speakBakery(
       "bk_trace_guide",
       "Con chạm hoặc kéo tay theo ngôi sao sáng để bắt kem thật xinh lên bánh nhé!"
+    );
+  }
+
+  function advanceTraceStar(root) {
+    const ts = runtime.traceState;
+    if (!ts || ts.completed || runtime.scene !== "trace") return;
+    const stepDoneIdx = ts.nextStarIdx;
+    ts.nextStarIdx += 1;
+    BAUDIO.sfxFrostingChime(stepDoneIdx);
+
+    if (ts.nextStarIdx >= ts.totalStars) {
+      ts.completed = true;
+      updateTraceDOM(root);
+      const letter = BDATA.BY_ID[ts.letterId];
+      // Nếu thuộc 7 chữ biến hình Tiếng Việt -> chuyển sang Pha 2b Đội Nón / Gắn Trăng / Thêm Râu!
+      if (letter.diacritic) {
+        const basePh = letter.diacritic.basePhonetic;
+        speakBakery(`phoneme_${letter.diacritic.baseId}`, `Chữ ${basePh}!`, null, false);
+        runtime.pendingTimer = setTimeout(() => {
+          startDiacriticMagic();
+        }, 750);
+      } else {
+        speakBakery(`phoneme_${letter.id}`, `Chữ ${letter.spokenName}! ${letter.word}!`, null, false);
+        runtime.pendingTimer = setTimeout(() => {
+          startCandyJarPick();
+        }, 950);
+      }
+      return;
+    }
+
+    updateTraceDOM(root);
+  }
+
+  // Hook sang Pha 2b & Pha 3 (sẽ hoàn thiện chi tiết ở b06 & b07)
+  function startDiacriticMagic() {
+    clearPendingTimer();
+    runtime.scene = "magic";
+    renderBakery();
+  }
+
+  function startCandyJarPick() {
+    clearPendingTimer();
+    runtime.scene = "jars";
+    renderBakery();
+  }
+
+  function renderTraceScene() {
+    const letter = BDATA.BY_ID[runtime.currentLetterId];
+    const ts = runtime.traceState || { benchmarks: buildStarBenchmarks(letter), nextStarIdx: 0, totalStars: 1 };
+
+    const groovePaths = letter.baseStrokes
+      .map((st) => {
+        if (st.isDot) {
+          return `<circle cx="${st.points[0][0]}" cy="${st.points[0][1]}" r="18" fill="rgba(146, 64, 14, 0.35)" />`;
+        }
+        return `<path d="${st.d}" fill="none" stroke="rgba(146, 64, 14, 0.34)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="${st.d}" fill="none" stroke="#FFF8E7" stroke-opacity="0.55" stroke-width="8" stroke-dasharray="10 12" stroke-linecap="round" />`;
+      })
+      .join("");
+
+    const frostingPaths = letter.baseStrokes
+      .map((st, sIdx) => {
+        if (st.isDot) {
+          return `<circle class="bk-frosting-dot" data-stroke-idx="${sIdx}" cx="${st.points[0][0]}" cy="${st.points[0][1]}" r="17" fill="${letter.frostingColor}" stroke="#FFFFFF" stroke-width="4" opacity="0" />`;
+        }
+        return `<path class="bk-frosting-stroke" data-stroke-idx="${sIdx}" d="${st.d}" fill="none" stroke="${letter.frostingColor}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />`;
+      })
+      .join("");
+
+    const starsOverlay = ts.benchmarks
+      .map((bm, idx) => {
+        const leftPct = ((bm.x / 300) * 100).toFixed(2);
+        const topPct = ((bm.y / 340) * 100).toFixed(2);
+        const isCurrent = idx === ts.nextStarIdx && !ts.completed;
+        const isDone = idx < ts.nextStarIdx || ts.completed;
+        const cls = isDone ? "done-star" : isCurrent ? "active-star" : "pending-star";
+        return `<button type="button" class="bk-star-hit ${cls}"
+          style="left:${leftPct}%;top:${topPct}%;"
+          data-star-idx="${idx}"
+          ${isCurrent ? 'data-interactive="true" data-testid="bk-trace-star-active"' : 'tabindex="-1"'}>
+          <span class="bk-star-visual">${isDone ? "🍓" : "⭐"}</span>
+        </button>`;
+      })
+      .join("");
+
+    return `
+      <div class="bk-kitchen-scene" data-testid="bakery-trace-scene">
+        <!-- Cột trái: Icon từ khóa nhắc nhớ & cặp chữ Hoa-Thường nếu bật -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,0.78);padding:12px 16px;border-radius:28px;border:3px solid #FBCFE8;">
+          ${RIG.renderVocabIcon(letter.id, { size: 86 })}
+          <div class="bk-order-word-label" style="font-size:1.25rem;">${letter.wordHtml}</div>
+          ${save.showUppercasePair ? `<div style="font-weight:800;font-size:1.4rem;color:#9D174D;">${letter.upper} ${letter.lower}</div>` : ""}
+        </div>
+
+        <!-- Giữa: Chiếc bánh quy khổng lồ 340x340px bắt kem cảm ứng Tap-or-Drag -->
+        <div class="bk-cookie-board" data-testid="bk-cookie-board">
+          <svg class="bk-trace-svg" viewBox="0 0 300 340">
+            ${groovePaths}
+            <g class="bk-frosting-layer">${frostingPaths}</g>
+            <g class="bk-sprinkles-layer"></g>
+          </svg>
+          <div class="bk-stars-layer" style="position:absolute;inset:10px;">
+            ${starsOverlay}
+          </div>
+        </div>
+
+        <!-- Cột phải: Thỏ Kem cổ vũ -->
+        <div data-tk-dynamic="1" data-tk-width="168">
+          ${RIG.renderThoKem(ts.completed ? "cheering" : runtime.isTalking ? "talking" : "idle", save.equipped, { width: 168 })}
+        </div>
+      </div>
+    `;
+  }
+
+  // Dùng getTotalLength & getPointAtLength để phun kem + rắc hạt cốm nhiều màu chính xác dọc thân chữ!
+  function updateTraceDOM(root) {
+    if (!root) return;
+    const ts = runtime.traceState;
+    if (!ts) return;
+    const letter = BDATA.BY_ID[ts.letterId];
+    const board = root.querySelector('[data-testid="bk-cookie-board"]');
+    if (!board) return;
+
+    // Tính tiến độ lấp đầy của từng nét (0..1)
+    const strokeProgress = letter.baseStrokes.map(() => 0);
+    for (let i = 0; i < ts.nextStarIdx; i++) {
+      const bm = ts.benchmarks[i];
+      if (bm) {
+        strokeProgress[bm.strokeIdx] = Math.max(strokeProgress[bm.strokeIdx], bm.ratio);
+      }
+    }
+
+    const sprinkleColors = ["#FEF08A", "#60A5FA", "#34D399", "#FFFFFF", "#E879F9"];
+    let sprinklesMarkup = "";
+
+    board.querySelectorAll(".bk-frosting-stroke").forEach((pathEl) => {
+      const sIdx = Number(pathEl.getAttribute("data-stroke-idx") || 0);
+      const prog = strokeProgress[sIdx] || 0;
+      let totalLen = 260;
+      try {
+        if (typeof pathEl.getTotalLength === "function") {
+          totalLen = pathEl.getTotalLength();
+        }
+      } catch (_) {}
+      pathEl.style.strokeDasharray = `${totalLen}`;
+      pathEl.style.strokeDashoffset = `${Math.max(0, totalLen * (1 - prog))}`;
+
+      if (prog > 0 && typeof pathEl.getPointAtLength === "function") {
+        const count = Math.max(2, Math.floor((totalLen * prog) / 26));
+        for (let k = 1; k <= count; k++) {
+          const dist = (totalLen * prog * k) / (count + 1);
+          const pt = pathEl.getPointAtLength(dist);
+          const col = sprinkleColors[(sIdx * 7 + k) % sprinkleColors.length];
+          const ang = ((k * 47 + sIdx * 31) % 180) - 90;
+          sprinklesMarkup += `<rect x="${(pt.x - 4).toFixed(1)}" y="${(pt.y - 2).toFixed(1)}" width="8" height="4" rx="2" fill="${col}" transform="rotate(${ang} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)})" />`;
+        }
+      }
+    });
+
+    board.querySelectorAll(".bk-frosting-dot").forEach((dotEl) => {
+      const sIdx = Number(dotEl.getAttribute("data-stroke-idx") || 0);
+      dotEl.setAttribute("opacity", (strokeProgress[sIdx] || 0) > 0 ? "1" : "0");
+    });
+
+    const spLayer = board.querySelector(".bk-sprinkles-layer");
+    if (spLayer) spLayer.innerHTML = sprinklesMarkup;
+
+    board.querySelectorAll(".bk-star-hit").forEach((btn) => {
+      const idx = Number(btn.getAttribute("data-star-idx"));
+      const isDone = idx < ts.nextStarIdx || ts.completed;
+      const isCurrent = idx === ts.nextStarIdx && !ts.completed;
+      btn.classList.toggle("done-star", isDone);
+      btn.classList.toggle("active-star", isCurrent);
+      if (isCurrent) {
+        btn.setAttribute("data-interactive", "true");
+        btn.setAttribute("data-testid", "bk-trace-star-active");
+      } else {
+        btn.removeAttribute("data-interactive");
+        btn.removeAttribute("data-testid");
+      }
+      const vis = btn.querySelector(".bk-star-visual");
+      if (vis) vis.textContent = isDone ? "🍓" : "⭐";
+    });
+  }
+
+  function bindTraceEvents(root) {
+    const board = root.querySelector('[data-testid="bk-cookie-board"]');
+    if (!board) return;
+    updateTraceDOM(root);
+
+    // 1. Hỗ trợ Chạm ngay tại onPointerDown (hoặc Click đơn) trực tiếp lên ngôi sao đang sáng
+    board.querySelectorAll(".bk-star-hit").forEach((btn) => {
+      btn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        if (!runtime.traceState) return;
+        runtime.traceState.isDragging = true;
+        const idx = Number(btn.getAttribute("data-star-idx"));
+        if (idx === runtime.traceState.nextStarIdx) {
+          btn.dataset.justTapped = "1";
+          advanceTraceStar(root);
+        }
+      });
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (btn.dataset.justTapped === "1") {
+          btn.dataset.justTapped = "";
+          return;
+        }
+        const idx = Number(btn.getAttribute("data-star-idx"));
+        if (runtime.traceState && idx === runtime.traceState.nextStarIdx) {
+          advanceTraceStar(root);
+        }
+      });
+    });
+
+    // 2. Hỗ trợ Kéo mượt ngón tay / chuột qua ngôi sao đang sáng trên mặt bánh
+    const checkPointerNearActiveStar = (ev) => {
+      const ts = runtime.traceState;
+      if (!ts || ts.completed || !ts.isDragging) return;
+      const svg = board.querySelector(".bk-trace-svg");
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const sx = ((ev.clientX - rect.left) / rect.width) * 300;
+      const sy = ((ev.clientY - rect.top) / rect.height) * 340;
+      const targetBm = ts.benchmarks[ts.nextStarIdx];
+      if (!targetBm) return;
+      if (Math.hypot(sx - targetBm.x, sy - targetBm.y) <= 52) {
+        advanceTraceStar(root);
+      }
+    };
+
+    board.addEventListener("pointerdown", (ev) => {
+      if (!runtime.traceState) return;
+      runtime.traceState.isDragging = true;
+      checkPointerNearActiveStar(ev);
+    });
+    board.addEventListener("pointermove", checkPointerNearActiveStar);
+    window.addEventListener(
+      "pointerup",
+      () => {
+        if (runtime.traceState) runtime.traceState.isDragging = false;
+      },
+      { once: false }
     );
   }
 
@@ -449,6 +715,8 @@ window.BAKERY_ENGINE = (function () {
       bodyHtml = renderArtPreviewGallery();
     } else if (runtime.scene === "order") {
       bodyHtml = renderOrderScene();
+    } else if (runtime.scene === "trace") {
+      bodyHtml = renderTraceScene();
     } else {
       bodyHtml = renderLobbyScene();
     }
@@ -461,6 +729,9 @@ window.BAKERY_ENGINE = (function () {
     `;
 
     bindBakeryEvents(root);
+    if (runtime.scene === "trace") {
+      bindTraceEvents(root);
+    }
   }
 
   function bindBakeryEvents(root) {

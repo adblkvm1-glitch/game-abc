@@ -413,12 +413,12 @@ body.bakery-mode-active .top-bar {
 
 .bk-star-hit {
   position: absolute;
-  width: 84px;
-  height: 84px;
-  min-width: 84px;
-  min-height: 84px;
-  margin-left: -42px;
-  margin-top: -42px;
+  width: 86px;
+  height: 86px;
+  min-width: 86px;
+  min-height: 86px;
+  margin-left: -43px;
+  margin-top: -43px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -428,6 +428,11 @@ body.bakery-mode-active .top-bar {
   cursor: pointer;
   padding: 0;
   z-index: 15;
+  touch-action: none;
+}
+
+.bk-frosting-stroke {
+  transition: stroke-dashoffset 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bk-star-visual {
