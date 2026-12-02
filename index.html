@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261202-083010" />
+  <link rel="stylesheet" href="css/style.css?v=20261202-092826" />
 </head>
 <body oncontextmenu="return false;">
   <canvas id="confetti-canvas"></canvas>
@@ -22,7 +22,10 @@
       <button id="btn-home" class="nav-btn primary-nav" title="Chọn Siêu Anh Hùng">
         🏠
       </button>
-      <span class="child-tag">🦸‍♂️ <strong>DŨNG</strong></span>
+      <div class="profile-switcher" id="profile-switcher" role="group" aria-label="Chọn bé chơi">
+        <button type="button" class="profile-pill active" data-profile-id="dung">🦸‍♂️ <strong>DŨNG</strong></button>
+        <button type="button" class="profile-pill" data-profile-id="duy">🚀 <strong>DUY</strong></button>
+      </div>
       <span class="star-tag">⭐ <b id="total-stars">0</b></span>
     </div>
 
@@ -39,7 +42,7 @@
   <!-- MÀN HÌNH 1: CHỌN SIÊU ANH HÙNG (6 SIÊU ANH HÙNG × 29 CHỮ CÁI) -->
   <main id="screen-map" class="screen active">
     <div class="hero-roster-header">
-      <h1>Chọn Siêu Anh Hùng Đồng Hành Cùng <span class="hl-name">Dũng</span></h1>
+      <h1 id="home-hero-heading">Chọn Siêu Anh Hùng Đồng Hành Cùng <span class="hl-name" id="home-child-name">Dũng</span></h1>
       <p>Khởi đầu từ tay không — vượt qua <b>29 chữ cái</b> để diệt quái thú, vượt bẫy và thu thập trọn bộ siêu trang bị!</p>
     </div>
 
@@ -142,7 +145,7 @@
     <div class="modal-card center-modal">
       <div style="font-size:3.4rem;margin-bottom:8px;">🦸‍♂️💤</div>
       <h2>Siêu Anh Hùng Nạp Năng Lượng Nghỉ Mắt!</h2>
-      <p style="margin:10px 0 18px;color:#475569;font-size:1.12rem;">
+      <p id="rest-modal-desc" style="margin:10px 0 18px;color:#475569;font-size:1.12rem;">
         Hôm nay Dũng đã chiến đấu và học chữ siêu giỏi! Con đứng dậy vươn vai, uống nước và mai phiêu lưu tiếp nhé!
       </p>
       <button id="btn-rest-replay-voice" class="action-big-btn learn-btn">🔊 Nghe lại</button>
@@ -169,7 +172,7 @@
         <div style="font-size:2.8rem;">👑⚡🏆</div>
         <h1>SIÊU ANH HÙNG TỐI THƯỢNG!</h1>
         <canvas id="cert-hero-canvas" width="200" height="170" style="margin:6px auto;display:block;"></canvas>
-        <div class="cert-name">BÉ DŨNG</div>
+        <div class="cert-name" id="cert-child-name">BÉ DŨNG</div>
         <p style="font-size:1.08rem;color:#334155;">
           Đã chinh phục trọn vẹn <b>29/29 chữ cái Tiếng Việt</b> và mở khóa toàn bộ Siêu Trang Bị mạnh nhất!
         </p>
@@ -219,20 +222,21 @@
         </div>
       </div>
 
-      <h3 style="margin:14px 0 8px;">📊 Mức độ ghi nhớ 29 chữ cái (Bấm vào chữ để cho Dũng luyện ngay):</h3>
+      <h3 id="parent-matrix-title" style="margin:14px 0 8px;">📊 Mức độ ghi nhớ 29 chữ cái (Bấm vào chữ để cho Dũng luyện ngay):</h3>
       <div class="parent-letter-matrix" id="parent-letter-matrix"></div>
     </div>
   </div>
 
-  <script src="js/data.js?v=20261202-083010"></script>
-  <script src="js/audio.js?v=20261202-083010"></script>
-  <script src="js/speech.js?v=20261202-083010"></script>
-  <script src="js/spider_pro.js?v=20261202-083010"></script>
-  <script src="js/draco_rig.js?v=20261202-083010"></script>
-  <script src="js/monster_rig.js?v=20261202-083010"></script>
-  <script src="js/boss_dialogues.js?v=20261202-083010"></script>
-  <script src="js/hero_renderer.js?v=20261202-083010"></script>
-  <script src="js/runner_engine.js?v=20261202-083010"></script>
-  <script src="js/app.js?v=20261202-083010"></script>
+  <script src="js/data.js?v=20261202-092826"></script>
+  <script src="js/duy_audio_manifest.js?v=20261202-092826"></script>
+  <script src="js/audio.js?v=20261202-092826"></script>
+  <script src="js/speech.js?v=20261202-092826"></script>
+  <script src="js/spider_pro.js?v=20261202-092826"></script>
+  <script src="js/draco_rig.js?v=20261202-092826"></script>
+  <script src="js/monster_rig.js?v=20261202-092826"></script>
+  <script src="js/boss_dialogues.js?v=20261202-092826"></script>
+  <script src="js/hero_renderer.js?v=20261202-092826"></script>
+  <script src="js/runner_engine.js?v=20261202-092826"></script>
+  <script src="js/app.js?v=20261202-092826"></script>
 </body>
 </html>

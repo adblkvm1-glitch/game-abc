@@ -1,5 +1,80 @@
 // Dữ liệu chuẩn 29 chữ cái Tiếng Việt theo Chương trình Giáo dục Mầm non & GDPT 2018 (Bộ GD&ĐT)
-// Cá nhân hóa riêng cho Đội trưởng DŨNG (4 tuổi)
+// Cá nhân hóa riêng cho 2 bé: Đội trưởng DŨNG & Đội trưởng DUY
+
+window.GAME_PROFILE = (function () {
+  const ACTIVE_KEY = "GAME_ABC_ACTIVE_PROFILE";
+  const PROFILES = {
+    dung: {
+      id: "dung",
+      name: "Dũng",
+      upperName: "DŨNG",
+      emoji: "🦸‍♂️",
+      storageKey: "DUNG_SUPERHERO_ABC_V3",
+      bagStorageKey: "DUNG_BOSS_SHUFFLE_BAG_V3",
+      audioDir: "audio",
+      nameLetters: ["d", "u", "n", "g"]
+    },
+    duy: {
+      id: "duy",
+      name: "Duy",
+      upperName: "DUY",
+      emoji: "🚀",
+      storageKey: "DUY_SUPERHERO_ABC_V3",
+      bagStorageKey: "DUY_BOSS_SHUFFLE_BAG_V3",
+      audioDir: "audio_duy",
+      nameLetters: ["d", "u", "y"]
+    }
+  };
+
+  let activeId = "dung";
+  try {
+    const params = typeof window !== "undefined" && window.location ? new URLSearchParams(window.location.search) : null;
+    const urlChild = params ? (params.get("child") || "").trim().toLowerCase() : "";
+    if (urlChild && PROFILES[urlChild]) {
+      activeId = urlChild;
+      if (typeof localStorage !== "undefined") localStorage.setItem(ACTIVE_KEY, activeId);
+    } else if (typeof localStorage !== "undefined") {
+      const saved = (localStorage.getItem(ACTIVE_KEY) || "").trim().toLowerCase();
+      if (saved && PROFILES[saved]) activeId = saved;
+    }
+  } catch (_) {}
+
+  function getActive() {
+    return PROFILES[activeId] || PROFILES.dung;
+  }
+
+  function setActive(id) {
+    const key = String(id || "").trim().toLowerCase();
+    if (!PROFILES[key]) return getActive();
+    activeId = key;
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem(ACTIVE_KEY, activeId);
+    } catch (_) {}
+    if (window.GAME_DATA) {
+      window.GAME_DATA.CHILD_NAME = getActive().name;
+    }
+    return getActive();
+  }
+
+  function localizeText(text) {
+    if (text === null || text === undefined) return "";
+    const str = String(text);
+    if (getActive().id !== "duy") return str;
+    return str
+      .replace(/\bDũng(?!\s+(?:cảm|Cảm|sĩ|Sĩ|mãnh|Mãnh|khí|Khí))\b/g, "Duy")
+      .replace(/\bDŨNG\b/g, "DUY");
+  }
+
+  return {
+    PROFILES,
+    getActive,
+    setActive,
+    getChildName: () => getActive().name,
+    getChildUpperName: () => getActive().upperName,
+    getProfiles: () => [PROFILES.dung, PROFILES.duy],
+    localizeText
+  };
+})();
 
 window.GAME_DATA = (function () {
   // Ba bạn đồng hành theo đúng sở thích của Dũng
@@ -1227,7 +1302,7 @@ window.GAME_DATA = (function () {
   const WORD_PUZZLES = Object.values(WORD_PUZZLE_BY_ID);
 
   return {
-    CHILD_NAME: "Dũng",
+    CHILD_NAME: window.GAME_PROFILE ? window.GAME_PROFILE.getChildName() : "Dũng",
     COMPANIONS,
     LETTERS,
     LETTER_MAP,

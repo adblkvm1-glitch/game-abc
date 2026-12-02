@@ -39,7 +39,7 @@ window.GAME_SPEECH = (function () {
     uw: { tokens: ["ư", "ừ", "ứ", "ử", "ữ", "ự"], phrases: ["chữ ư", "âm ư", "sư tử"] },
     b:  { tokens: ["b", "bờ", "bơ", "bê", "bóng"], phrases: ["chữ b", "chữ bờ", "quả bóng"] },
     c:  { tokens: ["c", "cờ", "cơ", "cê", "kờ", "cua"], phrases: ["chữ c", "chữ cờ", "con cua"] },
-    d:  { tokens: ["d", "dờ", "giờ", "dơ", "giơ", "dê", "dưa", "dũng"], phrases: ["chữ d", "chữ dờ", "dưa hấu"] },
+    d:  { tokens: ["d", "dờ", "giờ", "dơ", "giơ", "dê", "dưa", "dũng", "duy"], phrases: ["chữ d", "chữ dờ", "dưa hấu"] },
     dd: { tokens: ["đ", "đờ", "đơ", "đê"], phrases: ["chữ đ", "chữ đờ", "đầu kéo", "xe đầu kéo"] },
     m:  { tokens: ["m", "mờ", "mơ"], phrases: ["chữ m", "chữ mờ", "em mờ", "máy xúc"] },
     n:  { tokens: ["n", "nờ", "nơ", "nai"], phrases: ["chữ n", "chữ nờ", "en nờ", "con nai"] },
@@ -336,7 +336,7 @@ window.GAME_SPEECH = (function () {
           if (isStrictPronunciationMatch(letter, heardCandidates)) {
             speechMatched = true;
             if (onEnergy) onEnergy(100, 90);
-            triggerWin("Dũng phát âm chuẩn xác!");
+            triggerWin(`${window.GAME_PROFILE ? window.GAME_PROFILE.getChildName() : "Dũng"} phát âm chuẩn xác!`);
             return;
           }
 
@@ -367,7 +367,7 @@ window.GAME_SPEECH = (function () {
         recognition.onend = () => {
           if (finished || !isRunning) return;
           if (speechMatched) {
-            triggerWin("Dũng phát âm chuẩn xác!");
+            triggerWin(`${window.GAME_PROFILE ? window.GAME_PROFILE.getChildName() : "Dũng"} phát âm chuẩn xác!`);
           } else if (gotFinalWrong || heardCandidates.length > 0) {
             triggerMismatch("wrong_word");
           } else {
@@ -381,7 +381,7 @@ window.GAME_SPEECH = (function () {
         strictTimer = setTimeout(() => {
           if (!finished && isRunning) {
             if (isStrictPronunciationMatch(letter, heardCandidates)) {
-              triggerWin("Dũng phát âm chuẩn xác!");
+              triggerWin(`${window.GAME_PROFILE ? window.GAME_PROFILE.getChildName() : "Dũng"} phát âm chuẩn xác!`);
             } else {
               triggerMismatch("timeout");
             }

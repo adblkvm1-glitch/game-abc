@@ -190,7 +190,8 @@ window.RUNNER_ENGINE = (function () {
     if (!panel || !optsEl) return;
 
     if (titleEl) {
-      titleEl.textContent = `🛡️ Hãy nhấn chữ "${cfg.letterChar}" đi Dũng! (Đỡ ${cfg.bossCritSkillName}!)`;
+      const childName = window.GAME_PROFILE ? window.GAME_PROFILE.getChildName() : "Dũng";
+      titleEl.textContent = `🛡️ Hãy nhấn chữ "${cfg.letterChar}" đi ${childName}! (Đỡ ${cfg.bossCritSkillName}!)`;
     }
     if (fillEl) fillEl.style.width = "100%";
 
@@ -319,6 +320,8 @@ window.RUNNER_ENGINE = (function () {
     hintEl.classList.remove("combat-mode", "celebrate-mode");
     actBtn.classList.remove("combat-attack-btn", "next-stage-btn");
 
+    const childName = window.GAME_PROFILE ? window.GAME_PROFILE.getChildName() : "Dũng";
+
     if (world.phase === "running") {
       hintEl.style.display = "block";
       hintEl.textContent = "⬅️ ➡️ Nhấn mũi tên hoặc chạm Trái/Phải để đi tới gặp Quái Vật!";
@@ -326,7 +329,7 @@ window.RUNNER_ENGINE = (function () {
     } else if (world.phase === "boss_intro") {
       hintEl.style.display = "block";
       hintEl.classList.add("combat-mode");
-      hintEl.textContent = `👹 ${cfg.bossName || "Quái Vật"} đang thách đấu Dũng!`;
+      hintEl.textContent = `👹 ${cfg.bossName || "Quái Vật"} đang thách đấu ${childName}!`;
     } else if (world.phase === "boss_ready") {
       hintEl.style.display = "block";
       hintEl.classList.add("celebrate-mode");
@@ -350,11 +353,11 @@ window.RUNNER_ENGINE = (function () {
     } else if (world.phase === "boss_crit_defeat") {
       hintEl.style.display = "block";
       hintEl.classList.add("combat-mode");
-      hintEl.textContent = `💥 Trúng chưởng mất rồi! Dũng ôn lại chữ "${cfg.letterChar}" rồi ra phục thù nhé!`;
+      hintEl.textContent = `💥 Trúng chưởng mất rồi! ${childName} ôn lại chữ "${cfg.letterChar}" rồi ra phục thù nhé!`;
     } else if (world.phase === "celebrating") {
       hintEl.style.display = "block";
       hintEl.classList.add("celebrate-mode");
-      hintEl.textContent = `🎉 CHIẾN THẮNG! Ghi nhớ chữ "${cfg.letterChar}" nhé Dũng!`;
+      hintEl.textContent = `🎉 CHIẾN THẮNG! Ghi nhớ chữ "${cfg.letterChar}" nhé ${childName}!`;
       if (canSkipCelebration()) {
         actBtn.classList.add("next-stage-btn");
         actBtn.innerHTML = "➡️ Đi tiếp";

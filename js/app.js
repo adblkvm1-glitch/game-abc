@@ -6,12 +6,18 @@
 
 (function () {
   const DATA = window.GAME_DATA;
+  const PROFILE = window.GAME_PROFILE;
   const AUDIO = window.GAME_AUDIO;
   const SPEECH = window.GAME_SPEECH;
   const RENDERER = window.HERO_RENDERER;
   const RUNNER = window.RUNNER_ENGINE;
 
-  const STORAGE_KEY = "DUNG_SUPERHERO_ABC_V3";
+  function getStorageKey() {
+    return PROFILE ? PROFILE.getActive().storageKey : "DUNG_SUPERHERO_ABC_V3";
+  }
+  function childName() {
+    return PROFILE ? PROFILE.getChildName() : "Dũng";
+  }
   let pendingAutoTimer = null;
   let homePreviewRaf = null;
 
@@ -63,7 +69,7 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(getStorageKey());
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       const def = createDefaultState();
@@ -91,9 +97,55 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(getStorageKey(), JSON.stringify(state));
     } catch (_) {}
     document.getElementById("total-stars").textContent = state.stars;
+  }
+
+  function applyActiveProfileUI() {
+    const prof = PROFILE ? PROFILE.getActive() : { id: "dung", name: "Dũng", upperName: "DŨNG" };
+    document.title = `Hành Trình Siêu Anh Hùng 29 Chữ Cái – Bé ${prof.name}`;
+    document.querySelectorAll(".profile-pill").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.profileId === prof.id);
+    });
+    const homeName = document.getElementById("home-child-name");
+    if (homeName) homeName.textContent = prof.name;
+    const restDesc = document.getElementById("rest-modal-desc");
+    if (restDesc) {
+      restDesc.textContent = `Hôm nay ${prof.name} đã chiến đấu và học chữ siêu giỏi! Con đứng dậy vươn vai, uống nước và mai phiêu lưu tiếp nhé!`;
+    }
+    const certName = document.getElementById("cert-child-name");
+    if (certName) certName.textContent = `BÉ ${prof.upperName}`;
+    const parentTitle = document.getElementById("parent-matrix-title");
+    if (parentTitle) {
+      parentTitle.textContent = `📊 Mức độ ghi nhớ 29 chữ cái (Bấm vào chữ để cho ${prof.name} luyện ngay):`;
+    }
+    const starsEl = document.getElementById("total-stars");
+    if (starsEl) starsEl.textContent = state.stars;
+  }
+
+  function switchProfile(profileId) {
+    if (!PROFILE) return;
+    const currentId = PROFILE.getActive().id;
+    if (currentId === profileId) {
+      AUDIO.sfxPop();
+      return;
+    }
+    clearAutoTimer();
+    SPEECH.stopAll();
+    AUDIO.stopVoice();
+    PROFILE.setActive(profileId);
+    state = loadState();
+    activeSeconds = 0;
+    restShown = false;
+    ["modal-rest", "modal-parent", "modal-certificate", "modal-math-gate"].forEach((mid) => {
+      const m = document.getElementById(mid);
+      if (m) m.classList.add("hidden");
+    });
+    applyActiveProfileUI();
+    AUDIO.sfxPop();
+    switchScreen("screen-map");
+    if (AUDIO.playWelcome) AUDIO.playWelcome();
   }
 
   function getHeroProg(heroId) {
@@ -126,7 +178,7 @@
 
   function resetSingleHero(heroId) {
     const meta = RENDERER.HERO_ROSTER.find((h) => h.id === heroId);
-    if (!confirm(`Bố/Mẹ muốn đặt lại ${meta ? meta.name : "nhân vật"} về Cấp 0 (tay không, 0/29 chữ) để bé Dũng chơi lại từ đầu?`)) {
+    if (!confirm(`Bố/Mẹ muốn đặt lại ${meta ? meta.name : "nhân vật"} về Cấp 0 (tay không, 0/29 chữ) để bé ${childName()} chơi lại từ đầu?`)) {
       return false;
     }
     state.heroProgress[heroId] = { completed: [], reviewNeeded: [] };
@@ -588,8 +640,8 @@
       letterUpper: letter.upper,
       critDistractors,
       bossName: bossDlg ? bossDlg.monsterName : RENDERER.VILLAIN_NAMES[monsterIdx % RENDERER.VILLAIN_NAMES.length],
-      bossIntroText: bossDlg ? bossDlg.introText : "",
-      bossReadyText: bossDlg ? bossDlg.readyText : "",
+      bossIntroText: bossDlg ? (PROFILE ? PROFILE.localizeText(bossDlg.introText) : bossDlg.introText) : "",
+      bossReadyText: bossDlg ? (PROFILE ? PROFILE.localizeText(bossDlg.readyText) : bossDlg.readyText) : "",
       bossCritSkillName: bossDlg && bossDlg.critSkillName ? bossDlg.critSkillName : "Siêu Chưởng Hủy Diệt",
       bossCritText: bossDlg && bossDlg.critText ? bossDlg.critText : "Hãy tiếp chiêu Siêu Chưởng Hủy Diệt của ta đây!",
       bossCritColor: bossDlg && bossDlg.critColor ? bossDlg.critColor : "#EF4444",
@@ -831,7 +883,7 @@
           burstConfetti(85);
           AUDIO.playClip(finisherClip, null, false);
         },
-        bossDlg ? bossDlg.readyText : "",
+        bossDlg ? (PROFILE ? PROFILE.localizeText(bossDlg.readyText) : bossDlg.readyText) : "",
         bossDlg
           ? (doneCb) => {
               AUDIO.playBossClip(bossDlg.readyClip, doneCb);
@@ -1291,7 +1343,7 @@
         activeGroup.innerHTML = "";
         cueGroup.innerHTML = "";
         statusPill.className = "write-status-pill pass";
-        statusPill.innerHTML = `🌟 Tuyệt vời! Dũng viết chữ <b>${letter.lower}</b> chuẩn đẹp quá!`;
+        statusPill.innerHTML = `🌟 Tuyệt vời! ${childName()} viết chữ <b>${letter.lower}</b> chuẩn đẹp quá!`;
         if (!document.getElementById("btn-after-trace")) {
           nextWrapEl.innerHTML = `<button id="btn-after-trace" class="giant-next-arrow" style="display:none;">➡️<span class="finger-guide">👆</span></button>`;
           document.getElementById("btn-after-trace").addEventListener("click", () => {
@@ -1402,7 +1454,7 @@
         });
         const outRatioDot = outDot / Math.max(1, uniformDot.length);
         if (outRatioDot > 0.20) {
-          failCurrentStroke(`⚠️ Chệch ${Math.round(outRatioDot * 100)}% ra ngoài dấu chấm! Dũng chấm lại thật chuẩn nhé!`);
+          failCurrentStroke(`⚠️ Chệch ${Math.round(outRatioDot * 100)}% ra ngoài dấu chấm! ${childName()} chấm lại thật chuẩn nhé!`);
           return;
         }
         passActiveStroke();
@@ -1437,7 +1489,7 @@
       // 1. Kiểm tra chệch > 20% nét chữ ra ngoài!
       if (outsideRatio > 0.20) {
         const pctOut = Math.min(100, Math.round(outsideRatio * 100));
-        failCurrentStroke(`⚠️ Chệch <b>${pctOut}%</b> ra ngoài nét (quá 20%)! Dũng viết chậm & cẩn thận lại nhé!`);
+        failCurrentStroke(`⚠️ Chệch <b>${pctOut}%</b> ra ngoài nét (quá 20%)! ${childName()} viết chậm & cẩn thận lại nhé!`);
         return;
       }
 
@@ -1458,15 +1510,15 @@
       const coverageRatio = coveredSamples / cur.samples.length;
 
       if (startDist > 30) {
-        failCurrentStroke(`⚠️ Dũng đặt bút bắt đầu đúng tại chấm xanh <b>🟢 ${activeIdx + 1}</b> rồi kéo nhé!`);
+        failCurrentStroke(`⚠️ ${childName()} đặt bút bắt đầu đúng tại chấm xanh <b>🟢 ${activeIdx + 1}</b> rồi kéo nhé!`);
         return;
       }
       if (coverageRatio < 0.78) {
-        failCurrentStroke(`⚠️ Dũng mới viết được ${Math.round(coverageRatio * 100)}% nét! Hãy kéo liền mạch hết nét chữ nhé!`);
+        failCurrentStroke(`⚠️ ${childName()} mới viết được ${Math.round(coverageRatio * 100)}% nét! Hãy kéo liền mạch hết nét chữ nhé!`);
         return;
       }
       if (drawnLen > cur.totalLen * 1.75) {
-        failCurrentStroke(`⚠️ Không tô loạn xạ nhiều vòng! Dũng kéo đúng 1 nét gọn gàng từ từ thôi nhé!`);
+        failCurrentStroke(`⚠️ Không tô loạn xạ nhiều vòng! ${childName()} kéo đúng 1 nét gọn gàng từ từ thôi nhé!`);
         return;
       }
 
@@ -1796,7 +1848,7 @@
       micBtn.classList.add("listening");
       if (isStrictDraco) {
         verifyStatus.className = "write-status-pill";
-        verifyStatus.innerHTML = `🎙️ Đang nghe Dũng phát âm chữ <b>"${letter.lower}"</b>...`;
+        verifyStatus.innerHTML = `🎙️ Đang nghe ${childName()} phát âm chữ <b>"${letter.lower}"</b>...`;
       }
 
       SPEECH.startVoiceMagic({
@@ -1818,7 +1870,7 @@
           energyBar.style.width = "100%";
           if (isStrictDraco) {
             verifyStatus.className = "write-status-pill pass";
-            verifyStatus.innerHTML = `🌟 Chính xác! Dũng phát âm chuẩn chữ <b>"${letter.lower}"</b>${transcript ? ` ("${transcript}")` : ""}!`;
+            verifyStatus.innerHTML = `🌟 Chính xác! ${childName()} phát âm chuẩn chữ <b>"${letter.lower}"</b>${transcript ? ` ("${transcript}")` : ""}!`;
           }
           AUDIO.sfxWin();
 
@@ -1857,8 +1909,8 @@
           energyBar.style.width = "0%";
           verifyStatus.className = "write-status-pill fail";
           verifyStatus.innerHTML = transcript
-            ? `⚠️ Nghe ra <b>"${transcript}"</b> — chưa đúng chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b>)! Dũng nghe lại rồi phát âm lại nhé!`
-            : `⚠️ Chưa nghe rõ chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b>)! Dũng nghe kỹ cô đọc mẫu rồi phát âm to lại nhé!`;
+            ? `⚠️ Nghe ra <b>"${transcript}"</b> — chưa đúng chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b>)! ${childName()} nghe lại rồi phát âm lại nhé!`
+            : `⚠️ Chưa nghe rõ chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b>)! ${childName()} nghe kỹ cô đọc mẫu rồi phát âm to lại nhé!`;
 
           let restarted = false;
           const restartSpeak = () => {
@@ -1886,7 +1938,7 @@
           micBtn.classList.remove("listening");
           if (isStrictDraco) {
             verifyStatus.className = "write-status-pill fail";
-            verifyStatus.innerHTML = `⚠️ Chưa bật quyền Micro! Hãy cấp quyền Micro để kiểm tra phát âm của Dũng.`;
+            verifyStatus.innerHTML = `⚠️ Chưa bật quyền Micro! Hãy cấp quyền Micro để kiểm tra phát âm của ${childName()}.`;
           }
         }
       });
@@ -2054,6 +2106,12 @@
 
   // ================= SỰ KIỆN NÚT BẤM & PHÍM SPACE =================
   function bindEvents() {
+    document.querySelectorAll(".profile-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchProfile(btn.dataset.profileId);
+      });
+    });
+
     document.getElementById("btn-home").addEventListener("click", () => {
       AUDIO.sfxPop();
       switchScreen("screen-map");
@@ -2232,7 +2290,7 @@
         localStorage.setItem(VER_KEY, info.version);
         // Hiện banner nhỏ rồi tự tải lại trang với ?v= mới để nhận toàn bộ cập nhật mà vẫn giữ nguyên tiến độ của bé!
         const banner = document.createElement("div");
-        banner.textContent = "🚀 Có bản cập nhật mới cho Dũng! Đang tải lại...";
+        banner.textContent = `🚀 Có bản cập nhật mới cho ${childName()}! Đang tải lại...`;
         banner.style.cssText =
           "position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#16A34A;color:#fff;padding:10px 22px;border-radius:999px;font-weight:800;font-size:1rem;box-shadow:0 8px 24px rgba(0,0,0,0.25);";
         document.body.appendChild(banner);
@@ -2245,6 +2303,7 @@
   }
 
   bindEvents();
+  applyActiveProfileUI();
   renderHeroRosterScreen();
   if (AUDIO.requestInitialWelcome) AUDIO.requestInitialWelcome();
   checkForWebUpdate();

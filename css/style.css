@@ -98,6 +98,58 @@ html, body {
   border: 2px solid #FECACA;
 }
 
+.profile-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #F1F5F9;
+  padding: 3px;
+  border-radius: 999px;
+  border: 2px solid #E2E8F0;
+}
+
+.profile-pill {
+  border: 2px solid transparent;
+  background: transparent;
+  color: #64748B;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  padding: 3px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.16s ease;
+}
+
+.profile-pill:hover {
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.profile-pill.active[data-profile-id="dung"] {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border-color: #FCA5A5;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.16);
+}
+
+.profile-pill.active[data-profile-id="duy"] {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border-color: #93C5FD;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
+}
+
+@media (max-width: 560px) {
+  .profile-pill {
+    font-size: 0.84rem;
+    padding: 2px 8px;
+  }
+}
+
 .star-tag {
   font-size: 1.08rem;
   font-weight: 800;

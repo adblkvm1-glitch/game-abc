@@ -49,6 +49,21 @@ window.GAME_AUDIO = (function () {
     return `${url}?v=${encodeURIComponent(ASSET_VER)}`;
   }
 
+  function resolveProfileAudioUrl(url) {
+    if (
+      window.GAME_PROFILE &&
+      window.GAME_PROFILE.getActive().id === "duy" &&
+      url &&
+      url.startsWith("audio/")
+    ) {
+      const fname = url.slice(6).split("?")[0];
+      if (window.DUY_AUDIO_FILES && window.DUY_AUDIO_FILES.has(fname)) {
+        return `audio_duy/${fname}`;
+      }
+    }
+    return url;
+  }
+
   const rawArrayBufferCache = {}; // url -> Promise<ArrayBuffer> (nạp sẵn ngay khi mở trang, không cần đợi chạm!)
   const decodedBufferCache = {};  // url -> AudioBuffer
 
@@ -59,7 +74,7 @@ window.GAME_AUDIO = (function () {
   // Nạp sẵn các file âm thanh mở đầu vào RAM ngay khi vừa vào web để trên iPad chạm phát kêu ngay (0ms trễ mạng!)
   function prefetchRawAudio(url) {
     if (!url || url.startsWith("blob:") || url.startsWith("data:")) return null;
-    const verUrl = withAssetVer(url);
+    const verUrl = withAssetVer(resolveProfileAudioUrl(url));
     if (!rawArrayBufferCache[verUrl]) {
       rawArrayBufferCache[verUrl] = fetch(verUrl)
         .then((r) => {
@@ -480,7 +495,7 @@ window.GAME_AUDIO = (function () {
     const myToken = activePlayToken;
     activeHasCallback = Boolean(onEnded);
     isPlaybackPending = true;
-    const playTargetUrl = withAssetVer(url);
+    const playTargetUrl = withAssetVer(resolveProfileAudioUrl(url));
 
     if (saveReplay) {
       lastActionReplay = () => playUrl(url, fallbackText, null, false);
@@ -561,7 +576,7 @@ window.GAME_AUDIO = (function () {
     const myToken = activePlayToken;
     activeHasCallback = Boolean(onEnded);
     isPlaybackPending = true;
-    const url = withAssetVer(`audio/${clipKey}.mp3`);
+    const url = withAssetVer(resolveProfileAudioUrl(`audio/${clipKey}.mp3`));
 
     let done = false;
     const finish = () => {
@@ -578,16 +593,16 @@ window.GAME_AUDIO = (function () {
 
     activeSafetyTimer = setTimeout(finish, 26000);
 
-    playViaWebAudio(url, 0.93, myToken, finish).then((playedOk) => {
+    playViaWebAudio(url, 1.0, myToken, finish).then((playedOk) => {
       if (playedOk || done || myToken !== activePlayToken) {
         return;
       }
       voiceEl.muted = false;
-      setVoicePitch(0.93, false);
+      setVoicePitch(1.0, true);
       voiceEl.onplaying = () => {
         if (myToken !== activePlayToken || done) return;
         if (Number.isFinite(voiceEl.duration) && voiceEl.duration > 0) {
-          const remainMs = Math.ceil((Math.max(0, voiceEl.duration - voiceEl.currentTime) / 0.93) * 1000) + 2200;
+          const remainMs = Math.ceil(Math.max(0, voiceEl.duration - voiceEl.currentTime) * 1000) + 2200;
           if (activeSafetyTimer) clearTimeout(activeSafetyTimer);
           activeSafetyTimer = setTimeout(finish, Math.max(3000, remainMs));
         }
@@ -627,11 +642,16 @@ window.GAME_AUDIO = (function () {
     return `audio/${baseKey}${suffix}.mp3`;
   }
 
+  function getChildName() {
+    return window.GAME_PROFILE ? window.GAME_PROFILE.getChildName() : "Dũng";
+  }
+
   function playDefendPrompt(letterId, onEnded) {
     const letter = window.GAME_DATA.LETTER_MAP[letterId];
+    const name = getChildName();
     playUrl(
       pickGuidanceClipUrl(`defend_${letterId}`, `defend_${letterId}`),
-      letter ? `Hãy nhấn chữ ${letter.phonetic} đi Dũng!` : "Hãy nhấn đúng chữ cái đi Dũng!",
+      letter ? `Hãy nhấn chữ ${letter.phonetic} đi ${name}!` : `Hãy nhấn đúng chữ cái đi ${name}!`,
       onEnded,
       false
     );
@@ -658,9 +678,10 @@ window.GAME_AUDIO = (function () {
 
   function playLetterFind(letterId, onEnded) {
     const letter = window.GAME_DATA.LETTER_MAP[letterId];
+    const name = getChildName();
     playUrl(
       pickGuidanceClipUrl(`find_${letterId}`, `${letterId}_find`),
-      letter ? `Dũng hãy chọn chữ ${letter.phonetic}` : "",
+      letter ? `${name} hãy chọn chữ ${letter.phonetic}` : "",
       onEnded,
       true
     );
@@ -668,9 +689,10 @@ window.GAME_AUDIO = (function () {
 
   function playLetterSpeak(letterId, onEnded) {
     const letter = window.GAME_DATA.LETTER_MAP[letterId];
+    const name = getChildName();
     playUrl(
       pickGuidanceClipUrl(`speak_${letterId}`, `${letterId}_speak`),
-      letter ? `Dũng đọc to chữ ${letter.phonetic}` : "",
+      letter ? `${name} đọc to chữ ${letter.phonetic}` : "",
       onEnded,
       true
     );
@@ -678,9 +700,10 @@ window.GAME_AUDIO = (function () {
 
   function playLetterTrace(letterId, onEnded) {
     const letter = window.GAME_DATA.LETTER_MAP[letterId];
+    const name = getChildName();
     playUrl(
       pickGuidanceClipUrl(`trace_${letterId}`, `${letterId}_trace`),
-      letter ? `Dũng viết chữ ${letter.phonetic}` : "",
+      letter ? `${name} viết chữ ${letter.phonetic}` : "",
       onEnded,
       true
     );
@@ -754,9 +777,13 @@ window.GAME_AUDIO = (function () {
     }
   }
 
+  function playWelcome(onEnded) {
+    playClip(pickNonRepeating("welcome", WELCOME_POOL), onEnded, true);
+  }
+
   function requestInitialWelcome() {
     pendingWelcomeOnFirstTouch = true;
-    playClip(pickNonRepeating("welcome", WELCOME_POOL), null, true);
+    playWelcome();
   }
 
   loadAllParentVoices();
@@ -774,6 +801,7 @@ window.GAME_AUDIO = (function () {
     stopVoice,
     resetOutputRoute,
     prefetchRawAudio,
+    playWelcome,
     requestInitialWelcome,
     isCallbackActive: () => activeHasCallback,
     isVoicePlaying: () => isPlaybackPending || Boolean(activeBufferSource) || (!voiceEl.paused && !voiceEl.ended),

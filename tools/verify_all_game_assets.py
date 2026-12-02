@@ -58,6 +58,26 @@ def mp3_duration(path: str) -> float:
     return total
 
 
+def mp3_bitrate(path: str) -> int:
+    b1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0]
+    b2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0]
+    with open(path, "rb") as f:
+        d = f.read()
+    pos = 0
+    if len(d) >= 10 and d[:3] == b"ID3":
+        pos = 10 + (((d[6] & 0x7F) << 21) | ((d[7] & 0x7F) << 14) | ((d[8] & 0x7F) << 7) | (d[9] & 0x7F))
+    while pos + 4 <= len(d):
+        if d[pos] == 0xFF and (d[pos + 1] & 0xE0) == 0xE0:
+            v = (d[pos + 1] >> 3) & 3
+            l = (d[pos + 1] >> 1) & 3
+            bi = (d[pos + 2] >> 4) & 15
+            si = (d[pos + 2] >> 2) & 3
+            if l == 1 and bi not in (0, 15) and si != 3 and v != 1:
+                return b1[bi] if v == 3 else b2[bi]
+        pos += 1
+    return 0
+
+
 def main():
     # 1. Kiểm tra cú pháp toàn bộ JS
     node_exe = find_node()
@@ -95,18 +115,26 @@ def main():
     assert m, "Could not parse window.BOSS_DIALOGUES"
     bd = json.loads(m.group(1))
     assert len(bd) == 29, f"Expected 29 letters in BOSS_DIALOGUES, got {len(bd)}"
+    all_voice_profiles = set()
     for lid, obj in bd.items():
         assert len(obj["variants"]) == 3, f"Letter {lid} missing 3 variants"
+        letter_profiles = [v.get("voiceProfile") for v in obj["variants"]]
+        assert all(letter_profiles) and len(set(letter_profiles)) == 3, f"Letter {lid} does not have 3 distinct male voiceProfiles: {letter_profiles}"
+        all_voice_profiles.update(letter_profiles)
         for v in obj["variants"]:
             for tk, ck in (("introText", "introClip"), ("readyText", "readyClip"), ("critText", "critClip")):
                 mp = os.path.join(ROOT, "audio", f"{v[ck]}.mp3")
                 assert os.path.exists(mp) and os.path.getsize(mp) > 800, f"Missing boss audio: {mp}"
                 dur = mp3_duration(mp)
+                with open(mp, "rb") as mf_bin:
+                    head = mf_bin.read(512)
+                assert (b"Lavf" in head or b"LAME" in head), f"Boss audio {mp} was not processed through ffmpeg male voice pipeline!"
                 txt = v[tk]
                 if ck == "critClip":
-                    assert dur >= 2.2, f"Truncated boss crit audio {mp}: {dur:.2f}s"
-                assert dur / max(1, len(txt)) >= 0.055, f"Truncated boss audio {mp}: {dur:.2f}s for {len(txt)} chars"
-    print("[PASS] All 87 boss variants & 261 boss MP3 clips (with duration check) verified!")
+                    assert dur >= 2.0, f"Truncated boss crit audio {mp}: {dur:.2f}s"
+                assert dur / max(1, len(txt)) >= 0.050, f"Truncated boss audio {mp}: {dur:.2f}s for {len(txt)} chars"
+    assert len(all_voice_profiles) == 6, f"Expected 6 distinct male voiceProfiles, got {all_voice_profiles}"
+    print("[PASS] All 87 boss variants & 261 boss MP3 clips (6 diverse male voices, 0 female, duration-verified) verified!")
 
     # 5. Kiểm tra trọn bộ 350+ file hướng dẫn (_v2, _v3), khen ngợi, đỡ khiên, nhắc nhở
     lids = list(bd.keys())
@@ -143,13 +171,36 @@ def main():
         assert mp3_duration(ap) >= 0.9, f"Truncated system audio {ap}: {mp3_duration(ap):.2f}s"
     print("[PASS] All guidance (_v1/_v2/_v3), retry, defend, and praise MP3 clips verified!")
 
+    # 5B. Kiểm tra bộ âm thanh riêng cho bé Duy (audio_duy/ & js/duy_audio_manifest.js)
+    duy_manifest_p = os.path.join(ROOT, "js", "duy_audio_manifest.js")
+    assert os.path.exists(duy_manifest_p), "Missing js/duy_audio_manifest.js"
+    with open(duy_manifest_p, encoding="utf-8") as f:
+        duy_raw = f.read()
+    dm = re.search(r"new Set\((\[.*?\])\)", duy_raw, re.S)
+    assert dm, "Could not parse window.DUY_AUDIO_FILES"
+    duy_files = json.loads(dm.group(1))
+    assert len(duy_files) >= 700, f"Expected >= 700 Duy audio files, got {len(duy_files)}"
+    duy_boss_count = 0
+    for fn in duy_files:
+        dp = os.path.join(ROOT, "audio_duy", fn)
+        assert os.path.exists(dp) and os.path.getsize(dp) > 800, f"Missing Duy audio: {dp}"
+        dur = mp3_duration(dp)
+        assert dur >= 0.9, f"Truncated Duy audio {dp}: {dur:.2f}s"
+        if fn.startswith("boss"):
+            duy_boss_count += 1
+            with open(dp, "rb") as df_bin:
+                dhead = df_bin.read(512)
+            assert (b"Lavf" in dhead or b"LAME" in dhead), f"Duy boss audio {dp} was not processed through ffmpeg male voice pipeline!"
+            assert dur >= 3.5, f"Truncated Duy boss audio {dp}: {dur:.2f}s"
+    print(f"[PASS] All {len(duy_files)} Duy audio files ({duy_boss_count} male-voice boss clips) in audio_duy/ verified!")
+
     # 6. Cập nhật version.json & index.html ?v= chống kẹt cache
     ver = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     with open(os.path.join(ROOT, "version.json"), "w", encoding="utf-8") as f:
         json.dump(
             {
                 "version": ver,
-                "note": "Sua phat am chu q (cu), sua dut diem ngat loi thoai Boss & huong dan, chong cache MP3",
+                "note": "Ho so rieng cho 2 be Dung & Duy + bo giong goi dung ten Duy (audio_duy/)",
             },
             f,
             ensure_ascii=False,

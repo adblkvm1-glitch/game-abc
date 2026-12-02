@@ -1,4 +1,4 @@
-// Bộ 87 Quái Vật (29 màn × 3 biến thể Quái Vật, Background, Thoại & Tuyệt Chiêu Bạo Kích ngẫu nhiên)
+// Bộ 87 Quái Vật (29 màn × 3 biến thể Quái Vật, Background, Thoại, 6 Giọng Nam & Tuyệt Chiêu Bạo Kích ngẫu nhiên)
 window.BOSS_DIALOGUES = {
   "o": {
     "monsterNum": 1,
@@ -26,7 +26,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_o",
         "critColor": "#A855F7",
         "critStyle": "vortex",
-        "monsterIdx": 0
+        "monsterIdx": 0,
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 29,
@@ -40,7 +41,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Lưỡi Liềm Cát Vàng Cổ Đại của ta đây!",
         "critClip": "boss2_crit_o",
         "critColor": "#F59E0B",
-        "critStyle": "crescent_sand"
+        "critStyle": "crescent_sand",
+        "voiceProfile": "swift_fierce"
       },
       {
         "monsterIdx": 58,
@@ -54,9 +56,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Hào Quang Quyền Trượng Nhân Sư của ta đây!",
         "critClip": "boss3_crit_o",
         "critColor": "#38BDF8",
-        "critStyle": "ankh_beam"
+        "critStyle": "ankh_beam",
+        "voiceProfile": "mecha_cyber"
       }
-    ]
+    ],
+    "voiceProfile": "mystic_lord"
   },
   "oo": {
     "monsterNum": 2,
@@ -84,7 +88,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_oo",
         "critColor": "#EF4444",
         "critStyle": "plasma",
-        "monsterIdx": 1
+        "monsterIdx": 1,
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 30,
@@ -98,7 +103,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Nhát Kiếm Ánh Sáng Anh Đào của ta đây!",
         "critClip": "boss2_crit_oo",
         "critColor": "#EC4899",
-        "critStyle": "katana_wave"
+        "critStyle": "katana_wave",
+        "voiceProfile": "warrior_heroic"
       },
       {
         "monsterIdx": 59,
@@ -112,9 +118,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Bánh Xe Lửa Siêu Tốc Độ của ta đây!",
         "critClip": "boss3_crit_oo",
         "critColor": "#EF4444",
-        "critStyle": "turbo_wheel"
+        "critStyle": "turbo_wheel",
+        "voiceProfile": "mecha_cyber"
       }
-    ]
+    ],
+    "voiceProfile": "titan_deep"
   },
   "ow": {
     "monsterNum": 3,
@@ -142,7 +150,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_ow",
         "critColor": "#F97316",
         "critStyle": "meteor",
-        "monsterIdx": 2
+        "monsterIdx": 2,
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 31,
@@ -156,7 +165,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Mưa Tinh Thể Pha Lê Tím của ta đây!",
         "critClip": "boss2_crit_ow",
         "critColor": "#A855F7",
-        "critStyle": "crystal_prism"
+        "critStyle": "crystal_prism",
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 60,
@@ -170,9 +180,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Sóng Từ Trường Siêu Nam Châm của ta đây!",
         "critClip": "boss3_crit_ow",
         "critColor": "#2563EB",
-        "critStyle": "magnet_wave"
+        "critStyle": "magnet_wave",
+        "voiceProfile": "mecha_cyber"
       }
-    ]
+    ],
+    "voiceProfile": "gruff_trickster"
   },
   "a": {
     "monsterNum": 4,
@@ -200,7 +212,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_a",
         "critColor": "#9333EA",
         "critStyle": "sonic",
-        "monsterIdx": 3
+        "monsterIdx": 3,
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 32,
@@ -214,7 +227,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Bánh Răng Xoáy Thời Gian của ta đây!",
         "critClip": "boss2_crit_a",
         "critColor": "#F59E0B",
-        "critStyle": "gear_saw"
+        "critStyle": "gear_saw",
+        "voiceProfile": "mecha_cyber"
       },
       {
         "monsterIdx": 61,
@@ -228,9 +242,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Ngư Lôi Sóng Bạc Phản Lực của ta đây!",
         "critClip": "boss3_crit_a",
         "critColor": "#06B6D4",
-        "critStyle": "torpedo_jet"
+        "critStyle": "torpedo_jet",
+        "voiceProfile": "swift_fierce"
       }
-    ]
+    ],
+    "voiceProfile": "gruff_trickster"
   },
   "aw": {
     "monsterNum": 5,
@@ -258,7 +274,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_aw",
         "critColor": "#DC2626",
         "critStyle": "wave",
-        "monsterIdx": 4
+        "monsterIdx": 4,
+        "voiceProfile": "warrior_heroic"
       },
       {
         "monsterIdx": 33,
@@ -272,7 +289,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Xoáy Nước Thủy Lôi Đại Dương của ta đây!",
         "critClip": "boss2_crit_aw",
         "critColor": "#0EA5E9",
-        "critStyle": "water_vortex"
+        "critStyle": "water_vortex",
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 62,
@@ -286,9 +304,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Búa Thần Trăng Khuyết Ngân Hà của ta đây!",
         "critClip": "boss3_crit_aw",
         "critColor": "#FACC15",
-        "critStyle": "crescent_sand"
+        "critStyle": "crescent_sand",
+        "voiceProfile": "swift_fierce"
       }
-    ]
+    ],
+    "voiceProfile": "warrior_heroic"
   },
   "aa": {
     "monsterNum": 6,
@@ -316,7 +336,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_aa",
         "critColor": "#F59E0B",
         "critStyle": "lance",
-        "monsterIdx": 5
+        "monsterIdx": 5,
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 34,
@@ -330,7 +351,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Quả Cầu Mặt Trời Sa Mạc của ta đây!",
         "critClip": "boss2_crit_aa",
         "critColor": "#FACC15",
-        "critStyle": "solar_orb"
+        "critStyle": "solar_orb",
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 63,
@@ -344,9 +366,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Quả Cầu Thép Công Trình Đại Lực của ta đây!",
         "critClip": "boss3_crit_aa",
         "critColor": "#F59E0B",
-        "critStyle": "wrecking_ball"
+        "critStyle": "wrecking_ball",
+        "voiceProfile": "mecha_cyber"
       }
-    ]
+    ],
+    "voiceProfile": "gruff_trickster"
   },
   "c": {
     "monsterNum": 7,
@@ -374,7 +398,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_c",
         "critColor": "#38BDF8",
         "critStyle": "ice",
-        "monsterIdx": 6
+        "monsterIdx": 6,
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 35,
@@ -388,7 +413,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Mũi Giáo Băng Tuyết Cực Quang của ta đây!",
         "critClip": "boss2_crit_c",
         "critColor": "#38BDF8",
-        "critStyle": "ice_shard"
+        "critStyle": "ice_shard",
+        "voiceProfile": "swift_fierce"
       },
       {
         "monsterIdx": 64,
@@ -402,9 +428,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Đinh Ba Băng Sơn Nam Cực của ta đây!",
         "critClip": "boss3_crit_c",
         "critColor": "#0EA5E9",
-        "critStyle": "ice_shard"
+        "critStyle": "ice_shard",
+        "voiceProfile": "warrior_heroic"
       }
-    ]
+    ],
+    "voiceProfile": "mystic_lord"
   },
   "e": {
     "monsterNum": 8,
@@ -432,7 +460,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_e",
         "critColor": "#EF4444",
         "critStyle": "plasma",
-        "monsterIdx": 7
+        "monsterIdx": 7,
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 36,
@@ -446,7 +475,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Mũi Kim Tia Chớp Vàng của ta đây!",
         "critClip": "boss2_crit_e",
         "critColor": "#EAB308",
-        "critStyle": "thunder_spear"
+        "critStyle": "thunder_spear",
+        "voiceProfile": "swift_fierce"
       },
       {
         "monsterIdx": 65,
@@ -460,9 +490,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Con Lăn Thép Chấn Động Mặt Đường của ta đây!",
         "critClip": "boss3_crit_e",
         "critColor": "#F97316",
-        "critStyle": "wrecking_ball"
+        "critStyle": "wrecking_ball",
+        "voiceProfile": "mecha_cyber"
       }
-    ]
+    ],
+    "voiceProfile": "gruff_trickster"
   },
   "ee": {
     "monsterNum": 9,
@@ -490,7 +522,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_ee",
         "critColor": "#FACC15",
         "critStyle": "thunder",
-        "monsterIdx": 8
+        "monsterIdx": 8,
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 37,
@@ -504,7 +537,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Cơn Lốc Phép Thuật Ngàn Sao của ta đây!",
         "critClip": "boss2_crit_ee",
         "critColor": "#C084FC",
-        "critStyle": "star_nova"
+        "critStyle": "star_nova",
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 66,
@@ -518,9 +552,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Ngọn Lửa Hồ Ly Chín Đuôi của ta đây!",
         "critClip": "boss3_crit_ee",
         "critColor": "#D946EF",
-        "critStyle": "solar_orb"
+        "critStyle": "solar_orb",
+        "voiceProfile": "swift_fierce"
       }
-    ]
+    ],
+    "voiceProfile": "mystic_lord"
   },
   "i": {
     "monsterNum": 10,
@@ -548,7 +584,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_i",
         "critColor": "#64748B",
         "critStyle": "slash",
-        "monsterIdx": 9
+        "monsterIdx": 9,
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 38,
@@ -562,7 +599,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Mỏ Neo Sóng Thần Bão Biển của ta đây!",
         "critClip": "boss2_crit_i",
         "critColor": "#0284C7",
-        "critStyle": "water_vortex"
+        "critStyle": "water_vortex",
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 67,
@@ -576,9 +614,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Ngọc Trai Xoáy Nước Đại Dương của ta đây!",
         "critClip": "boss3_crit_i",
         "critColor": "#38BDF8",
-        "critStyle": "pearl_bubble"
+        "critStyle": "pearl_bubble",
+        "voiceProfile": "warrior_heroic"
       }
-    ]
+    ],
+    "voiceProfile": "gruff_trickster"
   },
   "u": {
     "monsterNum": 11,
@@ -606,7 +646,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_u",
         "critColor": "#C084FC",
         "critStyle": "vortex",
-        "monsterIdx": 10
+        "monsterIdx": 10,
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 39,
@@ -620,7 +661,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Lưới Điện Sứa Ngân Hà của ta đây!",
         "critClip": "boss2_crit_u",
         "critColor": "#EC4899",
-        "critStyle": "plasma"
+        "critStyle": "plasma",
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 68,
@@ -634,9 +676,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Cơn Lốc Lửa Hỏa Diệm Sơn của ta đây!",
         "critClip": "boss3_crit_u",
         "critColor": "#EA580C",
-        "critStyle": "solar_orb"
+        "critStyle": "solar_orb",
+        "voiceProfile": "warrior_heroic"
       }
-    ]
+    ],
+    "voiceProfile": "mystic_lord"
   },
   "uw": {
     "monsterNum": 12,
@@ -664,7 +708,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_uw",
         "critColor": "#F59E0B",
         "critStyle": "meteor",
-        "monsterIdx": 11
+        "monsterIdx": 11,
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 40,
@@ -678,7 +723,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Cú Húc Ba Sừng Dung Nham của ta đây!",
         "critClip": "boss2_crit_uw",
         "critColor": "#EA580C",
-        "critStyle": "magma_fist"
+        "critStyle": "magma_fist",
+        "voiceProfile": "swift_fierce"
       },
       {
         "monsterIdx": 69,
@@ -692,9 +738,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Đôi Cánh Siêu Âm Xé Gió của ta đây!",
         "critClip": "boss3_crit_uw",
         "critColor": "#06B6D4",
-        "critStyle": "katana_wave"
+        "critStyle": "katana_wave",
+        "voiceProfile": "warrior_heroic"
       }
-    ]
+    ],
+    "voiceProfile": "titan_deep"
   },
   "b": {
     "monsterNum": 13,
@@ -722,7 +770,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_b",
         "critColor": "#D97706",
         "critStyle": "meteor",
-        "monsterIdx": 12
+        "monsterIdx": 12,
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 41,
@@ -736,7 +785,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Chưởng Phong Thái Cực Vàng của ta đây!",
         "critClip": "boss2_crit_b",
         "critColor": "#F59E0B",
-        "critStyle": "sonic_rings"
+        "critStyle": "sonic_rings",
+        "voiceProfile": "warrior_heroic"
       },
       {
         "monsterIdx": 70,
@@ -750,9 +800,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Cú Đấm Găng Lửa Vô Địch của ta đây!",
         "critClip": "boss3_crit_b",
         "critColor": "#EF4444",
-        "critStyle": "magma_fist"
+        "critStyle": "magma_fist",
+        "voiceProfile": "gruff_trickster"
       }
-    ]
+    ],
+    "voiceProfile": "titan_deep"
   },
   "d": {
     "monsterNum": 14,
@@ -780,7 +832,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_d",
         "critColor": "#0284C7",
         "critStyle": "wave",
-        "monsterIdx": 13
+        "monsterIdx": 13,
+        "voiceProfile": "mecha_cyber"
       },
       {
         "monsterIdx": 42,
@@ -794,7 +847,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Tia Phóng Điện Thủy Triều Xanh của ta đây!",
         "critClip": "boss2_crit_d",
         "critColor": "#06B6D4",
-        "critStyle": "thunder"
+        "critStyle": "thunder",
+        "voiceProfile": "swift_fierce"
       },
       {
         "monsterIdx": 71,
@@ -808,9 +862,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Mũi Kiếm Xuyên Sóng Đại Dương của ta đây!",
         "critClip": "boss3_crit_d",
         "critColor": "#38BDF8",
-        "critStyle": "lance"
+        "critStyle": "lance",
+        "voiceProfile": "titan_deep"
       }
-    ]
+    ],
+    "voiceProfile": "mecha_cyber"
   },
   "dd": {
     "monsterNum": 15,
@@ -838,7 +894,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_dd",
         "critColor": "#EA580C",
         "critStyle": "fire",
-        "monsterIdx": 14
+        "monsterIdx": 14,
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 43,
@@ -852,7 +909,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Hơi Thở Rồng Băng Vĩnh Cửu của ta đây!",
         "critClip": "boss2_crit_dd",
         "critColor": "#38BDF8",
-        "critStyle": "ice_shard"
+        "critStyle": "ice_shard",
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 72,
@@ -866,9 +924,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Hào Quang Rồng Mặt Trời Rực Rỡ của ta đây!",
         "critClip": "boss3_crit_dd",
         "critColor": "#F59E0B",
-        "critStyle": "solar_orb"
+        "critStyle": "solar_orb",
+        "voiceProfile": "mecha_cyber"
       }
-    ]
+    ],
+    "voiceProfile": "titan_deep"
   },
   "m": {
     "monsterNum": 16,
@@ -896,7 +956,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_m",
         "critColor": "#F97316",
         "critStyle": "plasma",
-        "monsterIdx": 15
+        "monsterIdx": 15,
+        "voiceProfile": "mecha_cyber"
       },
       {
         "monsterIdx": 44,
@@ -910,7 +971,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Mũi Khoan Xuyên Thủng Lòng Đất của ta đây!",
         "critClip": "boss2_crit_m",
         "critColor": "#F97316",
-        "critStyle": "lance"
+        "critStyle": "lance",
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 73,
@@ -924,9 +986,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Gầu Xúc Thiên Thạch Năng Lượng của ta đây!",
         "critClip": "boss3_crit_m",
         "critColor": "#F97316",
-        "critStyle": "meteor"
+        "critStyle": "meteor",
+        "voiceProfile": "warrior_heroic"
       }
-    ]
+    ],
+    "voiceProfile": "mecha_cyber"
   },
   "n": {
     "monsterNum": 17,
@@ -954,7 +1018,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_n",
         "critColor": "#8B5CF6",
         "critStyle": "vortex",
-        "monsterIdx": 16
+        "monsterIdx": 16,
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 45,
@@ -968,7 +1033,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Lốc Xoáy Lông Vũ Bóng Đêm của ta đây!",
         "critClip": "boss2_crit_n",
         "critColor": "#8B5CF6",
-        "critStyle": "vortex"
+        "critStyle": "vortex",
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 74,
@@ -982,9 +1048,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Mũi Thương Ánh Sao Ngân Hà của ta đây!",
         "critClip": "boss3_crit_n",
         "critColor": "#60A5FA",
-        "critStyle": "star_nova"
+        "critStyle": "star_nova",
+        "voiceProfile": "titan_deep"
       }
-    ]
+    ],
+    "voiceProfile": "mystic_lord"
   },
   "l": {
     "monsterNum": 18,
@@ -1012,7 +1080,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_l",
         "critColor": "#0EA5E9",
         "critStyle": "ice",
-        "monsterIdx": 17
+        "monsterIdx": 17,
+        "voiceProfile": "warrior_heroic"
       },
       {
         "monsterIdx": 46,
@@ -1026,7 +1095,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Cơn Địa Chấn Ma-Mút Tuyết của ta đây!",
         "critClip": "boss2_crit_l",
         "critColor": "#0EA5E9",
-        "critStyle": "meteor"
+        "critStyle": "meteor",
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 75,
@@ -1040,9 +1110,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Rìu Băng Tuyết Đại Hàn của ta đây!",
         "critClip": "boss3_crit_l",
         "critColor": "#38BDF8",
-        "critStyle": "ice_shard"
+        "critStyle": "ice_shard",
+        "voiceProfile": "swift_fierce"
       }
-    ]
+    ],
+    "voiceProfile": "warrior_heroic"
   },
   "t": {
     "monsterNum": 19,
@@ -1070,7 +1142,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_t",
         "critColor": "#A855F7",
         "critStyle": "meteor",
-        "monsterIdx": 18
+        "monsterIdx": 18,
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 47,
@@ -1084,7 +1157,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Cú Đấm Tên Lửa Chấn Động của ta đây!",
         "critClip": "boss2_crit_t",
         "critColor": "#F97316",
-        "critStyle": "magma_fist"
+        "critStyle": "magma_fist",
+        "voiceProfile": "mecha_cyber"
       },
       {
         "monsterIdx": 76,
@@ -1098,9 +1172,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Tên Lửa Siêu Thanh Bùng Nổ của ta đây!",
         "critClip": "boss3_crit_t",
         "critColor": "#EF4444",
-        "critStyle": "torpedo_jet"
+        "critStyle": "torpedo_jet",
+        "voiceProfile": "gruff_trickster"
       }
-    ]
+    ],
+    "voiceProfile": "titan_deep"
   },
   "h": {
     "monsterNum": 20,
@@ -1128,7 +1204,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_h",
         "critColor": "#F59E0B",
         "critStyle": "slash",
-        "monsterIdx": 19
+        "monsterIdx": 19,
+        "voiceProfile": "warrior_heroic"
       },
       {
         "monsterIdx": 48,
@@ -1142,7 +1219,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Móng Vuốt Tia Chớp Tím của ta đây!",
         "critClip": "boss2_crit_h",
         "critColor": "#A855F7",
-        "critStyle": "shadow_claw"
+        "critStyle": "shadow_claw",
+        "voiceProfile": "swift_fierce"
       },
       {
         "monsterIdx": 77,
@@ -1156,9 +1234,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Móng Vuốt Sói Lửa Thần Tốc của ta đây!",
         "critClip": "boss3_crit_h",
         "critColor": "#F97316",
-        "critStyle": "shadow_claw"
+        "critStyle": "shadow_claw",
+        "voiceProfile": "mecha_cyber"
       }
-    ]
+    ],
+    "voiceProfile": "warrior_heroic"
   },
   "v": {
     "monsterNum": 21,
@@ -1186,7 +1266,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_v",
         "critColor": "#B45309",
         "critStyle": "sonic",
-        "monsterIdx": 20
+        "monsterIdx": 20,
+        "voiceProfile": "mystic_lord"
       },
       {
         "monsterIdx": 49,
@@ -1200,7 +1281,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Sóng Âm Hà Mã Thiết Giáp của ta đây!",
         "critClip": "boss2_crit_v",
         "critColor": "#0284C7",
-        "critStyle": "sonic_rings"
+        "critStyle": "sonic_rings",
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 78,
@@ -1214,9 +1296,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Đại Pháo Mai Rùa Chấn Thiên của ta đây!",
         "critClip": "boss3_crit_v",
         "critColor": "#F59E0B",
-        "critStyle": "meteor"
+        "critStyle": "meteor",
+        "voiceProfile": "warrior_heroic"
       }
-    ]
+    ],
+    "voiceProfile": "mystic_lord"
   },
   "k": {
     "monsterNum": 22,
@@ -1244,7 +1328,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_k",
         "critColor": "#DC2626",
         "critStyle": "slash",
-        "monsterIdx": 21
+        "monsterIdx": 21,
+        "voiceProfile": "warrior_heroic"
       },
       {
         "monsterIdx": 50,
@@ -1258,7 +1343,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Thanh Kiếm Ánh Lửa Đấu Trường của ta đây!",
         "critClip": "boss2_crit_k",
         "critColor": "#DC2626",
-        "critStyle": "katana_wave"
+        "critStyle": "katana_wave",
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 79,
@@ -1272,9 +1358,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Song Kiếm Càng Kéo Ánh Sáng của ta đây!",
         "critClip": "boss3_crit_k",
         "critColor": "#EC4899",
-        "critStyle": "katana_wave"
+        "critStyle": "katana_wave",
+        "voiceProfile": "mystic_lord"
       }
-    ]
+    ],
+    "voiceProfile": "warrior_heroic"
   },
   "g": {
     "monsterNum": 23,
@@ -1302,7 +1390,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_g",
         "critColor": "#38BDF8",
         "critStyle": "vortex",
-        "monsterIdx": 22
+        "monsterIdx": 22,
+        "voiceProfile": "warrior_heroic"
       },
       {
         "monsterIdx": 51,
@@ -1316,7 +1405,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Cơn Bão Lông Vũ Sấm Sét của ta đây!",
         "critClip": "boss2_crit_g",
         "critColor": "#FACC15",
-        "critStyle": "thunder_spear"
+        "critStyle": "thunder_spear",
+        "voiceProfile": "swift_fierce"
       },
       {
         "monsterIdx": 80,
@@ -1330,9 +1420,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Búa Thần Vua Gấu Hoàng Kim của ta đây!",
         "critClip": "boss3_crit_g",
         "critColor": "#F59E0B",
-        "critStyle": "magma_fist"
+        "critStyle": "magma_fist",
+        "voiceProfile": "titan_deep"
       }
-    ]
+    ],
+    "voiceProfile": "warrior_heroic"
   },
   "p": {
     "monsterNum": 24,
@@ -1360,7 +1452,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_p",
         "critColor": "#F97316",
         "critStyle": "fire",
-        "monsterIdx": 23
+        "monsterIdx": 23,
+        "voiceProfile": "warrior_heroic"
       },
       {
         "monsterIdx": 52,
@@ -1374,7 +1467,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Hỏa Cầu Kỳ Lân Rực Cháy của ta đây!",
         "critClip": "boss2_crit_p",
         "critColor": "#EF4444",
-        "critStyle": "solar_orb"
+        "critStyle": "solar_orb",
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 81,
@@ -1388,9 +1482,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Chùm Tia Đèn Pha Lăng Kính của ta đây!",
         "critClip": "boss3_crit_p",
         "critColor": "#FACC15",
-        "critStyle": "crystal_prism"
+        "critStyle": "crystal_prism",
+        "voiceProfile": "mecha_cyber"
       }
-    ]
+    ],
+    "voiceProfile": "warrior_heroic"
   },
   "q": {
     "monsterNum": 25,
@@ -1418,7 +1514,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_q",
         "critColor": "#EF4444",
         "critStyle": "lance",
-        "monsterIdx": 24
+        "monsterIdx": 24,
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 53,
@@ -1432,7 +1529,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Nanh Chớp Mãng Xà Vương của ta đây!",
         "critClip": "boss2_crit_q",
         "critColor": "#D946EF",
-        "critStyle": "shadow_claw"
+        "critStyle": "shadow_claw",
+        "voiceProfile": "gruff_trickster"
       },
       {
         "monsterIdx": 82,
@@ -1446,9 +1544,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Quả Cầu Cam Năng Lượng Mặt Trời của ta đây!",
         "critClip": "boss3_crit_q",
         "critColor": "#FB923C",
-        "critStyle": "solar_orb"
+        "critStyle": "solar_orb",
+        "voiceProfile": "mystic_lord"
       }
-    ]
+    ],
+    "voiceProfile": "titan_deep"
   },
   "r": {
     "monsterNum": 26,
@@ -1476,7 +1576,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_r",
         "critColor": "#06B6D4",
         "critStyle": "thunder",
-        "monsterIdx": 25
+        "monsterIdx": 25,
+        "voiceProfile": "swift_fierce"
       },
       {
         "monsterIdx": 54,
@@ -1490,7 +1591,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Pháo Gầm Bạo Chúa Hủy Diệt của ta đây!",
         "critClip": "boss2_crit_r",
         "critColor": "#EF4444",
-        "critStyle": "plasma"
+        "critStyle": "plasma",
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 83,
@@ -1504,9 +1606,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Thanh Kiếm Ánh Sáng Siêu Rô-bốt của ta đây!",
         "critClip": "boss3_crit_r",
         "critColor": "#3B82F6",
-        "critStyle": "katana_wave"
+        "critStyle": "katana_wave",
+        "voiceProfile": "mecha_cyber"
       }
-    ]
+    ],
+    "voiceProfile": "swift_fierce"
   },
   "s": {
     "monsterNum": 27,
@@ -1534,7 +1638,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_s",
         "critColor": "#EAB308",
         "critStyle": "fire",
-        "monsterIdx": 26
+        "monsterIdx": 26,
+        "voiceProfile": "warrior_heroic"
       },
       {
         "monsterIdx": 55,
@@ -1548,7 +1653,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Lưỡi Hái Ánh Sao Xuyên Không của ta đây!",
         "critClip": "boss2_crit_s",
         "critColor": "#06B6D4",
-        "critStyle": "katana_wave"
+        "critStyle": "katana_wave",
+        "voiceProfile": "swift_fierce"
       },
       {
         "monsterIdx": 84,
@@ -1562,9 +1668,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Mưa Sao Băng Ngũ Sắc Vũ Trụ của ta đây!",
         "critClip": "boss3_crit_s",
         "critColor": "#FACC15",
-        "critStyle": "star_nova"
+        "critStyle": "star_nova",
+        "voiceProfile": "mystic_lord"
       }
-    ]
+    ],
+    "voiceProfile": "warrior_heroic"
   },
   "x": {
     "monsterNum": 28,
@@ -1592,7 +1700,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_x",
         "critColor": "#DC2626",
         "critStyle": "slash",
-        "monsterIdx": 27
+        "monsterIdx": 27,
+        "voiceProfile": "mecha_cyber"
       },
       {
         "monsterIdx": 56,
@@ -1606,7 +1715,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Thiên Thạch Cổ Ngữ Khổng Lồ của ta đây!",
         "critClip": "boss2_crit_x",
         "critColor": "#38BDF8",
-        "critStyle": "crystal_prism"
+        "critStyle": "crystal_prism",
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 85,
@@ -1620,9 +1730,11 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Vòi Rồng Siêu Áp Lực Sóng Thần của ta đây!",
         "critClip": "boss3_crit_x",
         "critColor": "#0EA5E9",
-        "critStyle": "water_vortex"
+        "critStyle": "water_vortex",
+        "voiceProfile": "gruff_trickster"
       }
-    ]
+    ],
+    "voiceProfile": "mecha_cyber"
   },
   "y": {
     "monsterNum": 29,
@@ -1650,7 +1762,8 @@ window.BOSS_DIALOGUES = {
         "critClip": "boss_crit_y",
         "critColor": "#D946EF",
         "critStyle": "galaxy",
-        "monsterIdx": 28
+        "monsterIdx": 28,
+        "voiceProfile": "titan_deep"
       },
       {
         "monsterIdx": 57,
@@ -1664,7 +1777,8 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Hố Đen Siêu Vũ Trụ Bùng Nổ của ta đây!",
         "critClip": "boss2_crit_y",
         "critColor": "#F43F5E",
-        "critStyle": "galaxy"
+        "critStyle": "galaxy",
+        "voiceProfile": "mecha_cyber"
       },
       {
         "monsterIdx": 86,
@@ -1678,29 +1792,44 @@ window.BOSS_DIALOGUES = {
         "critText": "Hãy tiếp chiêu Đôi Cánh Sao Chổi Tối Thượng của ta đây!",
         "critClip": "boss3_crit_y",
         "critColor": "#EC4899",
-        "critStyle": "galaxy"
+        "critStyle": "galaxy",
+        "voiceProfile": "warrior_heroic"
       }
-    ]
+    ],
+    "voiceProfile": "titan_deep"
   }
 };
 
 (function () {
-  const BAG_STORAGE_KEY = "DUNG_BOSS_SHUFFLE_BAG_V3";
-  let stateBags = { bags: {}, last: {} };
-  try {
-    const raw = localStorage.getItem(BAG_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        stateBags.bags = parsed.bags || {};
-        stateBags.last = parsed.last || {};
-      }
+  const bagsByKey = {};
+
+  function getBagKey() {
+    return window.GAME_PROFILE ? window.GAME_PROFILE.getActive().bagStorageKey : "DUNG_BOSS_SHUFFLE_BAG_V3";
+  }
+
+  function getStateBags() {
+    const key = getBagKey();
+    if (!bagsByKey[key]) {
+      let stateBags = { bags: {}, last: {} };
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            stateBags.bags = parsed.bags || {};
+            stateBags.last = parsed.last || {};
+          }
+        }
+      } catch (_) {}
+      bagsByKey[key] = stateBags;
     }
-  } catch (_) {}
+    return bagsByKey[key];
+  }
 
   function saveBags() {
+    const key = getBagKey();
     try {
-      localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(stateBags));
+      localStorage.setItem(key, JSON.stringify(getStateBags()));
     } catch (_) {}
   }
 
@@ -1722,6 +1851,7 @@ window.BOSS_DIALOGUES = {
     if (!entry) return null;
     const list = Array.isArray(entry.variants) && entry.variants.length > 0 ? entry.variants : [entry];
     if (list.length === 1) return list[0];
+    const stateBags = getStateBags();
     let bag = Array.isArray(stateBags.bags[letterId]) ? stateBags.bags[letterId].filter((i) => i >= 0 && i < list.length) : [];
     if (bag.length === 0) {
       bag = shuffledIndices(list.length, stateBags.last[letterId]);
