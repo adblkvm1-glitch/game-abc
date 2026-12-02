@@ -70,6 +70,33 @@ window.GAME_AUDIO = (function () {
   const isIOSDevice =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isSafariBrowser =
+    isIOSDevice ||
+    /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+
+  function setAudioBannerVisible(show) {
+    try {
+      const el = document.getElementById("audio-unlock-banner");
+      if (el) el.classList.toggle("hidden", !show);
+    } catch (_) {}
+  }
+
+  function decodeAudioSafe(ctx, arrayBuf) {
+    return new Promise((resolve, reject) => {
+      try {
+        const p = ctx.decodeAudioData(
+          arrayBuf,
+          (decoded) => resolve(decoded),
+          (err) => reject(err || new Error("decodeAudioData failed"))
+        );
+        if (p && typeof p.then === "function") {
+          p.then(resolve, reject);
+        }
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
 
   // Nạp sẵn các file âm thanh mở đầu vào RAM ngay khi vừa vào web để trên iPad chạm phát kêu ngay (0ms trễ mạng!)
   function prefetchRawAudio(url) {
@@ -113,7 +140,7 @@ window.GAME_AUDIO = (function () {
     return audioCtx;
   }
 
-  // Mở khóa ĐỒNG BỘ Web Audio + HTML5 Audio ngay trong cử chỉ chạm thực tế trên iPadOS/iOS Safari!
+  // Mở khóa ĐỒNG BỘ Web Audio + HTML5 Audio ngay trong cử chỉ chạm thực tế trên iPadOS/iOS/macOS Safari!
   // Đặc biệt lắng nghe cả `touchend`, `pointerup`, `click` vì WebKit yêu cầu các sự kiện này để kích hoạt AudioContext!
   function unlockAudioForIOS(ev) {
     try {
@@ -125,40 +152,88 @@ window.GAME_AUDIO = (function () {
     const ctx = ensureCtx();
     if (ctx && (ctx.state !== "running" || !webAudioUnlocked)) {
       try {
-        ctx.resume().catch(() => {});
+        const resPromise = ctx.resume();
+        if (resPromise && typeof resPromise.then === "function") {
+          resPromise
+            .then(() => {
+              if (ctx.state === "running") {
+                webAudioUnlocked = true;
+                setAudioBannerVisible(false);
+              }
+            })
+            .catch(() => {});
+        }
         const silentBuf = ctx.createBuffer(1, 1, 22050);
         const s = ctx.createBufferSource();
         s.buffer = silentBuf;
         s.connect(ctx.destination);
         s.start(0);
-        if (ctx.state === "running") webAudioUnlocked = true;
-      } catch (_) {}
-    }
-
-    if (!htmlAudioUnlocked) {
-      try {
-        unlockEl.volume = 0.01;
-        const p = unlockEl.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => {
-            htmlAudioUnlocked = true;
-            unlockEl.pause();
-            unlockEl.currentTime = 0;
-          }).catch(() => {});
+        if (ctx.state === "running") {
+          webAudioUnlocked = true;
+          setAudioBannerVisible(false);
         }
       } catch (_) {}
     }
 
-    // Nếu khi mới mở trang trên iPad lời chào bị Safari chặn autoplay -> phát lời chào ngay ở cú chạm đầu tiên trên màn hình chọn tướng
-    // (trừ khi bé chạm thẳng vào nút chọn tướng / nút chức năng thì nhường cho âm thanh của nút đó phát ngay!)
-    if (pendingWelcomeOnFirstTouch && (ev.type === "touchend" || ev.type === "click")) {
+    if (!htmlAudioUnlocked) {
+      if (!isPlaybackPending) {
+        try {
+          const unlockToken = activePlayToken;
+          voiceEl.muted = true;
+          voiceEl.src = SILENT_WAV;
+          const pv = voiceEl.play();
+          if (pv && typeof pv.then === "function") {
+            pv.then(() => {
+              htmlAudioUnlocked = true;
+              setAudioBannerVisible(false);
+              if (unlockToken === activePlayToken && !isPlaybackPending) {
+                voiceEl.pause();
+                voiceEl.currentTime = 0;
+                voiceEl.muted = false;
+              }
+            }).catch(() => {
+              if (unlockToken === activePlayToken && !isPlaybackPending) {
+                voiceEl.muted = false;
+              }
+            });
+          }
+        } catch (_) {}
+      } else {
+        try {
+          unlockEl.volume = 0.01;
+          const p = unlockEl.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              htmlAudioUnlocked = true;
+              setAudioBannerVisible(false);
+              unlockEl.pause();
+              unlockEl.currentTime = 0;
+            }).catch(() => {});
+          }
+        } catch (_) {}
+      }
+    }
+
+    const bannerHit =
+      ev && ev.target && ev.target.closest ? ev.target.closest("#audio-unlock-banner") : null;
+    if (bannerHit && (ev.type === "touchend" || ev.type === "click")) {
       pendingWelcomeOnFirstTouch = false;
+      setAudioBannerVisible(false);
+      playWelcome();
+      return;
+    }
+
+    // Nếu khi mới mở trang trên Safari lời chào bị chặn autoplay -> phát lời chào ngay ở cú chạm đầu tiên trên màn hình chọn tướng
+    // (trừ khi bé chạm thẳng vào nút chọn tướng / nút chức năng thì nhường cho âm thanh của nút đó phát ngay!)
+    if (pendingWelcomeOnFirstTouch && ev && (ev.type === "touchend" || ev.type === "click")) {
+      pendingWelcomeOnFirstTouch = false;
+      setAudioBannerVisible(false);
       const target = ev.target && ev.target.closest
         ? ev.target.closest("[data-play-hero], [data-review-hero], [data-hub-hero], [data-reset-hero], button")
         : null;
       const onHome = document.getElementById("screen-map") && document.getElementById("screen-map").classList.contains("active");
       if (onHome && !target) {
-        playClip("sys_welcome", null, true);
+        playWelcome();
       }
     }
   }
@@ -167,7 +242,17 @@ window.GAME_AUDIO = (function () {
     window.addEventListener(evt, unlockAudioForIOS, { capture: true, passive: true });
   });
 
-  // Khôi phục loa ngoài (Loudspeaker) trên iPadOS/iOS Safari ngay sau khi đóng Micro!
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && audioCtx && audioCtx.state !== "running") {
+        try {
+          audioCtx.resume().catch(() => {});
+        } catch (_) {}
+      }
+    });
+  }
+
+  // Khôi phục loa ngoài (Loudspeaker) trên iPadOS/iOS Safari ngay sau khi đóng Micro mà KHÔNG đóng AudioContext đã mở khóa!
   function resetOutputRoute() {
     if (activeBufferSource) {
       try {
@@ -176,11 +261,6 @@ window.GAME_AUDIO = (function () {
         activeBufferSource.disconnect();
       } catch (_) {}
       activeBufferSource = null;
-    }
-    if (isIOSDevice && audioCtx) {
-      try { audioCtx.close(); } catch (_) {}
-      audioCtx = null;
-      webAudioUnlocked = false;
     }
     try {
       if (navigator.audioSession && "type" in navigator.audioSession) {
@@ -192,6 +272,11 @@ window.GAME_AUDIO = (function () {
         }, 50);
       }
     } catch (_) {}
+    if (audioCtx && audioCtx.state !== "running") {
+      try {
+        audioCtx.resume().catch(() => {});
+      } catch (_) {}
+    }
   }
 
   // ================= HIỆU ỨNG ÂM THANH VUI NHỘN (WEB AUDIO SYNTH) =================
@@ -419,7 +504,7 @@ window.GAME_AUDIO = (function () {
         if (myToken !== activePlayToken) return true;
 
         // Sao chép bản sao ArrayBuffer trước khi decode để cache gốc không bị detached
-        buf = await ctx.decodeAudioData(rawArr.slice(0));
+        buf = await decodeAudioSafe(ctx, rawArr.slice(0));
         if (!url.startsWith("blob:")) {
           decodedBufferCache[url] = buf;
         }
@@ -430,15 +515,17 @@ window.GAME_AUDIO = (function () {
         try {
           await Promise.race([
             ctx.resume(),
-            new Promise((r) => setTimeout(r, 240))
+            new Promise((r) => setTimeout(r, 500))
           ]);
         } catch (_) {}
       }
-      // Nếu AudioContext vẫn đang bị trình duyệt khóa (ví dụ mới tải trang trên iPad chưa chạm màn hình) -> trả về false để xử lý ngay, KHÔNG treo!
+      // Nếu AudioContext vẫn đang bị trình duyệt khóa (ví dụ mới tải trang trên Safari chưa chạm màn hình) -> trả về false để xử lý ngay, KHÔNG treo!
       if (ctx.state !== "running") {
         return false;
       }
       webAudioUnlocked = true;
+      pendingWelcomeOnFirstTouch = false;
+      setAudioBannerVisible(false);
 
       const src = ctx.createBufferSource();
       src.buffer = buf;
@@ -556,7 +643,13 @@ window.GAME_AUDIO = (function () {
       if (p && typeof p.then === "function") {
         p.then(() => {
           htmlAudioUnlocked = true;
+          pendingWelcomeOnFirstTouch = false;
+          setAudioBannerVisible(false);
         }).catch(() => {
+          if (!webAudioUnlocked && !htmlAudioUnlocked) {
+            setAudioBannerVisible(true);
+            pendingWelcomeOnFirstTouch = true;
+          }
           if (url.includes("sys_welcome")) {
             pendingWelcomeOnFirstTouch = true;
           }
@@ -800,6 +893,9 @@ window.GAME_AUDIO = (function () {
     sfxCompanion,
     stopVoice,
     resetOutputRoute,
+    unlockNow: unlockAudioForIOS,
+    isAudioUnlocked: () => Boolean(webAudioUnlocked || htmlAudioUnlocked),
+    isSafariBrowser: () => isSafariBrowser,
     prefetchRawAudio,
     playWelcome,
     requestInitialWelcome,

@@ -1241,7 +1241,7 @@ window.BAKERY_ENGINE = (function () {
     return `
       <div class="bk-kitchen-scene" data-testid="bakery-trace-scene">
         <!-- Cột trái: Icon từ khóa nhắc nhớ & cặp chữ Hoa-Thường nếu bật -->
-        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,0.78);padding:12px 16px;border-radius:28px;border:3px solid #FBCFE8;">
+        <div class="bk-trace-vocab-card" style="display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,255,255,0.78);padding:12px 16px;border-radius:28px;border:3px solid #FBCFE8;">
           ${RIG.renderVocabIcon(letter.id, { size: 86 })}
           <div class="bk-order-word-label" style="font-size:1.25rem;">${letter.wordHtml}</div>
           ${save.showUppercasePair ? `<div style="font-weight:800;font-size:1.4rem;color:#9D174D;">${letter.upper} ${letter.lower}</div>` : ""}
@@ -1260,7 +1260,7 @@ window.BAKERY_ENGINE = (function () {
         </div>
 
         <!-- Cột phải: Thỏ Kem cổ vũ -->
-        <div data-tk-dynamic="1" data-tk-width="168">
+        <div class="bk-trace-mascot-col" data-tk-dynamic="1" data-tk-width="168">
           ${RIG.renderThoKem(ts.completed ? "cheering" : runtime.isTalking ? "talking" : "idle", save.equipped, { width: 168 })}
         </div>
       </div>

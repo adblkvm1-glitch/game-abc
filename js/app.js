@@ -1294,7 +1294,7 @@
             ✍️ Giữ chuột/ngón tay kéo từ chấm <b>🟢 1</b> theo nét chữ!
           </div>
 
-          <div style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;">
+          <div class="trace-controls-row" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;">
             <div id="trace-progress-dots" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;"></div>
             <button id="btn-clear-stroke" class="sub-pill" type="button" title="Xóa viết lại nét này">↺ Viết lại</button>
           </div>
@@ -1805,6 +1805,7 @@
     const letter = currentLetter();
     const board = document.getElementById("game-board");
     const isStrictDraco = session.heroId === "draco";
+    const isSafari = Boolean(SPEECH && SPEECH.isSafariBrowser);
     let childVoiceUrl = null;
     let won = false;
     let parentConfirmArmed = false;
@@ -1818,12 +1819,12 @@
         <div class="speak-focus-card" id="speak-card-replay">
           <div class="speak-huge-char">${letter.lower}</div>
           <div style="text-align:left;">
-            <div style="font-size:4.2rem;line-height:1;">${letter.emoji}</div>
-            <div style="font-family:var(--font-literacy);font-size:2.1rem;font-weight:700;margin-top:4px;">${letter.wordHtml}</div>
+            <div class="speak-emoji-icon">${letter.emoji}</div>
+            <div class="speak-word-text">${letter.wordHtml}</div>
           </div>
         </div>
 
-        <div id="speak-verify-status" class="write-status-pill" style="${isStrictDraco ? "" : "display:none;"}">
+        <div id="speak-verify-status" class="write-status-pill" style="${isStrictDraco || isSafari ? "" : "display:none;"}">
           🎤 Nghe mẫu rồi đọc to rõ chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b> — ${letter.word}) vào Micro nhé!
         </div>
 
@@ -1851,13 +1852,29 @@
     const nextBtn = document.getElementById("btn-after-speak");
     const manualBtn = document.getElementById("btn-manual-pass");
 
+    function promptTapMicReady() {
+      if (won || session.step !== "speak") return;
+      micBtn.classList.remove("listening");
+      micBtn.classList.add("mic-ready-pulse");
+      micBtn.innerHTML = `🎤<span class="finger-guide">👆</span>`;
+      cueBadge.classList.remove("speak-now");
+      cueBadge.innerHTML = `<span>👆</span><span>🎤</span>`;
+      verifyStatus.style.display = "";
+      verifyStatus.className = "write-status-pill";
+      verifyStatus.innerHTML = `🎤 Bấm vào nút Micro màu đỏ rồi đọc to chữ <b>"${letter.lower}"</b> (<b>${letter.phonetic}</b>) nhé!`;
+    }
+
     function startMicListening() {
       if (won) return;
+      clearAutoTimer();
       AUDIO.stopVoice();
       cueBadge.classList.add("speak-now");
       cueBadge.innerHTML = `<span>🗣️</span><span>➜</span><span>🎤</span>`;
+      micBtn.classList.remove("mic-ready-pulse");
+      micBtn.innerHTML = "🎤";
       micBtn.classList.add("listening");
-      if (isStrictDraco) {
+      if (isStrictDraco || isSafari) {
+        verifyStatus.style.display = "";
         verifyStatus.className = "write-status-pill";
         verifyStatus.innerHTML = `🎙️ Đang nghe ${childName()} phát âm chữ <b>"${letter.lower}"</b>...`;
       }
@@ -1870,16 +1887,24 @@
         },
         onTranscript: (txt) => {
           if (isStrictDraco && txt) {
+            verifyStatus.style.display = "";
             verifyStatus.innerHTML = `🗣️ Nghe thấy: <b>"${txt}"</b>`;
           }
         },
+        onModeFallback: () => {
+          if (won || session.step !== "speak") return;
+          verifyStatus.style.display = "";
+          verifyStatus.className = "write-status-pill";
+          verifyStatus.innerHTML = `🎙️ Micro đang lắng nghe trực tiếp! ${childName()} đọc to rõ chữ <b>"${letter.lower}"</b> nhé!`;
+        },
         onSuccess: ({ childVoiceUrl: url, transcript }) => {
           won = true;
-          micBtn.classList.remove("listening");
+          micBtn.classList.remove("listening", "mic-ready-pulse");
           micBtn.textContent = "⚡";
           cueBadge.innerHTML = `<span>⚡</span><span>💥</span>`;
           energyBar.style.width = "100%";
-          if (isStrictDraco) {
+          if (isStrictDraco || isSafari) {
+            verifyStatus.style.display = "";
             verifyStatus.className = "write-status-pill pass";
             verifyStatus.innerHTML = `🌟 Chính xác! ${childName()} phát âm chuẩn chữ <b>"${letter.lower}"</b>${transcript ? ` ("${transcript}")` : ""}!`;
           }
@@ -1915,19 +1940,25 @@
         },
         onMismatch: ({ transcript }) => {
           if (won || session.step !== "speak") return;
-          micBtn.classList.remove("listening");
+          micBtn.classList.remove("listening", "mic-ready-pulse");
+          micBtn.innerHTML = "🎤";
           cueBadge.classList.remove("speak-now");
           energyBar.style.width = "0%";
+          verifyStatus.style.display = "";
           verifyStatus.className = "write-status-pill fail";
           verifyStatus.innerHTML = transcript
             ? `⚠️ Nghe ra <b>"${transcript}"</b> — chưa đúng chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b>)! ${childName()} nghe lại rồi phát âm lại nhé!`
-            : `⚠️ Chưa nghe rõ chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b>)! ${childName()} nghe kỹ cô đọc mẫu rồi phát âm to lại nhé!`;
+            : `⚠️ Chưa nghe rõ chữ <b>"${letter.lower}"</b> (đọc: <b>${letter.phonetic}</b>)! ${childName()} bấm nút Micro rồi đọc to lại nhé!`;
 
           let restarted = false;
           const restartSpeak = () => {
             if (restarted || won || session.step !== "speak") return;
             restarted = true;
-            playModelThenListen();
+            if (isSafari) {
+              promptTapMicReady();
+            } else {
+              playModelThenListen();
+            }
           };
           scheduleAutoAdvance(restartSpeak, 22000);
           AUDIO.sfxGentleNudge();
@@ -1946,11 +1977,13 @@
           }
         },
         onError: () => {
-          micBtn.classList.remove("listening");
-          if (isStrictDraco) {
-            verifyStatus.className = "write-status-pill fail";
-            verifyStatus.innerHTML = `⚠️ Chưa bật quyền Micro! Hãy cấp quyền Micro để kiểm tra phát âm của ${childName()}.`;
-          }
+          micBtn.classList.remove("listening", "mic-ready-pulse");
+          micBtn.innerHTML = "🎤";
+          verifyStatus.style.display = "";
+          verifyStatus.className = "write-status-pill fail";
+          verifyStatus.innerHTML = isSafari
+            ? `⚠️ Chưa cấp quyền Micro! Trên Safari hãy bấm biểu tượng <b>AA / 🔒</b> trên thanh địa chỉ → <b>Cài đặt trang web</b> → Cho phép <b>Micro</b>, rồi bấm lại 🎤.`
+            : `⚠️ Chưa bật quyền Micro! Hãy cấp quyền Micro để kiểm tra phát âm của ${childName()}.`;
         }
       });
     }
@@ -1959,15 +1992,21 @@
       if (won) return;
       clearAutoTimer();
       SPEECH.stopAll();
-      micBtn.classList.remove("listening");
+      micBtn.classList.remove("listening", "mic-ready-pulse");
+      micBtn.innerHTML = "🎤";
       cueBadge.classList.remove("speak-now");
       cueBadge.innerHTML = `<span>👂</span><span>🔊</span>`;
       AUDIO.playLetterSpeak(letter.id, () => {
         if (!won && session.step === "speak") {
-          // Nghỉ nhịp 260ms sau khi câu mẫu đọc xong trọn vẹn âm cuối rồi mới mở Micro lắng nghe!
-          scheduleAutoAdvance(() => {
-            if (!won && session.step === "speak") startMicListening();
-          }, 260);
+          if (isSafari) {
+            // Trên Safari (iPhone/iPad/Mac): luôn chờ bé chạm nút Micro để trình duyệt cho phép bật Mic 100%!
+            promptTapMicReady();
+          } else {
+            // Nghỉ nhịp 260ms sau khi câu mẫu đọc xong trọn vẹn âm cuối rồi mới mở Micro lắng nghe!
+            scheduleAutoAdvance(() => {
+              if (!won && session.step === "speak") startMicListening();
+            }, 260);
+          }
         }
       });
     }

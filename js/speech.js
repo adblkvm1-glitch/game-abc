@@ -23,6 +23,9 @@ window.GAME_SPEECH = (function () {
   const isIOSDevice =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isSafariBrowser =
+    isIOSDevice ||
+    /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 
   // Bảng từ khóa âm vị & từ mẫu chuẩn xác riêng cho từng chữ trong 29 chữ cái Tiếng Việt (tránh nhận nhầm sang chữ cái khác!)
   const STRICT_SPEECH_MAP = {
@@ -159,6 +162,7 @@ window.GAME_SPEECH = (function () {
     strictVerify = false,
     onEnergy,
     onTranscript,
+    onModeFallback,
     onSuccess,
     onMismatch,
     onError
@@ -172,6 +176,22 @@ window.GAME_SPEECH = (function () {
     let finished = false;
     let heardCandidates = [];
     let lastDisplayTranscript = "";
+
+    // Tạo & resume AudioContext ĐỒNG BỘ ngay trong cử chỉ chạm (trước mọi await) để Safari không khóa AnalyserNode!
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        audioCtx = new AC();
+        if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+          audioCtx.resume().catch(() => {});
+        }
+        const sb = audioCtx.createBuffer(1, 1, 22050);
+        const ss = audioCtx.createBufferSource();
+        ss.buffer = sb;
+        ss.connect(audioCtx.destination);
+        ss.start(0);
+      }
+    } catch (_) {}
 
     function cleanupHardwareAndDeliver(cb) {
       if (strictTimer) {
@@ -224,7 +244,15 @@ window.GAME_SPEECH = (function () {
       isRunning = false;
 
       if (recorder && recorder.state === "recording") {
+        let delivered = false;
+        const deliverRecorded = (url) => {
+          if (delivered) return;
+          delivered = true;
+          cleanupHardwareAndDeliver(() => onSuccess({ reasonText, childVoiceUrl: url, transcript: lastDisplayTranscript }));
+        };
+        const recFallbackTimer = setTimeout(() => deliverRecorded(null), 400);
         recorder.onstop = () => {
+          clearTimeout(recFallbackTimer);
           let url = null;
           if (recordedChunks.length > 0) {
             const mime =
@@ -235,12 +263,13 @@ window.GAME_SPEECH = (function () {
             const blob = new Blob(recordedChunks, { type: mime });
             url = URL.createObjectURL(blob);
           }
-          cleanupHardwareAndDeliver(() => onSuccess({ reasonText, childVoiceUrl: url, transcript: lastDisplayTranscript }));
+          deliverRecorded(url);
         };
         try {
           recorder.stop();
         } catch (_) {
-          cleanupHardwareAndDeliver(() => onSuccess({ reasonText, childVoiceUrl: null, transcript: lastDisplayTranscript }));
+          clearTimeout(recFallbackTimer);
+          deliverRecorded(null);
         }
       } else {
         cleanupHardwareAndDeliver(() => onSuccess({ reasonText, childVoiceUrl: null, transcript: lastDisplayTranscript }));
@@ -260,30 +289,186 @@ window.GAME_SPEECH = (function () {
       });
     }
 
+    // ================= CHẾ ĐỘ 2: ĐO SÓNG ÂM MICRO TRỰC TIẾP (DÙNG CHO 5 SIÊU NHÂN & FALLBACK MƯỢT TRÊN SAFARI) =================
+    async function runAcousticMicScoring() {
+      if (finished || !isRunning || mySpeechToken !== speechSessionToken) return;
+      try {
+        if (isIOSDevice || isSafariBrowser) {
+          setAudioSessionType("play-and-record");
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("getUserMedia_unavailable");
+        }
+        const audioConstraints = isSafariBrowser
+          ? true
+          : { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+        if (!isRunning || finished || mySpeechToken !== speechSessionToken) {
+          stream.getTracks().forEach((t) => {
+            try { t.stop(); } catch (_) {}
+          });
+          restoreLoudSpeakerForIOS();
+          return;
+        }
+        activeStream = stream;
+
+        if (window.MediaRecorder) {
+          try {
+            recorder = new MediaRecorder(stream);
+            recorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+            };
+            recorder.start();
+          } catch (_) {
+            recorder = null;
+          }
+        }
+
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx || audioCtx.state === "closed") {
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+          try { await audioCtx.resume(); } catch (_) {}
+        }
+        const source = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.45;
+        const silentSink = audioCtx.createGain();
+        silentSink.gain.value = 0;
+        source.connect(analyser);
+        analyser.connect(silentSink);
+        silentSink.connect(audioCtx.destination);
+
+        const freqArr = new Uint8Array(analyser.frequencyBinCount);
+        const timeArr = new Uint8Array(analyser.fftSize);
+
+        let voicedFrames = 0;
+        let noiseFrames = 0;
+
+        function tickVolume() {
+          if (!isRunning || finished || mySpeechToken !== speechSessionToken) return;
+          analyser.getByteFrequencyData(freqArr);
+          analyser.getByteTimeDomainData(timeArr);
+
+          let voiceSum = 0;
+          let highNoiseSum = 0;
+          // Dải tần giọng nói trẻ em (~200Hz - 3200Hz) so với tiếng xì cao (>4000Hz)
+          for (let i = 2; i < 36; i++) voiceSum += freqArr[i];
+          for (let i = 52; i < 100; i++) highNoiseSum += freqArr[i];
+          const voiceAvg = voiceSum / 34;
+          const highAvg = highNoiseSum / 48;
+
+          let sumSq = 0;
+          for (let i = 0; i < timeArr.length; i++) {
+            const norm = (timeArr[i] - 128) / 128;
+            sumSq += norm * norm;
+          }
+          const rmsNorm = Math.sqrt(sumSq / timeArr.length) * 100;
+          const voiceLevel = Math.max(voiceAvg, rmsNorm * 2.2);
+
+          const threshold = isSafariBrowser ? 14 : 22;
+          const isVoiceLike = !strictVerify || isSafariBrowser || voiceAvg > highAvg * 1.35 || rmsNorm * 2.2 > threshold;
+          if (voiceLevel > threshold && isVoiceLike) {
+            voicedFrames += 1;
+            const boost = Math.min(4.2, (voiceLevel - (threshold - 4)) / 10);
+            energyProgress = Math.min(100, energyProgress + boost);
+          } else {
+            if (strictVerify && !isSafariBrowser && highAvg > threshold) noiseFrames += 1;
+            energyProgress = Math.max(0, energyProgress - 0.25);
+          }
+
+          if (onEnergy) onEnergy(Math.round(energyProgress), voiceLevel);
+
+          if (strictVerify && !isSafariBrowser && noiseFrames > 28 && voicedFrames < 10) {
+            triggerMismatch("noise_detected");
+            return;
+          }
+
+          if (energyProgress >= 100 || speechMatched) {
+            triggerWin(speechMatched ? "Phát âm chuẩn xác!" : "Giọng đọc to khỏe tuyệt vời!");
+            return;
+          }
+          rafId = requestAnimationFrame(tickVolume);
+        }
+        rafId = requestAnimationFrame(tickVolume);
+
+        if (strictVerify) {
+          if (strictTimer) clearTimeout(strictTimer);
+          strictTimer = setTimeout(() => {
+            if (!finished && isRunning && mySpeechToken === speechSessionToken) {
+              triggerMismatch("timeout");
+            }
+          }, isSafariBrowser ? 6500 : 5200);
+        }
+      } catch (err) {
+        stopAll();
+        if (onError) onError(err);
+      }
+    }
+
     // ================= CHẾ ĐỘ 1: KIỂM TRA PHÁT ÂM TIẾNG VIỆT CHÍNH XÁC (DÀNH CHO CHIẾN BINH RỒNG SẤM) =================
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (strictVerify && SR) {
+      let fallbackTriggered = false;
+      const srStartedAt = performance.now();
+      let srHeardAnyResult = false;
+
+      function fallbackToAcoustic(reason) {
+        if (fallbackTriggered || finished || !isRunning || mySpeechToken !== speechSessionToken) return;
+        fallbackTriggered = true;
+        if (strictTimer) {
+          clearTimeout(strictTimer);
+          strictTimer = null;
+        }
+        if (finalWrongTimer) {
+          clearTimeout(finalWrongTimer);
+          finalWrongTimer = null;
+        }
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (recognition) {
+          try {
+            recognition.onresult = null;
+            recognition.onerror = null;
+            recognition.onend = null;
+            recognition.abort();
+          } catch (_) {}
+          recognition = null;
+        }
+        if (onModeFallback) {
+          try { onModeFallback(reason); } catch (_) {}
+        }
+        runAcousticMicScoring();
+      }
+
       try {
-        // Trên iPadOS/iOS: CHỈ bật webkitSpeechRecognition độc lập (không mở getUserMedia cùng lúc để tránh xung đột phần cứng Mic!)
-        if (!isIOSDevice && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        // Trên mọi Safari (iPhone / iPad / macOS): KHÔNG mở getUserMedia song song với SpeechRecognition để tránh xung đột phần cứng Mic!
+        if (!isSafariBrowser && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           try {
             const stream = await navigator.mediaDevices.getUserMedia({
               audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
             });
-            if (!isRunning) {
+            if (!isRunning || finished || fallbackTriggered) {
               stream.getTracks().forEach((t) => t.stop());
               return;
             }
             activeStream = stream;
-            const AC = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AC();
+            if (!audioCtx || audioCtx.state === "closed") {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AC();
+            }
             const src = audioCtx.createMediaStreamSource(stream);
             analyser = audioCtx.createAnalyser();
             analyser.fftSize = 256;
             src.connect(analyser);
             const arr = new Uint8Array(analyser.frequencyBinCount);
             const tickBar = () => {
-              if (!isRunning || finished) return;
+              if (!isRunning || finished || fallbackTriggered) return;
               analyser.getByteFrequencyData(arr);
               let s = 0;
               for (let i = 2; i < 40; i++) s += arr[i];
@@ -294,16 +479,16 @@ window.GAME_SPEECH = (function () {
             };
             rafId = requestAnimationFrame(tickBar);
           } catch (_) {}
-        } else if (isIOSDevice) {
-          // Hiển thị sóng nhịp thở nhẹ trên thanh năng lượng khi iPad đang lắng nghe nhận diện giọng nói
+        } else if (isSafariBrowser) {
+          // Hiển thị sóng nhịp thở nhẹ trên thanh năng lượng khi Safari đang khởi động nhận diện giọng nói
           let fakeTick = 0;
-          const tickIOS = () => {
-            if (!isRunning || finished) return;
+          const tickSafari = () => {
+            if (!isRunning || finished || fallbackTriggered) return;
             fakeTick += 0.12;
             if (onEnergy) onEnergy(25 + Math.round(Math.abs(Math.sin(fakeTick)) * 35), 35);
-            rafId = requestAnimationFrame(tickIOS);
+            rafId = requestAnimationFrame(tickSafari);
           };
-          rafId = requestAnimationFrame(tickIOS);
+          rafId = requestAnimationFrame(tickSafari);
         }
 
         recognition = new SR();
@@ -315,7 +500,7 @@ window.GAME_SPEECH = (function () {
         let gotFinalWrong = false;
 
         recognition.onresult = (event) => {
-          if (finished || !isRunning) return;
+          if (finished || !isRunning || fallbackTriggered) return;
           heardCandidates = [];
           let hasFinal = false;
 
@@ -329,6 +514,7 @@ window.GAME_SPEECH = (function () {
           }
 
           if (heardCandidates.length > 0) {
+            srHeardAnyResult = true;
             lastDisplayTranscript = heardCandidates[0];
             if (onTranscript) onTranscript(lastDisplayTranscript);
           }
@@ -345,7 +531,7 @@ window.GAME_SPEECH = (function () {
             if (finalWrongTimer) clearTimeout(finalWrongTimer);
             finalWrongTimer = setTimeout(() => {
               finalWrongTimer = null;
-              if (mySpeechToken === speechSessionToken && !speechMatched && !finished && isRunning) {
+              if (mySpeechToken === speechSessionToken && !speechMatched && !finished && isRunning && !fallbackTriggered) {
                 triggerMismatch("wrong_word");
               }
             }, 350);
@@ -353,9 +539,21 @@ window.GAME_SPEECH = (function () {
         };
 
         recognition.onerror = (ev) => {
-          if (finished || !isRunning) return;
+          if (finished || !isRunning || fallbackTriggered) return;
           const code = ev && ev.error ? ev.error : "";
-          if (code === "not-allowed" || code === "service-not-allowed") {
+          const safariFallbackCodes = new Set([
+            "service-not-allowed",
+            "audio-capture",
+            "network",
+            "aborted",
+            "language-not-supported"
+          ]);
+          if (safariFallbackCodes.has(code) || (isSafariBrowser && code === "not-allowed")) {
+            // Trên Safari (nhất là PWA hoặc máy tắt Siri/Dictation), tự động chuyển sang đo sóng âm Micro trực tiếp!
+            fallbackToAcoustic(code || "sr_error");
+            return;
+          }
+          if (code === "not-allowed") {
             stopAll();
             if (onError) onError(ev);
             return;
@@ -365,9 +563,12 @@ window.GAME_SPEECH = (function () {
         };
 
         recognition.onend = () => {
-          if (finished || !isRunning) return;
+          if (finished || !isRunning || fallbackTriggered) return;
           if (speechMatched) {
             triggerWin(`${window.GAME_PROFILE ? window.GAME_PROFILE.getChildName() : "Dũng"} phát âm chuẩn xác!`);
+          } else if (isSafariBrowser && !srHeardAnyResult && performance.now() - srStartedAt < 900) {
+            // Safari PWA/WebKit thường kết thúc ngay sau <900ms khi SpeechRecognition không khả dụng -> fallback sang Micro trực tiếp!
+            fallbackToAcoustic("instant_end");
           } else if (gotFinalWrong || heardCandidates.length > 0) {
             triggerMismatch("wrong_word");
           } else {
@@ -377,114 +578,31 @@ window.GAME_SPEECH = (function () {
 
         recognition.start();
 
-        // Giới hạn 5.2 giây mỗi lượt lắng nghe để không treo micro và nhắc bé kịp thời
         strictTimer = setTimeout(() => {
-          if (!finished && isRunning) {
+          if (!finished && isRunning && !fallbackTriggered) {
             if (isStrictPronunciationMatch(letter, heardCandidates)) {
               triggerWin(`${window.GAME_PROFILE ? window.GAME_PROFILE.getChildName() : "Dũng"} phát âm chuẩn xác!`);
             } else {
               triggerMismatch("timeout");
             }
           }
-        }, 5200);
+        }, isSafariBrowser ? 6500 : 5200);
         return;
-      } catch (_) {
-        // Nếu trình duyệt lỗi khởi tạo SpeechRecognition -> chuyển xuống phân tích âm học giọng nói bên dưới
+      } catch (err) {
+        fallbackToAcoustic((err && err.name) || "sr_start_throw");
+        return;
       }
     }
 
-    // ================= CHẾ ĐỘ 2: ĐO SÓNG ÂM MICRO (DÀNH CHO 5 SIÊU NHÂN KHÁC HOẶC TRÌNH DUYỆT KHÔNG CÓ SPEECH API) =================
-    try {
-      if (isIOSDevice) {
-        setAudioSessionType("play-and-record");
-      }
-      const audioConstraints = isIOSDevice
-        ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-        : { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
-      if (!isRunning) {
-        stream.getTracks().forEach((t) => t.stop());
-        restoreLoudSpeakerForIOS();
-        return;
-      }
-      activeStream = stream;
-
-      if (window.MediaRecorder) {
-        try {
-          recorder = new MediaRecorder(stream);
-          recorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-          };
-          recorder.start();
-        } catch (_) {}
-      }
-
-      const AC = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AC();
-      if (audioCtx.state === "suspended") {
-        try { await audioCtx.resume(); } catch (_) {}
-      }
-      const source = audioCtx.createMediaStreamSource(stream);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 512;
-      source.connect(analyser);
-      const dataArr = new Uint8Array(analyser.frequencyBinCount);
-
-      let voicedFrames = 0;
-      let noiseFrames = 0;
-
-      function tickVolume() {
-        if (!isRunning || finished) return;
-        analyser.getByteFrequencyData(dataArr);
-        let voiceSum = 0;
-        let highNoiseSum = 0;
-        // Dải tần giọng nói nguyên âm trẻ em (khoảng 250Hz - 2600Hz) so với tiếng gõ bàn/thổi phù (>4000Hz)
-        for (let i = 3; i < 32; i++) voiceSum += dataArr[i];
-        for (let i = 48; i < 96; i++) highNoiseSum += dataArr[i];
-        const voiceAvg = voiceSum / 29;
-        const highAvg = highNoiseSum / 48;
-
-        const threshold = isIOSDevice ? 22 : 28;
-        if (voiceAvg > threshold && (!strictVerify || voiceAvg > highAvg * 1.45)) {
-          voicedFrames += 1;
-          const boost = Math.min(3.5, (voiceAvg - (threshold - 4)) / 12);
-          energyProgress = Math.min(100, energyProgress + boost);
-        } else {
-          if (strictVerify && highAvg > threshold) noiseFrames += 1;
-          energyProgress = Math.max(0, energyProgress - 0.3);
-        }
-
-        if (onEnergy) onEnergy(Math.round(energyProgress), voiceAvg);
-
-        if (strictVerify && noiseFrames > 28 && voicedFrames < 10) {
-          triggerMismatch("noise_detected");
-          return;
-        }
-
-        if (energyProgress >= 100 || speechMatched) {
-          triggerWin(speechMatched ? "Phát âm chuẩn xác!" : "Giọng đọc to khỏe tuyệt vời!");
-          return;
-        }
-        rafId = requestAnimationFrame(tickVolume);
-      }
-      rafId = requestAnimationFrame(tickVolume);
-
-      if (strictVerify) {
-        strictTimer = setTimeout(() => {
-          if (!finished && isRunning) triggerMismatch("timeout");
-        }, 5200);
-      }
-    } catch (err) {
-      stopAll();
-      if (onError) onError(err);
-    }
+    await runAcousticMicScoring();
   }
 
   return {
     startVoiceMagic,
     stopAll,
     restoreLoudSpeakerForIOS,
-    isStrictPronunciationMatch
+    isStrictPronunciationMatch,
+    isSafariBrowser,
+    isIOSDevice
   };
 })();

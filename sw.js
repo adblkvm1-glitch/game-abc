@@ -1,5 +1,5 @@
 /* Service Worker cho PWA Thế Giới 29 Chữ Cái (iPad / iPhone / Android / Desktop) */
-const CACHE_VERSION = "20261202-132936";
+const CACHE_VERSION = "20261202-135446";
 const CORE_CACHE = "game-abc-core-" + CACHE_VERSION;
 const MEDIA_CACHE = "game-abc-media-v1";
 const MAX_MEDIA_ENTRIES = 260;

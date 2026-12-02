@@ -153,21 +153,21 @@ body.bakery-mode-active .top-bar {
 }
 
 .bk-btn-home {
-  top: 10px;
-  left: 12px;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
   background: #FFF8E7;
 }
 
 .bk-btn-speaker {
-  bottom: 10px;
-  left: 12px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
   background: #FEF9C3;
   border-color: #FACC15;
 }
 
 .bk-btn-parent-hold {
-  top: 10px;
-  right: 12px;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
   background: rgba(255, 255, 255, 0.72);
   border-color: #E9D5FF;
   font-size: 1.75rem;
@@ -886,5 +886,151 @@ body.bakery-mode-active .top-bar {
   }
   .bk-wardrobe-grid {
     grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* Tối ưu Smartphone DỌC (Portrait) cho Tiệm Bánh Thỏ Kem — không che nút góc, bánh quy vẽ chữ to rõ */
+@media (max-width: 700px) and (orientation: portrait) {
+  .bk-stage-shell {
+    padding: max(100px, calc(env(safe-area-inset-top) + 96px)) 10px max(100px, calc(env(safe-area-inset-bottom) + 96px)) 10px;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+  .bk-lobby-scene,
+  .bk-order-scene,
+  .bk-kitchen-scene,
+  .bk-jars-oven-scene,
+  .bk-panel-scene {
+    height: auto;
+    min-height: 100%;
+    margin: auto 0;
+  }
+  .bk-awning-top {
+    width: 48vw;
+    height: 18px;
+  }
+  .bk-lobby-scene {
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 10px;
+  }
+  .bk-lobby-mascot-col .tho-kem-svg {
+    width: 146px;
+    height: 170px;
+  }
+  .bk-counter-table {
+    width: 184px;
+    height: 36px;
+  }
+  .bk-giant-play-cake {
+    width: 144px;
+    height: 144px;
+    min-width: 144px;
+    min-height: 144px;
+  }
+  .bk-lobby-side-navs {
+    flex-direction: row;
+    gap: 18px;
+  }
+  .bk-round-nav-btn {
+    width: 96px;
+    height: 96px;
+    min-width: 96px;
+    min-height: 96px;
+    font-size: 2.3rem;
+  }
+
+  .bk-order-scene {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bk-order-scene .tho-kem-svg {
+    width: 144px;
+    height: 168px;
+  }
+  .bk-order-bubble {
+    min-width: 0;
+    width: min(320px, 88vw);
+    min-height: 170px;
+    padding: 14px 18px;
+  }
+
+  .bk-kitchen-scene {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .bk-trace-vocab-card {
+    flex-direction: row !important;
+    gap: 12px !important;
+    padding: 6px 14px !important;
+    border-radius: 20px !important;
+  }
+  .bk-cookie-board {
+    width: min(332px, 84vw, 47dvh);
+    height: min(332px, 84vw, 47dvh);
+    min-width: 260px;
+    min-height: 260px;
+  }
+  .bk-trace-svg {
+    width: 88%;
+    height: 94%;
+  }
+  .bk-trace-mascot-col .tho-kem-svg,
+  .bk-kitchen-scene .tho-kem-svg {
+    width: 104px;
+    height: 122px;
+  }
+  .bk-magic-tray-btn {
+    width: 108px;
+    height: 108px;
+    min-width: 108px;
+    min-height: 108px;
+  }
+
+  .bk-jars-oven-scene {
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .bk-jars-shelf {
+    gap: 12px;
+    padding: 14px 12px 12px;
+    max-width: 100%;
+  }
+  .bk-candy-jar-btn {
+    min-width: 86px;
+    width: min(104px, 27vw);
+    min-height: 122px;
+    height: 122px;
+  }
+  .bk-pink-oven {
+    width: 192px;
+    height: 180px;
+    padding: 10px;
+  }
+  .bk-oven-window {
+    width: 152px;
+    height: 112px;
+  }
+  .bk-jars-oven-scene .tho-kem-svg {
+    width: 96px;
+    height: 112px;
+  }
+
+  .bk-panel-scene {
+    flex-direction: column;
+    padding: 4px;
+    gap: 10px;
+  }
+  .bk-wardrobe-grid {
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+  .bk-map-letter-btn {
+    width: 82px;
+    height: 82px;
+    min-width: 82px;
+    min-height: 82px;
   }
 }

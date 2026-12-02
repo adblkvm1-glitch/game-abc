@@ -442,6 +442,7 @@ html, body {
 .runner-arena-box {
   width: 100%;
   height: calc(100vh - 130px);
+  height: calc(100dvh - 130px);
   min-height: 460px;
   max-height: 800px;
   background: #F8FAFC;
@@ -899,6 +900,8 @@ html, body {
 }
 
 .speak-huge-char { font-family: var(--font-literacy); font-size: 4.8rem; font-weight: 700; color: var(--red); line-height: 1; }
+.speak-emoji-icon { font-size: 4.2rem; line-height: 1; }
+.speak-word-text { font-family: var(--font-literacy); font-size: 2.1rem; font-weight: 700; margin-top: 4px; }
 
 .energy-meter-wrap { width: 100%; max-width: 420px; height: 18px; background: #E2E8F0; border-radius: 999px; padding: 3px; overflow: hidden; }
 .energy-meter-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #38BDF8, #22C55E); transition: width 0.08s linear; }
@@ -922,6 +925,45 @@ html, body {
   background: var(--green);
   box-shadow: 0 6px 0 #15803D, 0 0 0 12px rgba(22, 163, 74, 0.22);
   animation: pulseMic 0.9s infinite alternate;
+}
+
+.mic-giant-btn.mic-ready-pulse {
+  position: relative;
+  background: #EA580C;
+  box-shadow: 0 6px 0 #9A3412, 0 0 0 10px rgba(250, 204, 21, 0.45);
+  animation: pulseMicReady 0.85s infinite alternate;
+}
+
+@keyframes pulseMicReady {
+  from { transform: scale(1); box-shadow: 0 6px 0 #9A3412, 0 0 0 6px rgba(250, 204, 21, 0.35); }
+  to { transform: scale(1.1); box-shadow: 0 6px 0 #9A3412, 0 0 0 16px rgba(250, 204, 21, 0.65); }
+}
+
+.audio-unlock-banner {
+  position: fixed;
+  top: max(60px, calc(env(safe-area-inset-top) + 52px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 160;
+  border: 3px solid #F59E0B;
+  background: linear-gradient(180deg, #FEF9C3 0%, #FDE047 100%);
+  color: #78350F;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 9px 20px;
+  border-radius: 999px;
+  box-shadow: 0 10px 26px rgba(180, 83, 9, 0.28);
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: bounceGentle 1.1s ease-in-out infinite;
+}
+
+.audio-unlock-banner.hidden {
+  display: none;
 }
 
 /* ================= MODALS ================= */
@@ -1114,11 +1156,14 @@ html, body {
 
 @media (max-width: 980px) {
   .heroes-grid { grid-template-columns: repeat(2, 1fr); }
+  .parent-grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 980px) and (min-height: 541px) {
   .giant-shape-stage { flex-direction: column; gap: 10px; }
   .giant-interactive-svg { height: min(44vh, 360px); min-height: 250px; }
   .minimal-side-card { flex-direction: row; max-width: 100%; justify-content: center; }
   .minimal-word-box { width: auto; }
-  .parent-grid-2 { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 680px) {
@@ -1233,7 +1278,7 @@ html, body {
   text-align: center;
 }
 
-@media (max-width: 720px), (max-height: 450px) {
+@media (max-width: 720px), (max-height: 540px) {
   .install-nav small,
   .subtle-nav small {
     display: none;
@@ -1241,6 +1286,549 @@ html, body {
   .nav-btn {
     padding: 4px 10px;
   }
+}
+
+/* ================= TỐI ƯU TOÀN DIỆN CHO SMARTPHONE (PORTRAIT & LANDSCAPE) ================= */
+/* Chiếm toàn màn hình khi vào Bài Học / Vẽ Chữ để khung chữ & vẽ đạt kích thước lớn nhất */
+@media (max-width: 920px), (max-height: 540px) {
+  .freeze-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    padding: 0;
+    background: rgba(15, 23, 42, 0.35);
+  }
+  .freeze-lesson-card {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    border-radius: 0;
+    border: none;
+    background: rgba(255, 255, 255, 0.96);
+    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .freeze-card-top {
+    gap: 6px;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+  .encounter-pill {
+    font-size: 0.85rem;
+    padding: 3px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 44vw;
+  }
+  .step-tab {
+    padding: 2px 11px;
+    font-size: 1.15rem;
+  }
+  .icon-mini-speaker {
+    padding: 3px 11px;
+    font-size: 1.15rem;
+  }
+}
+
+/* 1. Smartphone DỌC (Portrait: iPhone 390x844, Android 360x740...) */
+@media (max-width: 720px) and (orientation: portrait) {
+  .top-bar {
+    min-height: 46px;
+    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
+  }
+  .top-left, .top-right {
+    gap: 5px;
+  }
+  .nav-btn {
+    padding: 4px 8px;
+    font-size: 1rem;
+    border-radius: 10px;
+  }
+  .primary-nav {
+    font-size: 1.15rem;
+  }
+  .speak-nav {
+    font-size: 1.15rem;
+    padding: 4px 10px;
+  }
+  .profile-pill {
+    font-size: 0.78rem;
+    padding: 2px 7px;
+    gap: 3px;
+  }
+  .star-tag {
+    font-size: 0.88rem;
+    padding: 2px 7px;
+  }
+
+  .hero-roster-header h1 {
+    font-size: 1.25rem;
+  }
+  .hero-roster-header p {
+    font-size: 0.9rem;
+  }
+  .hero-preview-canvas {
+    width: 108px;
+    height: 104px;
+  }
+
+  .play-screen-wrap {
+    padding: 4px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .play-subbar {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .play-sub-left, .play-sub-right {
+    gap: 5px;
+  }
+  .sub-pill {
+    padding: 4px 9px;
+    font-size: 0.86rem;
+  }
+  .week-chip {
+    font-size: 0.88rem;
+    max-width: 118px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .runner-arena-box {
+    min-height: 0;
+    height: calc(100vh - 104px);
+    height: calc(100dvh - 104px);
+    max-height: none;
+    border-radius: 18px;
+    border-width: 2px;
+  }
+  .run-jump-hint {
+    top: 8px;
+    white-space: normal;
+    max-width: calc(100% - 16px);
+    text-align: center;
+    font-size: 0.84rem;
+    padding: 4px 12px;
+  }
+  .runner-touch-hud {
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .touch-pad-left, .touch-pad-right {
+    gap: 10px;
+  }
+  .touch-ctrl-btn {
+    width: 62px;
+    height: 62px;
+    font-size: 1.65rem;
+  }
+  .action-ctrl-btn {
+    width: 72px;
+    height: 72px;
+  }
+  .action-ctrl-btn.combat-attack-btn {
+    width: 104px;
+    height: 70px;
+    font-size: 1.2rem;
+  }
+  .action-ctrl-btn.next-stage-btn {
+    width: 122px;
+    height: 64px;
+    font-size: 1.05rem;
+  }
+
+  .crit-defense-panel {
+    min-width: 0;
+    width: calc(100% - 16px);
+    padding: 8px 10px 10px;
+    border-radius: 18px;
+  }
+  .crit-def-header {
+    font-size: 0.95rem;
+  }
+  .crit-def-options {
+    gap: 10px;
+  }
+  .crit-letter-btn {
+    width: 82px;
+    height: 82px;
+    font-size: 2.9rem;
+    border-radius: 16px;
+  }
+
+  /* Tối ưu khung Học & Vẽ Chữ trên màn hình Dọc */
+  .lesson-stage-body {
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding-top: 2px;
+    width: 100%;
+  }
+  .giant-shape-stage {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    min-height: 100%;
+    padding-bottom: 6px;
+  }
+  .giant-canvas-frame {
+    width: min(94vw, 410px);
+    max-width: 100%;
+    padding: 6px;
+    border-width: 4px;
+    border-radius: 22px;
+    flex-shrink: 0;
+  }
+  .giant-interactive-svg {
+    width: 100%;
+    height: auto;
+    max-height: 55dvh;
+    min-height: 250px;
+    aspect-ratio: 300 / 340;
+  }
+  .minimal-side-card {
+    width: min(94vw, 410px);
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .minimal-word-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    width: 100%;
+  }
+  .minimal-emoji { font-size: 2.1rem; }
+  .minimal-letters { font-size: 2.3rem; }
+  .minimal-letters .upper { font-size: 1.3rem; }
+  .minimal-word { font-size: 1.3rem; }
+
+  .visual-parts-row { gap: 8px; }
+  .visual-part-card {
+    width: 78px;
+    height: 86px;
+    border-radius: 16px;
+  }
+  .visual-part-card svg {
+    width: 64px;
+    height: 70px;
+  }
+  .finger-guide {
+    font-size: 1.65rem;
+    bottom: -10px;
+    right: -6px;
+  }
+  .write-status-pill {
+    font-size: 0.9rem;
+    padding: 6px 12px;
+    width: 100%;
+  }
+  .giant-next-arrow {
+    width: 92px;
+    height: 64px;
+    font-size: 2.2rem;
+  }
+
+  .bubbles-row { gap: 10px; }
+  .letter-bubble {
+    width: min(106px, 29vw);
+    height: min(124px, 33vw);
+    font-size: 3.4rem;
+    border-radius: 20px;
+    border-width: 4px;
+  }
+  .speak-arena {
+    gap: 10px;
+    justify-content: center;
+  }
+  .speak-focus-card {
+    gap: 16px;
+    padding: 10px 18px;
+    width: min(94vw, 380px);
+    border-radius: 20px;
+  }
+  .speak-huge-char { font-size: 4.4rem; }
+  .speak-emoji-icon { font-size: 3rem; }
+  .speak-word-text { font-size: 1.55rem; }
+
+  .alphabet-29-grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+  }
+  .hub-tile-char { font-size: 2.1rem; }
+  .modal-overlay { padding: 10px; }
+  .modal-card { padding: 16px; border-radius: 18px; }
+  .parent-stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 420px) and (orientation: portrait) {
+  .top-bar {
+    padding-left: max(6px, env(safe-area-inset-left));
+    padding-right: max(6px, env(safe-area-inset-right));
+    gap: 4px;
+  }
+  .top-left, .top-right {
+    gap: 3px;
+  }
+  .nav-btn {
+    padding: 3px 6px;
+    font-size: 0.92rem;
+  }
+  .primary-nav, .speak-nav {
+    font-size: 1rem;
+    padding: 3px 7px;
+  }
+  .profile-switcher {
+    padding: 2px;
+    gap: 2px;
+  }
+  .profile-pill {
+    font-size: 0.72rem;
+    padding: 2px 5px;
+    gap: 2px;
+  }
+  .star-tag {
+    font-size: 0.8rem;
+    padding: 2px 6px;
+  }
+  .sub-pill small {
+    display: none;
+  }
+  .week-chip {
+    max-width: 96px;
+  }
+}
+
+/* 2. Smartphone NGANG (Landscape: 844x390, 667x375...) */
+@media (max-height: 540px) {
+  .top-bar {
+    min-height: 40px;
+    padding: max(2px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 2px max(12px, env(safe-area-inset-left));
+  }
+  .nav-btn {
+    padding: 2px 9px;
+    font-size: 0.92rem;
+    border-radius: 10px;
+  }
+  .primary-nav, .speak-nav {
+    font-size: 1.1rem;
+  }
+  .profile-pill {
+    padding: 2px 8px;
+    font-size: 0.84rem;
+  }
+  .star-tag {
+    padding: 2px 9px;
+    font-size: 0.92rem;
+  }
+
+  .play-screen-wrap {
+    padding: 4px max(10px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .play-subbar {
+    margin-bottom: 4px;
+    gap: 8px;
+  }
+  .sub-pill {
+    padding: 3px 9px;
+    font-size: 0.84rem;
+  }
+  .week-chip {
+    font-size: 0.9rem;
+  }
+  .runner-arena-box {
+    min-height: 0;
+    height: calc(100vh - 84px);
+    height: calc(100dvh - 84px);
+    max-height: none;
+    border-radius: 16px;
+    border-width: 2px;
+  }
+  .run-jump-hint {
+    top: 6px;
+    font-size: 0.86rem;
+    padding: 3px 12px;
+    white-space: nowrap;
+    max-width: calc(100% - 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .runner-touch-hud {
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+  }
+  .touch-pad-left, .touch-pad-right {
+    gap: 10px;
+  }
+  .touch-ctrl-btn {
+    width: 56px;
+    height: 56px;
+    font-size: 1.5rem;
+  }
+  .action-ctrl-btn {
+    width: 64px;
+    height: 64px;
+  }
+  .action-ctrl-btn.combat-attack-btn {
+    width: 96px;
+    height: 62px;
+    font-size: 1.15rem;
+  }
+  .action-ctrl-btn.next-stage-btn {
+    width: 118px;
+    height: 58px;
+    font-size: 1.05rem;
+  }
+
+  .crit-defense-panel {
+    top: 6px;
+    padding: 6px 14px 8px;
+    border-radius: 18px;
+    min-width: min(420px, 88%);
+  }
+  .crit-def-header {
+    font-size: 0.96rem;
+    margin-bottom: 4px;
+  }
+  .crit-timer-track {
+    height: 8px;
+    margin-bottom: 6px;
+  }
+  .crit-def-options {
+    gap: 12px;
+  }
+  .crit-letter-btn {
+    width: 76px;
+    height: 76px;
+    font-size: 2.7rem;
+    border-radius: 16px;
+  }
+
+  /* Tối ưu khung Học & Vẽ Chữ trên màn hình Ngang — Chia 2 cột cạnh nhau, khung vẽ cao tối đa */
+  .lesson-stage-body {
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+  }
+  .giant-shape-stage {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    height: 100%;
+  }
+  .giant-canvas-frame {
+    height: calc(100vh - 58px);
+    height: calc(100dvh - 58px);
+    max-height: 100%;
+    width: auto;
+    padding: 4px;
+    border-width: 4px;
+    border-radius: 18px;
+    flex-shrink: 0;
+  }
+  .giant-interactive-svg {
+    height: 100%;
+    width: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: 300 / 340;
+  }
+  .minimal-side-card {
+    flex: 1;
+    min-width: 0;
+    max-width: 380px;
+    max-height: 100%;
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .minimal-word-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 5px 12px;
+    border-radius: 14px;
+    width: 100%;
+  }
+  .minimal-emoji { font-size: 1.9rem; }
+  .minimal-letters { font-size: 2.1rem; }
+  .minimal-letters .upper { font-size: 1.25rem; }
+  .minimal-word { font-size: 1.2rem; }
+
+  .visual-parts-row { gap: 8px; }
+  .visual-part-card {
+    width: 76px;
+    height: 82px;
+    border-radius: 16px;
+  }
+  .visual-part-card svg {
+    width: 62px;
+    height: 68px;
+  }
+  .finger-guide { font-size: 1.55rem; }
+  .write-status-pill {
+    font-size: 0.84rem;
+    padding: 5px 10px;
+    line-height: 1.25;
+  }
+  .giant-next-arrow {
+    width: 82px;
+    height: 56px;
+    font-size: 2rem;
+    border-radius: 18px;
+  }
+
+  .catch-arena { gap: 8px; }
+  .icon-prompt-pill {
+    padding: 4px 16px;
+    font-size: 1.4rem;
+  }
+  .bubbles-row { gap: 14px; }
+  .letter-bubble {
+    width: 118px;
+    height: 124px;
+    font-size: 3.6rem;
+    border-radius: 20px;
+  }
+  .speak-arena {
+    gap: 5px;
+    overflow-y: auto;
+    justify-content: center;
+  }
+  .voice-visual-cue {
+    padding: 2px 12px;
+    font-size: 1.1rem;
+  }
+  .speak-focus-card {
+    padding: 4px 18px;
+    gap: 16px;
+    border-radius: 16px;
+  }
+  .speak-huge-char { font-size: 3.3rem; }
+  .speak-emoji-icon { font-size: 2.4rem; }
+  .speak-word-text { font-size: 1.35rem; }
+  .energy-meter-wrap {
+    height: 12px;
+    max-width: 320px;
+  }
+  .mic-giant-btn {
+    width: 56px;
+    height: 56px;
+    font-size: 1.6rem;
+  }
+  .text-link-btn { font-size: 0.84rem; }
 }
 
 @media print {
