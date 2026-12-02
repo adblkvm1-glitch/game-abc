@@ -1,0 +1,852 @@
+{
+  "bk_card_intro": {
+    "text": "Chào con! Mình vào Tiệm Bánh Diệu Kỳ của Thỏ Kem làm bánh hai mươi chín chữ cái nhé!",
+    "pitch": "+6Hz",
+    "rate": "-4%"
+  },
+  "bk_welcome": {
+    "text": "Chào mừng con đến Tiệm Bánh Diệu Kỳ của Thỏ Kem! Con chạm vào chiếc bánh dâu lớn để đón khách nhé!",
+    "pitch": "+6Hz",
+    "rate": "-4%"
+  },
+  "bk_trace_guide": {
+    "text": "Con chạm hoặc kéo tay theo ngôi sao sáng để bắt kem thật xinh lên bánh nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "bk_oven_baking": {
+    "text": "Woa, bánh vào lò nướng phép thuật rồi!",
+    "pitch": "+8Hz",
+    "rate": "-2%"
+  },
+  "bk_gift_ready": {
+    "text": "Tuyệt quá! Con làm được ba chiếc bánh thơm lừng rồi! Chạm mở hộp quà nơ hồng xem có gì bên trong nào!",
+    "pitch": "+8Hz",
+    "rate": "-3%"
+  },
+  "bk_wardrobe_welcome": {
+    "text": "Góc thay đồ của Thỏ Kem đây rồi! Con chạm chọn váy xinh, vương miện và đồ trang trí tiệm bánh nhé!",
+    "pitch": "+6Hz",
+    "rate": "-4%"
+  },
+  "bk_wardrobe_equip": {
+    "text": "Ôi lung linh quá! Thỏ Kem cảm ơn con nhiều nhé!",
+    "pitch": "+8Hz",
+    "rate": "-3%"
+  },
+  "bk_map_welcome": {
+    "text": "Bản đồ năm Đảo Bánh Ngọt đây rồi! Con thích làm bánh chữ cái nào thì chạm ngay vào chữ đó nhé!",
+    "pitch": "+6Hz",
+    "rate": "-4%"
+  },
+  "bk_sleepy_prompt": {
+    "text": "Thỏ Kem no bụng và mỏi mắt rồi, con chạm kéo chăn mây bông đắp cho Thỏ ngủ ngoan nhé!",
+    "pitch": "+3Hz",
+    "rate": "-10%"
+  },
+  "bk_sleepy_goodnight": {
+    "text": "Cảm ơn con ngoan nhé! Con đứng dậy vươn vai, chớp mắt nghỉ ngơi một lát rồi mình lại làm bánh tiếp nha!",
+    "pitch": "+2Hz",
+    "rate": "-10%"
+  },
+  "bk_wake_up": {
+    "text": "Thỏ Kem dậy khỏe re rồi! Mình cùng làm bánh thơm ngon tiếp thôi con ơi!",
+    "pitch": "+7Hz",
+    "rate": "-3%"
+  },
+  "order_a": {
+    "text": "Con ơi, làm cho tớ bánh quả na nhé! Chữ a, quả na!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_a": {
+    "text": "Chữ a! quả na!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_a": {
+    "text": "Con tìm lọ kẹo chữ a để rắc lên bánh quả na nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_a": {
+    "text": "Hì hì, tớ là lọ chữ a, quả na cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_a": {
+    "text": "Nhoàm nhoàm! Bánh chữ a, quả na ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_aw": {
+    "text": "Con ơi, làm cho tớ bánh mặt trăng nhé! Chữ á, mặt trăng!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_aw": {
+    "text": "Chữ á! mặt trăng!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "magic_ask_aw": {
+    "text": "Bạn chữ a muốn có thêm vầng trăng khuyết kẹo bơ để biến hình đấy! Con chạm vào khay phép thuật nhé!",
+    "pitch": "+7Hz",
+    "rate": "-5%"
+  },
+  "magic_done_aw": {
+    "text": "Úm ba la! Từ chữ a thành chữ á! á, mặt trăng!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "jar_ask_aw": {
+    "text": "Con tìm lọ kẹo chữ á để rắc lên bánh mặt trăng nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_aw": {
+    "text": "Hì hì, tớ là lọ chữ á, mặt trăng cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_aw": {
+    "text": "Nhoàm nhoàm! Bánh chữ á, mặt trăng ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  },
+  "order_aa": {
+    "text": "Con ơi, làm cho tớ bánh đám mây nhé! Chữ ớ, đám mây!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "phoneme_aa": {
+    "text": "Chữ ớ! đám mây!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "magic_ask_aa": {
+    "text": "Bạn chữ a muốn có thêm chiếc nón sô-cô-la để biến hình đấy! Con chạm vào khay phép thuật nhé!",
+    "pitch": "+7Hz",
+    "rate": "-5%"
+  },
+  "magic_done_aa": {
+    "text": "Úm ba la! Từ chữ a thành chữ ớ! ớ, đám mây!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "jar_ask_aa": {
+    "text": "Con tìm lọ kẹo chữ ớ để rắc lên bánh đám mây nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_aa": {
+    "text": "Hì hì, tớ là lọ chữ ớ, đám mây cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_aa": {
+    "text": "Nhoàm nhoàm! Bánh chữ ớ, đám mây ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+8Hz",
+    "rate": "-4%"
+  },
+  "order_e": {
+    "text": "Con ơi, làm cho tớ bánh que kem nhé! Chữ e, que kem!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_e": {
+    "text": "Chữ e! que kem!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_e": {
+    "text": "Con tìm lọ kẹo chữ e để rắc lên bánh que kem nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_e": {
+    "text": "Hì hì, tớ là lọ chữ e, que kem cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_e": {
+    "text": "Nhoàm nhoàm! Bánh chữ e, que kem ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_ee": {
+    "text": "Con ơi, làm cho tớ bánh quả lê nhé! Chữ ê, quả lê!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_ee": {
+    "text": "Chữ ê! quả lê!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "magic_ask_ee": {
+    "text": "Bạn chữ e muốn có thêm chiếc nón sô-cô-la để biến hình đấy! Con chạm vào khay phép thuật nhé!",
+    "pitch": "+7Hz",
+    "rate": "-5%"
+  },
+  "magic_done_ee": {
+    "text": "Úm ba la! Từ chữ e thành chữ ê! ê, quả lê!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "jar_ask_ee": {
+    "text": "Con tìm lọ kẹo chữ ê để rắc lên bánh quả lê nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_ee": {
+    "text": "Hì hì, tớ là lọ chữ ê, quả lê cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_ee": {
+    "text": "Nhoàm nhoàm! Bánh chữ ê, quả lê ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  },
+  "order_i": {
+    "text": "Con ơi, làm cho tớ bánh quả tim nhé! Chữ i, quả tim!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "phoneme_i": {
+    "text": "Chữ i! quả tim!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_i": {
+    "text": "Con tìm lọ kẹo chữ i để rắc lên bánh quả tim nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_i": {
+    "text": "Hì hì, tớ là lọ chữ i, quả tim cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_i": {
+    "text": "Nhoàm nhoàm! Bánh chữ i, quả tim ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+8Hz",
+    "rate": "-4%"
+  },
+  "order_o": {
+    "text": "Con ơi, làm cho tớ bánh chùm nho nhé! Chữ o, chùm nho!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_o": {
+    "text": "Chữ o! chùm nho!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_o": {
+    "text": "Con tìm lọ kẹo chữ o để rắc lên bánh chùm nho nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_o": {
+    "text": "Hì hì, tớ là lọ chữ o, chùm nho cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_o": {
+    "text": "Nhoàm nhoàm! Bánh chữ o, chùm nho ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_oo": {
+    "text": "Con ơi, làm cho tớ bánh cái ô nhé! Chữ ô, cái ô!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_oo": {
+    "text": "Chữ ô! cái ô!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "magic_ask_oo": {
+    "text": "Bạn chữ o muốn có thêm chiếc nón sô-cô-la để biến hình đấy! Con chạm vào khay phép thuật nhé!",
+    "pitch": "+7Hz",
+    "rate": "-5%"
+  },
+  "magic_done_oo": {
+    "text": "Úm ba la! Từ chữ o thành chữ ô! ô, cái ô!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "jar_ask_oo": {
+    "text": "Con tìm lọ kẹo chữ ô để rắc lên bánh cái ô nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_oo": {
+    "text": "Hì hì, tớ là lọ chữ ô, cái ô cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_oo": {
+    "text": "Nhoàm nhoàm! Bánh chữ ô, cái ô ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  },
+  "order_ow": {
+    "text": "Con ơi, làm cho tớ bánh quả mơ nhé! Chữ ơ, quả mơ!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "phoneme_ow": {
+    "text": "Chữ ơ! quả mơ!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "magic_ask_ow": {
+    "text": "Bạn chữ o muốn có thêm chiếc râu kem dâu để biến hình đấy! Con chạm vào khay phép thuật nhé!",
+    "pitch": "+7Hz",
+    "rate": "-5%"
+  },
+  "magic_done_ow": {
+    "text": "Úm ba la! Từ chữ o thành chữ ơ! ơ, quả mơ!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "jar_ask_ow": {
+    "text": "Con tìm lọ kẹo chữ ơ để rắc lên bánh quả mơ nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_ow": {
+    "text": "Hì hì, tớ là lọ chữ ơ, quả mơ cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_ow": {
+    "text": "Nhoàm nhoàm! Bánh chữ ơ, quả mơ ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+8Hz",
+    "rate": "-4%"
+  },
+  "order_u": {
+    "text": "Con ơi, làm cho tớ bánh su su nhé! Chữ u, su su!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_u": {
+    "text": "Chữ u! su su!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_u": {
+    "text": "Con tìm lọ kẹo chữ u để rắc lên bánh su su nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_u": {
+    "text": "Hì hì, tớ là lọ chữ u, su su cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_u": {
+    "text": "Nhoàm nhoàm! Bánh chữ u, su su ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_uw": {
+    "text": "Con ơi, làm cho tớ bánh sư tử nhé! Chữ ư, sư tử!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_uw": {
+    "text": "Chữ ư! sư tử!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "magic_ask_uw": {
+    "text": "Bạn chữ u muốn có thêm chiếc râu kem dâu để biến hình đấy! Con chạm vào khay phép thuật nhé!",
+    "pitch": "+7Hz",
+    "rate": "-5%"
+  },
+  "magic_done_uw": {
+    "text": "Úm ba la! Từ chữ u thành chữ ư! ư, sư tử!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "jar_ask_uw": {
+    "text": "Con tìm lọ kẹo chữ ư để rắc lên bánh sư tử nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_uw": {
+    "text": "Hì hì, tớ là lọ chữ ư, sư tử cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_uw": {
+    "text": "Nhoàm nhoàm! Bánh chữ ư, sư tử ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  },
+  "order_y": {
+    "text": "Con ơi, làm cho tớ bánh hoa ly nhé! Chữ i, hoa ly!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "phoneme_y": {
+    "text": "Chữ i dài, phát âm là i! hoa ly!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_y": {
+    "text": "Con tìm lọ kẹo chữ i để rắc lên bánh hoa ly nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_y": {
+    "text": "Hì hì, tớ là lọ chữ i, hoa ly cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_y": {
+    "text": "Nhoàm nhoàm! Bánh chữ i, hoa ly ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+8Hz",
+    "rate": "-4%"
+  },
+  "order_b": {
+    "text": "Con ơi, làm cho tớ bánh búp bê nhé! Chữ bờ, búp bê!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_b": {
+    "text": "Chữ bờ! búp bê!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_b": {
+    "text": "Con tìm lọ kẹo chữ bờ để rắc lên bánh búp bê nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_b": {
+    "text": "Hì hì, tớ là lọ chữ bờ, búp bê cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_b": {
+    "text": "Nhoàm nhoàm! Bánh chữ bờ, búp bê ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_c": {
+    "text": "Con ơi, làm cho tớ bánh quả cam nhé! Chữ cờ, quả cam!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_c": {
+    "text": "Chữ cờ! quả cam!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_c": {
+    "text": "Con tìm lọ kẹo chữ cờ để rắc lên bánh quả cam nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_c": {
+    "text": "Hì hì, tớ là lọ chữ cờ, quả cam cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_c": {
+    "text": "Nhoàm nhoàm! Bánh chữ cờ, quả cam ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  },
+  "order_d": {
+    "text": "Con ơi, làm cho tớ bánh quả dâu nhé! Chữ dờ, quả dâu!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "phoneme_d": {
+    "text": "Chữ dờ! quả dâu!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_d": {
+    "text": "Con tìm lọ kẹo chữ dờ để rắc lên bánh quả dâu nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_d": {
+    "text": "Hì hì, tớ là lọ chữ dờ, quả dâu cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_d": {
+    "text": "Nhoàm nhoàm! Bánh chữ dờ, quả dâu ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+8Hz",
+    "rate": "-4%"
+  },
+  "order_dd": {
+    "text": "Con ơi, làm cho tớ bánh đèn lồng nhé! Chữ đờ, đèn lồng!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_dd": {
+    "text": "Chữ đờ! đèn lồng!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "magic_ask_dd": {
+    "text": "Bạn chữ dờ muốn có thêm thanh kẹo ngang để biến hình đấy! Con chạm vào khay phép thuật nhé!",
+    "pitch": "+7Hz",
+    "rate": "-5%"
+  },
+  "magic_done_dd": {
+    "text": "Úm ba la! Từ chữ dờ thành chữ đờ! đờ, đèn lồng!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "jar_ask_dd": {
+    "text": "Con tìm lọ kẹo chữ đờ để rắc lên bánh đèn lồng nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_dd": {
+    "text": "Hì hì, tớ là lọ chữ đờ, đèn lồng cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_dd": {
+    "text": "Nhoàm nhoàm! Bánh chữ đờ, đèn lồng ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_g": {
+    "text": "Con ơi, làm cho tớ bánh gấu bông nhé! Chữ gờ, gấu bông!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_g": {
+    "text": "Chữ gờ! gấu bông!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_g": {
+    "text": "Con tìm lọ kẹo chữ gờ để rắc lên bánh gấu bông nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_g": {
+    "text": "Hì hì, tớ là lọ chữ gờ, gấu bông cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_g": {
+    "text": "Nhoàm nhoàm! Bánh chữ gờ, gấu bông ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  },
+  "order_h": {
+    "text": "Con ơi, làm cho tớ bánh bông hoa nhé! Chữ hờ, bông hoa!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "phoneme_h": {
+    "text": "Chữ hờ! bông hoa!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_h": {
+    "text": "Con tìm lọ kẹo chữ hờ để rắc lên bánh bông hoa nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_h": {
+    "text": "Hì hì, tớ là lọ chữ hờ, bông hoa cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_h": {
+    "text": "Nhoàm nhoàm! Bánh chữ hờ, bông hoa ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+8Hz",
+    "rate": "-4%"
+  },
+  "order_k": {
+    "text": "Con ơi, làm cho tớ bánh cái kẹo nhé! Chữ ca, cái kẹo!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_k": {
+    "text": "Chữ ca! cái kẹo!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_k": {
+    "text": "Con tìm lọ kẹo chữ ca để rắc lên bánh cái kẹo nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_k": {
+    "text": "Hì hì, tớ là lọ chữ ca, cái kẹo cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_k": {
+    "text": "Nhoàm nhoàm! Bánh chữ ca, cái kẹo ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_l": {
+    "text": "Con ơi, làm cho tớ bánh lâu đài nhé! Chữ lờ, lâu đài!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_l": {
+    "text": "Chữ lờ! lâu đài!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_l": {
+    "text": "Con tìm lọ kẹo chữ lờ để rắc lên bánh lâu đài nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_l": {
+    "text": "Hì hì, tớ là lọ chữ lờ, lâu đài cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_l": {
+    "text": "Nhoàm nhoàm! Bánh chữ lờ, lâu đài ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  },
+  "order_m": {
+    "text": "Con ơi, làm cho tớ bánh con mèo nhé! Chữ mờ, con mèo!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "phoneme_m": {
+    "text": "Chữ mờ! con mèo!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_m": {
+    "text": "Con tìm lọ kẹo chữ mờ để rắc lên bánh con mèo nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_m": {
+    "text": "Hì hì, tớ là lọ chữ mờ, con mèo cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_m": {
+    "text": "Nhoàm nhoàm! Bánh chữ mờ, con mèo ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+8Hz",
+    "rate": "-4%"
+  },
+  "order_n": {
+    "text": "Con ơi, làm cho tớ bánh cái nơ nhé! Chữ nờ, cái nơ!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_n": {
+    "text": "Chữ nờ! cái nơ!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_n": {
+    "text": "Con tìm lọ kẹo chữ nờ để rắc lên bánh cái nơ nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_n": {
+    "text": "Hì hì, tớ là lọ chữ nờ, cái nơ cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_n": {
+    "text": "Nhoàm nhoàm! Bánh chữ nờ, cái nơ ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_p": {
+    "text": "Con ơi, làm cho tớ bánh đèn pin nhé! Chữ pờ, đèn pin!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_p": {
+    "text": "Chữ pờ! đèn pin!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_p": {
+    "text": "Con tìm lọ kẹo chữ pờ để rắc lên bánh đèn pin nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_p": {
+    "text": "Hì hì, tớ là lọ chữ pờ, đèn pin cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_p": {
+    "text": "Nhoàm nhoàm! Bánh chữ pờ, đèn pin ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  },
+  "order_q": {
+    "text": "Con ơi, làm cho tớ bánh hộp quà nhé! Chữ cu, hộp quà!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "phoneme_q": {
+    "text": "Chữ cu! hộp quà!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_q": {
+    "text": "Con tìm lọ kẹo chữ cu để rắc lên bánh hộp quà nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_q": {
+    "text": "Hì hì, tớ là lọ chữ cu, hộp quà cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_q": {
+    "text": "Nhoàm nhoàm! Bánh chữ cu, hộp quà ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+8Hz",
+    "rate": "-4%"
+  },
+  "order_r": {
+    "text": "Con ơi, làm cho tớ bánh con rùa nhé! Chữ rờ, con rùa!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_r": {
+    "text": "Chữ rờ! con rùa!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_r": {
+    "text": "Con tìm lọ kẹo chữ rờ để rắc lên bánh con rùa nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_r": {
+    "text": "Hì hì, tớ là lọ chữ rờ, con rùa cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_r": {
+    "text": "Nhoàm nhoàm! Bánh chữ rờ, con rùa ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_s": {
+    "text": "Con ơi, làm cho tớ bánh ngôi sao nhé! Chữ sờ, ngôi sao!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_s": {
+    "text": "Chữ sờ! ngôi sao!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_s": {
+    "text": "Con tìm lọ kẹo chữ sờ để rắc lên bánh ngôi sao nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_s": {
+    "text": "Hì hì, tớ là lọ chữ sờ, ngôi sao cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_s": {
+    "text": "Nhoàm nhoàm! Bánh chữ sờ, ngôi sao ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  },
+  "order_t": {
+    "text": "Con ơi, làm cho tớ bánh quả táo nhé! Chữ tờ, quả táo!",
+    "pitch": "+8Hz",
+    "rate": "-5%"
+  },
+  "phoneme_t": {
+    "text": "Chữ tờ! quả táo!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_t": {
+    "text": "Con tìm lọ kẹo chữ tờ để rắc lên bánh quả táo nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_t": {
+    "text": "Hì hì, tớ là lọ chữ tờ, quả táo cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_t": {
+    "text": "Nhoàm nhoàm! Bánh chữ tờ, quả táo ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+8Hz",
+    "rate": "-4%"
+  },
+  "order_v": {
+    "text": "Con ơi, làm cho tớ bánh vương miện nhé! Chữ vờ, vương miện!",
+    "pitch": "+10Hz",
+    "rate": "-5%"
+  },
+  "phoneme_v": {
+    "text": "Chữ vờ! vương miện!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_v": {
+    "text": "Con tìm lọ kẹo chữ vờ để rắc lên bánh vương miện nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_v": {
+    "text": "Hì hì, tớ là lọ chữ vờ, vương miện cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_v": {
+    "text": "Nhoàm nhoàm! Bánh chữ vờ, vương miện ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+10Hz",
+    "rate": "-4%"
+  },
+  "order_x": {
+    "text": "Con ơi, làm cho tớ bánh kem xoài nhé! Chữ xờ, kem xoài!",
+    "pitch": "+4Hz",
+    "rate": "-5%"
+  },
+  "phoneme_x": {
+    "text": "Chữ xờ! kem xoài!",
+    "pitch": "+6Hz",
+    "rate": "-6%"
+  },
+  "jar_ask_x": {
+    "text": "Con tìm lọ kẹo chữ xờ để rắc lên bánh kem xoài nhé!",
+    "pitch": "+6Hz",
+    "rate": "-5%"
+  },
+  "jar_oops_x": {
+    "text": "Hì hì, tớ là lọ chữ xờ, kem xoài cơ!",
+    "pitch": "+9Hz",
+    "rate": "-4%"
+  },
+  "feed_thanks_x": {
+    "text": "Nhoàm nhoàm! Bánh chữ xờ, kem xoài ngon tuyệt, cảm ơn con nhé!",
+    "pitch": "+4Hz",
+    "rate": "-4%"
+  }
+}
