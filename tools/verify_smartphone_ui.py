@@ -39,6 +39,7 @@ VIEWPORTS = [
     ("Android Portrait", 360, 740, True),
     ("iPhone Landscape", 844, 390, False),
     ("Compact Landscape", 667, 375, False),
+    ("iPhone Safari Landscape", 844, 310, False),
 ]
 
 
@@ -228,15 +229,31 @@ async def verify_viewport(cdp: CDPSession, base_url: str, label: str, vw: int, v
             }
           }
           const outOfBounds = rects.filter((r) => r.left < -1 || r.right > vw + 1 || r.top < -1 || r.bottom > vh + 1);
-          return { vw, vh, overflowX, overlap, outOfBounds };
+          const previewDistorted = Array.from(document.querySelectorAll('.hero-preview-canvas')).map((c) => {
+            const r = c.getBoundingClientRect();
+            const canvasRatio = c.width / c.height;
+            const cssRatio = r.width / r.height;
+            const diff = Math.abs(canvasRatio - cssRatio) / cssRatio;
+            return { id: c.id, diff: Math.round(diff * 1000) / 1000 };
+          }).filter((x) => x.diff >= 0.015);
+          const thoKemHomeDistorted = Array.from(document.querySelectorAll('.tho-kem-svg')).map((s) => {
+            const r = s.getBoundingClientRect();
+            const cssRatio = r.width / r.height;
+            const targetRatio = 240 / 280;
+            const diff = Math.abs(targetRatio - cssRatio) / targetRatio;
+            return { diff: Math.round(diff * 1000) / 1000 };
+          }).filter((x) => x.diff >= 0.02);
+          return { vw, vh, overflowX, overlap, outOfBounds, previewDistorted, thoKemHomeDistorted };
         })()
         """
     )
     assert not home_check["overflowX"], f"[{label}] Trang chu bi tran ngang: {home_check}"
     assert not home_check["overlap"], f"[{label}] Nut top-bar bi chong cheo: {home_check}"
     assert not home_check["outOfBounds"], f"[{label}] Nut top-bar bi cat ngoai khung: {home_check}"
+    assert not home_check["previewDistorted"], f"[{label}] Anh preview bi bop meo ty le: {home_check}"
+    assert not home_check["thoKemHomeDistorted"], f"[{label}] Tho Kem trang chu bi meo ty le: {home_check}"
 
-    # 2. Man Chay 2D (#screen-play) + Nut cam ung
+    # 2. Man Chay 2D (#screen-play) + Nut cam ung + Kiem tra ty le #runner-canvas
     await cdp.eval_js("document.querySelector('[data-play-hero=\"draco\"]').click()")
     await asyncio.sleep(0.25)
     runner_check = await cdp.eval_js(
@@ -246,18 +263,30 @@ async def verify_viewport(cdp: CDPSession, base_url: str, label: str, vw: int, v
           const vh = window.innerHeight;
           const overflowX = document.documentElement.scrollWidth > vw + 1;
           const arena = document.getElementById('runner-arena-box').getBoundingClientRect();
+          const rc = document.getElementById('runner-canvas');
+          const rRect = rc.getBoundingClientRect();
+          const canvasRatio = rc.width / rc.height;
+          const cssRatio = rRect.width / rRect.height;
+          const runnerDistortion = Math.abs(canvasRatio - cssRatio) / cssRatio;
           const ctrls = ['btn-move-left', 'btn-move-right', 'btn-action-main'].map((id) => {
             const r = document.getElementById(id).getBoundingClientRect();
             return { id, left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height };
           });
           const clipped = ctrls.filter((r) => r.left < -1 || r.right > vw + 1 || r.bottom > vh + 2 || r.top < -1);
-          return { vw, vh, overflowX, arenaBottom: Math.round(arena.bottom), arenaH: Math.round(arena.height), clipped };
+          return {
+            vw, vh, overflowX,
+            arenaBottom: Math.round(arena.bottom), arenaH: Math.round(arena.height),
+            runnerW: rc.width, runnerH: rc.height,
+            runnerDistortion: Math.round(runnerDistortion * 10000) / 10000,
+            clipped
+          };
         })()
         """
     )
     assert not runner_check["overflowX"], f"[{label}] Runner tran ngang: {runner_check}"
     assert runner_check["arenaBottom"] <= vh + 2, f"[{label}] Runner arena vuot chieu cao man hinh: {runner_check}"
     assert not runner_check["clipped"], f"[{label}] Nut cam ung runner bi cat: {runner_check}"
+    assert runner_check["runnerDistortion"] < 0.015, f"[{label}] #runner-canvas bi bop det/meo ty le: {runner_check}"
 
     # 3. Mo Freeze Lesson cho Chien Binh Rong Sam -> Kiem tra Build (#build-main-svg)
     await cdp.eval_js("document.getElementById('btn-home').click()")
@@ -287,7 +316,8 @@ async def verify_viewport(cdp: CDPSession, base_url: str, label: str, vw: int, v
     if is_portrait:
         assert build_check["svgW"] >= 260, f"[{label}] Build SVG qua nho o Portrait: {build_check}"
     else:
-        assert build_check["svgH"] >= 240, f"[{label}] Build SVG qua nho o Landscape: {build_check}"
+        min_svg_h = 220 if vh <= 330 else 240
+        assert build_check["svgH"] >= min_svg_h, f"[{label}] Build SVG qua nho o Landscape: {build_check}"
     assert build_check["allInView"], f"[{label}] Build UI bi tran/che khoi man hinh: {build_check}"
 
     target_lower = await cdp.eval_js(
@@ -364,7 +394,8 @@ async def verify_viewport(cdp: CDPSession, base_url: str, label: str, vw: int, v
     if is_portrait:
         assert write_check["svgW"] >= 260, f"[{label}] Real-write SVG qua nho o Portrait: {write_check}"
     else:
-        assert write_check["svgH"] >= 240, f"[{label}] Real-write SVG qua nho o Landscape: {write_check}"
+        min_svg_h = 220 if vh <= 330 else 240
+        assert write_check["svgH"] >= min_svg_h, f"[{label}] Real-write SVG qua nho o Landscape: {write_check}"
     assert write_check["allInView"], f"[{label}] Real-write controls bi cat/tran: {write_check}"
 
     # 4. Kiem tra Speak Mode qua Sieu Nhan Nhen (mo tu do giua cac tab)
@@ -436,12 +467,19 @@ async def verify_viewport(cdp: CDPSession, base_url: str, label: str, vw: int, v
               const bad = Array.from(document.querySelectorAll('#screen-bakery [data-interactive="true"]'))
                 .map((el) => el.getBoundingClientRect())
                 .filter((r) => r.width < 79.5 || r.height < 79.5);
+              const thoKemDistorted = Array.from(document.querySelectorAll('#screen-bakery .tho-kem-svg')).map((s) => {
+                const r = s.getBoundingClientRect();
+                const cssRatio = r.width / r.height;
+                const targetRatio = 240 / 280;
+                return Math.abs(targetRatio - cssRatio) / targetRatio;
+              }).filter((d) => d >= 0.02);
               return {
                 overflowX,
                 boardW: Math.round(board.width),
                 boardH: Math.round(board.height),
                 occluded,
-                badCount: bad.length
+                badCount: bad.length,
+                thoKemDistortedCount: thoKemDistorted.length
               };
             })()
             """
@@ -450,6 +488,7 @@ async def verify_viewport(cdp: CDPSession, base_url: str, label: str, vw: int, v
         assert trace_bk["boardW"] >= 260 and trace_bk["boardH"] >= 260, f"[{label}] Banh quy ve chu qua nho: {trace_bk}"
         assert not trace_bk["occluded"], f"[{label}] Nut goc che mat banh quy ve chu: {trace_bk}"
         assert trace_bk["badCount"] == 0, f"[{label}] Co hitbox < 80px trong Bakery Trace: {trace_bk}"
+        assert trace_bk["thoKemDistortedCount"] == 0, f"[{label}] Tho Kem bi bop meo ty le: {trace_bk}"
 
     print(
         f"[OK] {label} ({vw}x{vh}): Build SVG {build_check['svgW']}x{build_check['svgH']}, "

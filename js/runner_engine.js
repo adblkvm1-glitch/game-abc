@@ -265,6 +265,11 @@ window.RUNNER_ENGINE = (function () {
     }
   }
 
+  function getGroundY() {
+    if (!canvas) return 340;
+    return Math.floor(canvas.height * (canvas.height > canvas.width ? 0.76 : 0.82));
+  }
+
   function triggerCritDefeat() {
     if (world.phase !== "boss_crit_flying") return;
     hideCritDefensePanel();
@@ -272,7 +277,7 @@ window.RUNNER_ENGINE = (function () {
     world.critDefeatTimer = 0;
     world.screenShake = 18;
     AUDIO.sfxGentleNudge();
-    const gy = canvas ? Math.floor(canvas.height * 0.82) : 340;
+    const gy = getGroundY();
     for (let i = 0; i < 24; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 120 + Math.random() * 320;
@@ -370,10 +375,24 @@ window.RUNNER_ENGINE = (function () {
   }
 
   function resize() {
-    if (!canvas) return;
+    if (!canvas || !canvas.parentElement) return;
     const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = Math.max(760, Math.floor(rect.width));
-    canvas.height = Math.max(360, Math.floor(rect.height));
+    if (rect.width < 10 || rect.height < 10) return;
+    const MIN_W = 680;
+    const MIN_H = 420;
+    const upscale = Math.max(1, MIN_W / rect.width, MIN_H / rect.height);
+    const nextW = Math.round(rect.width * upscale);
+    const nextH = Math.round(rect.height * upscale);
+    if (canvas.width !== nextW || canvas.height !== nextH) {
+      const prevW = canvas.width || nextW;
+      canvas.width = nextW;
+      canvas.height = nextH;
+      if (prevW > 0 && world.phase !== "idle") {
+        const ratioX = nextW / prevW;
+        world.heroX = Math.max(80, Math.min(nextW - 80, world.heroX * ratioX));
+        world.targetX = Math.max(120, Math.min(nextW - 80, world.targetX * ratioX));
+      }
+    }
   }
 
   function triggerJump() {
@@ -425,6 +444,10 @@ window.RUNNER_ENGINE = (function () {
     if (window.__RUNNER_CONTROLS_BOUND) return;
     window.__RUNNER_CONTROLS_BOUND = true;
     window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", () => setTimeout(resize, 120));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", resize);
+    }
 
     // 1. Bàn phím Laptop: Trái / Phải / Nhảy / Space đánh
     window.addEventListener("keydown", (e) => {
@@ -532,6 +555,12 @@ window.RUNNER_ENGINE = (function () {
     ctx = canvas.getContext("2d");
     resize();
     bindControlsOnce();
+
+    if (window.ResizeObserver && canvas.parentElement && !canvas.parentElement.__runnerResizeObs) {
+      const ro = new ResizeObserver(() => resize());
+      ro.observe(canvas.parentElement);
+      canvas.parentElement.__runnerResizeObs = ro;
+    }
 
     if (!canvas.__touchBound) {
       canvas.__touchBound = true;
@@ -752,7 +781,7 @@ window.RUNNER_ENGINE = (function () {
     if (!canvas) return;
     if (document.querySelector(".modal-overlay:not(.hidden)")) return;
     const stopDistance = Math.max(260, Math.floor(canvas.width * 0.28));
-    const groundY = Math.floor(canvas.height * 0.82);
+    const groundY = getGroundY();
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0) || input.canvasTouchDir;
 
     // 1. PHA DI CHUYỂN CHỦ ĐỘNG TỚI MỤC TIÊU
@@ -1809,11 +1838,11 @@ window.RUNNER_ENGINE = (function () {
     if (!ctx || !canvas) return;
     const W = canvas.width;
     const H = canvas.height;
-    // Đặt chân nhân vật đứng chính giữa dải mặt đường phẳng (82% chiều cao) của background!
-    const groundY = Math.floor(H * 0.82);
-    // Tự động phóng to nhân vật cao ~1/2 chiều cao khung hình (~46% H) trên mọi màn hình!
-    const heroScale = Math.max(1.45, Math.min(2.6, (H * 0.46) / 124));
-    const monsterScale = Math.max(1.25, Math.min(2.1, (H * 0.44) / 142));
+    // Đặt chân nhân vật đứng chính giữa dải mặt đường phẳng của background!
+    const groundY = getGroundY();
+    // Tự động phóng to nhân vật tỷ lệ cân đối, không bóp dẹt trên mọi màn hình!
+    const heroScale = Math.max(1.15, Math.min(2.4, (H * 0.44) / 124, (W * 0.30) / 110));
+    const monsterScale = Math.max(1.05, Math.min(2.05, (H * 0.42) / 142, (W * 0.30) / 130));
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0) || input.canvasTouchDir;
 
     ctx.save();
